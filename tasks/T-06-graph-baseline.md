@@ -1,0 +1,20 @@
+# T-06 Road graph and drive minutes before the flood
+
+- Owner / area / branch: B / data / `t-06-graph-baseline` in worktree
+  `../reconnect-t-06-graph-baseline`
+- Goal: a road graph built from shared nodes gives `minutes_before` from every place to the
+  hospital. Serves M1 and M3 (the key number).
+- In scope: `data/pipeline/` (graph from `basemap.geojson`, speed per `road_class`, shortest
+  drive time), `data/tests/`. The speed table goes into DECISIONS.md "Event: data" as an
+  assumption. Bridges must not connect to the roads below them (docs/DATA.md).
+- Out of scope: closed sections, ranking, writing `scenario.json` (T-07).
+- Contract touched: none.
+- Done when: `bash scripts/gate.sh data` ends with `GATE PASS`, with tests on a small
+  hand-made graph, and a test that `minutes_before` of 3 hand-checked places is within 20% of
+  an independent route planner (the 3 reference values and their source noted in
+  data/MANIFEST.md).
+- Evidence to save: the 3 places with our minutes and the reference minutes, in
+  `evidence/LOG.md`.
+- Review: second agent (core algorithm)
+- Depends on: T-03 and T-05 for the real run. Start now on the hand-made graph.
+- Handoff (fill when you stop: state, next step, blocker):

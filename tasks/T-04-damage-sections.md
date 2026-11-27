@@ -1,0 +1,21 @@
+# T-04 Damage sections, warnings and sources from Copernicus
+
+- Owner / area / branch: A / data / `t-04-damage-sections` in worktree
+  `../reconnect-t-04-damage-sections`
+- Goal: the Copernicus grading becomes sections the product can list: Destroyed segments that
+  touch are merged into sections, Damaged and Possibly damaged become warnings, the road from
+  Ladek-Zdroj to Klodzko outside the assessed areas becomes "no observation". Serves M2 and M4.
+- In scope: `data/pipeline/`, `data/tests/`, `data/interim/damage.geojson` (sections with `id`,
+  `name`, `grade`, `length_m`, `source_id`; warnings; unobserved) and
+  `data/interim/sources.json` (the `sources` block, with sensor and acquisition time taken from
+  the EMS product list, not from the shapefiles). One MANIFEST row per derived file.
+- Out of scope: matching sections to the road graph (T-07), population, drive times.
+- Contract touched: none.
+- Done when: `bash scripts/gate.sh data` ends with `GATE PASS`, with tests that no two
+  sections touch, that every section and warning has a `source_id` present in `sources.json`,
+  and that the sections' total length equals the total of the input Destroyed segments within
+  1% (about 4.8 km in the two products).
+- Evidence to save: counts of sections and warnings per grade, one line in `evidence/LOG.md`.
+- Review: gate only
+- Depends on: T-03 (the EMS packages in data/raw and the basemap for the unobserved road).
+- Handoff (fill when you stop: state, next step, blocker):

@@ -32,3 +32,6 @@ Step 1, bootstrap from BOOTSTRAP-docs-only.md (steps 1 to 4, 6, 8; 5 and 7 not r
   frontend/tests/e2e/acceptance.spec.ts written, failing on GET /api/scenario 404 as intended /
   next: human reviews SPEC.md and locks the test, then architecture / blocker: none. `npm run
   test:e2e` stays red until the demo flow is built.
+- 2026-11-27 step 3 done: Must items split into tasks/T-01 to T-12 (A data, B algorithm and
+  API, C map and UI, D integration and pitch) / next: B starts T-01, C starts T-02, A starts
+  T-03 and T-05 / blocker: none.
