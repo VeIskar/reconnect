@@ -33,7 +33,7 @@ takes, what makes it feel real)
 
 ## Text
 
-- Language: (Polish / English: what the jury speaks). Short sentences, no jargon.
+- Language: English, for the UI and every submission text. Short sentences, no jargon.
 - Buttons say what happens. Real names of things, no filler text.
 
 ## Limits

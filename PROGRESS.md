@@ -28,3 +28,7 @@ Step 1, bootstrap from BOOTSTRAP-docs-only.md (steps 1 to 4, 6, 8; 5 and 7 not r
 - 2026-11-27 step 1 done: bootstrap steps 1 to 4, 6, 8 (frontend, backend, data area,
   scripts/gate.sh, e2e); gate all and e2e green after a fresh install / next: commit, then
   `/bk-start` / blocker: none. Open: stop hook (step 5), QUESTIONS.md row on why docs-only mode.
+- 2026-11-27 step 2 done: SPEC.md filled (Klodzko valley scenario, 4 Must, contracts) and
+  frontend/tests/e2e/acceptance.spec.ts written, failing on GET /api/scenario 404 as intended /
+  next: human reviews SPEC.md and locks the test, then architecture / blocker: none. `npm run
+  test:e2e` stays red until the demo flow is built.
