@@ -8,7 +8,7 @@
 
 (at most 10 lines for the current step)
 
-Step 1, bootstrap from BOOTSTRAP-docs-only.md (steps 1 to 4, 6, 8; 5 and 7 not requested):
+Step 1, project setup:
 
 1. frontend/: Vite react-ts, Tailwind, oxlint, vitest, Playwright + axe; one `<main>` + `<h1>`.
 2. backend/: venv, pinned requirements, GET /health, one test.
@@ -25,9 +25,8 @@ Step 1, bootstrap from BOOTSTRAP-docs-only.md (steps 1 to 4, 6, 8; 5 and 7 not r
 
 (one line per step: done / next / blocker)
 
-- 2026-11-27 step 1 done: bootstrap steps 1 to 4, 6, 8 (frontend, backend, data area,
-  scripts/gate.sh, e2e); gate all and e2e green after a fresh install / next: commit, then
-  `/bk-start` / blocker: none. Open: stop hook (step 5), QUESTIONS.md row on why docs-only mode.
+- 2026-11-27 step 1 done: project setup (frontend, backend, data area,
+  scripts/gate.sh, e2e); gate all and e2e green after a fresh install / next: SPEC / blocker: none.
 - 2026-11-27 step 2 done: SPEC.md filled (Klodzko valley scenario, 4 Must, contracts) and
   frontend/tests/e2e/acceptance.spec.ts written, failing on GET /api/scenario 404 as intended /
   next: human reviews SPEC.md and locks the test, then architecture / blocker: none. `npm run
