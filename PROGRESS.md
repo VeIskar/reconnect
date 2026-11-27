@@ -8,6 +8,15 @@
 
 (at most 10 lines for the current step)
 
+Step 1, bootstrap from BOOTSTRAP-docs-only.md (steps 1 to 4, 6, 8; 5 and 7 not requested):
+
+1. frontend/: Vite react-ts, Tailwind, oxlint, vitest, Playwright + axe; one `<main>` + `<h1>`.
+2. backend/: venv, pinned requirements, GET /health, one test.
+3. data/: requirements.txt, pytest.ini, pipeline/, tests/, fixtures/.
+4. scripts/gate.sh (web, api, data, all; .bk-area); prove FAIL then PASS.
+5. e2e: playwright.config.ts starts API + dev server; screens.ts, screenshot spec, axe spec.
+6. `bash scripts/gate.sh all` and `npm run test:e2e` green; human commits.
+
 ## Requests
 
 (one line per change you need from another area: who asks, what, why)
@@ -15,3 +24,7 @@
 ## Log
 
 (one line per step: done / next / blocker)
+
+- 2026-11-27 step 1 done: bootstrap steps 1 to 4, 6, 8 (frontend, backend, data area,
+  scripts/gate.sh, e2e); gate all and e2e green after a fresh install / next: commit, then
+  `/bk-start` / blocker: none. Open: stop hook (step 5), QUESTIONS.md row on why docs-only mode.

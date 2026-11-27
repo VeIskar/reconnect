@@ -1,0 +1,17 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-page: #ffffff;
+  --color-ink: #111827;
+  --color-action: #1d4ed8;
+}
+
+body {
+  background-color: var(--color-page);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-action);
+  outline-offset: 2px;
+}

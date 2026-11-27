@@ -17,7 +17,7 @@ Ship one working vertical slice before adding features. The demo flow is the pro
 - setup: (cd frontend && npm ci && npx playwright install chromium) &&
          python3 -m venv backend/.venv && backend/.venv/bin/pip install
          -r backend/requirements.txt -r data/requirements.txt
-- up:    README.md "Uruchomienie" (two terminals; Docker is optional)
+- up:    README.md "Run" (two terminals; Docker is optional)
 - gate:  bash scripts/gate.sh                 (your area from .bk-area; without it, all)
          bash scripts/gate.sh all             (lint + tsc + vitest, ruff + pytest twice)
          bash scripts/gate.sh web|api|data [args]  (one part; args go to vitest or pytest)

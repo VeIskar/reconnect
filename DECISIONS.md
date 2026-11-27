@@ -67,3 +67,14 @@ Claude Code version used: (write `claude --version` here on the day)
 ## Event: whole project
 
 (scope, contract and demo choices go here)
+
+- @types/node, @types/react, @types/react-dom (2026-11-27): type definitions that the Vite
+  react-ts generator adds; used by the type check only. MIT.
+- E2E servers use their own ports (2026-11-27): Playwright starts the API on 8100 and Vite on
+  5273 and never reuses a running server, so a run tests this checkout even while a dev server
+  holds 8000 and 5173. Vite reads the proxy target from API_PROXY_TARGET (default
+  http://localhost:8000).
+- The `/api` proxy does not rewrite the path (2026-11-27): product endpoints carry the `/api`
+  prefix in FastAPI. `/health` stays at the root for the gate and for Playwright.
+- ruff.toml at the root (2026-11-27): one lint configuration for backend/ and data/, default
+  rules plus import order (`I`).

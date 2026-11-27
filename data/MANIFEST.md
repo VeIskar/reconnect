@@ -1,6 +1,7 @@
 # Data manifest
 
 One row per source file that the product or the pitch relies on. A number shown to the jury
+without a row here is a defect. Filled by the data area.
 
 ## Sources
 

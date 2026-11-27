@@ -2,7 +2,9 @@
 
 ## Task and criteria
 
-(official task name, the judging criteria with weights)
+CASSINI Challenge #2: Space-enabled crisis response and civil resilience. Criteria: relevance
+33% (challenge fit, use of Copernicus, Galileo and/or EGNOS), innovativeness 33% (with a
+viable business case), quality of the team 33%. Brief: docs/PROJECT.md. Data: docs/DATA.md.
 
 ## User, customer and problem
 
