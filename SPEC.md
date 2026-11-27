@@ -144,6 +144,15 @@ Rules of the computation, fixed here so the number can be defended:
 - A place with no route after the flood has `access` `none` and `minutes_after` null. It
   stays on the map and in the lists, and it is left out of every minutes figure shown on
   screen (`extra_minutes_mean`, `minutes_saved_mean`).
+- `extra_minutes_mean` and `minutes_saved_mean` are means per resident: each place weighs as
+  much as its `residents` value in the file. A mean is rounded half up to whole minutes (12.5
+  gives 13), and it is 0 when no place qualifies.
+  - `extra_minutes_mean` = (Σ `residents` × (`minutes_after` − `minutes_before`)) /
+    (Σ `residents`), both sums over the places with `access` `longer`.
+  - In one section's `if_rebuilt`, a place saves its `minutes_after` minus its drive time in
+    whole minutes with that one section reopened. `minutes_saved_mean` is the same mean of the
+    minutes saved, over the places with `access` `longer` that save at least 1 minute, and
+    `residents_shorter_drive` is the sum of `residents` over those same places.
 - `if_rebuilt` reopens that one section and keeps every other Destroyed section closed.
 - `rank` orders sections by score, largest first. A resident whose road access is restored
   counts as 60 saved minutes: score = `residents_shorter_drive` × `minutes_saved_mean` +

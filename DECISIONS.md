@@ -64,6 +64,12 @@ Claude Code version used: (write `claude --version` here on the day)
 
 (backend dependencies and choices go here)
 
+- RECONNECT_DATA_DIR (2026-11-27): the API returns scenario.json and basemap.geojson from this
+  directory byte for byte, default backend/fixtures (hand-written sample data). A relative value
+  is read from the repository root, so `RECONNECT_DATA_DIR=data/processed` means the same
+  directory whether uvicorn starts in backend/ or frontend/. basemap is served as
+  `application/geo+json` (RFC 7946).
+
 ## Event: whole project
 
 (scope, contract and demo choices go here)

@@ -18,4 +18,6 @@
 - Evidence to save: none.
 - Review: gate only
 - Depends on: none. Lands on main first; T-02 and T-08 to T-10 build on it.
-- Handoff (fill when you stop: state, next step, blocker):
+- Handoff (fill when you stop: state, next step, blocker): done on branch `t-01-fixture-api`,
+  gate api green, acceptance.spec.ts now fails on the first screen step / next: commit, merge to
+  main, then T-02 and T-08 to T-10 read the fixture / blocker: none.

@@ -1,0 +1,204 @@
+{
+  "scenario": {
+    "id": "klodzko-valley-2024-09",
+    "title": "Flood, Klodzko valley, September 2024 (sample data)"
+  },
+  "target": {
+    "id": "hospital-klodzko",
+    "name": "District hospital, Klodzko",
+    "lon": 16.66,
+    "lat": 50.43
+  },
+  "sources": [
+    {
+      "id": "ems-aoi19-gra-monit01",
+      "provider": "Copernicus Emergency Management Service",
+      "activation": "EMSR756",
+      "area": "AOI19 Stronie Slaskie",
+      "product": "Grading, monitoring 1",
+      "sensor": "GeoEye-1",
+      "acquired": "2024-09-25T09:59:00",
+      "attribution": "Copernicus Emergency Management Service (© 2024 European Union), [EMSR756] Stronie Slaskie: Grading"
+    },
+    {
+      "id": "ems-aoi18-gra",
+      "provider": "Copernicus Emergency Management Service",
+      "activation": "EMSR756",
+      "area": "AOI18 Ladek Zdroj",
+      "product": "Grading",
+      "sensor": "GeoEye-1",
+      "acquired": "2024-09-25T09:59:00",
+      "attribution": "Copernicus Emergency Management Service (© 2024 European Union), [EMSR756] Ladek Zdroj: Grading"
+    }
+  ],
+  "summary": {
+    "residents_longer_drive": 750,
+    "extra_minutes_mean": 12,
+    "residents_no_road_access": 60
+  },
+  "places": [
+    {
+      "id": "p-009",
+      "name": "Radochow",
+      "residents": 420,
+      "lon": 16.845,
+      "lat": 50.375,
+      "minutes_before": 24,
+      "minutes_after": 34,
+      "access": "longer"
+    },
+    {
+      "id": "p-012",
+      "name": "Lutynia",
+      "residents": 330,
+      "lon": 16.912,
+      "lat": 50.357,
+      "minutes_before": 29,
+      "minutes_after": 29,
+      "access": "unchanged"
+    },
+    {
+      "id": "p-017",
+      "name": "Stara Morawa",
+      "residents": 180,
+      "lon": 16.878,
+      "lat": 50.279,
+      "minutes_before": 41,
+      "minutes_after": 58,
+      "access": "longer"
+    },
+    {
+      "id": "p-021",
+      "name": "Kletno",
+      "residents": 60,
+      "lon": 16.853,
+      "lat": 50.262,
+      "minutes_before": 46,
+      "minutes_after": null,
+      "access": "none"
+    },
+    {
+      "id": "p-026",
+      "name": "Orlowiec",
+      "residents": 150,
+      "lon": 16.851,
+      "lat": 50.325,
+      "minutes_before": 35,
+      "minutes_after": 48,
+      "access": "longer"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s-01",
+      "rank": 1,
+      "name": "Stronie Slaskie, junction of the roads to Stara Morawa and Kletno",
+      "grade": "Destroyed",
+      "length_m": 260,
+      "source_id": "ems-aoi19-gra-monit01",
+      "place_ids": ["p-017", "p-021"],
+      "if_rebuilt": {
+        "residents_shorter_drive": 180,
+        "minutes_saved_mean": 17,
+        "residents_access_restored": 60
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [16.8752, 50.2884],
+          [16.876, 50.287],
+          [16.8762, 50.2862]
+        ]
+      }
+    },
+    {
+      "id": "s-02",
+      "rank": 3,
+      "name": "Ladek-Zdroj, road to Orlowiec",
+      "grade": "Destroyed",
+      "length_m": 120,
+      "source_id": "ems-aoi18-gra",
+      "place_ids": ["p-026"],
+      "if_rebuilt": {
+        "residents_shorter_drive": 150,
+        "minutes_saved_mean": 13,
+        "residents_access_restored": 0
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [16.8712, 50.3388],
+          [16.8699, 50.3381]
+        ]
+      }
+    },
+    {
+      "id": "s-03",
+      "rank": 2,
+      "name": "Radochow, access road from the Klodzko road",
+      "grade": "Destroyed",
+      "length_m": 260,
+      "source_id": "ems-aoi18-gra",
+      "place_ids": ["p-009"],
+      "if_rebuilt": {
+        "residents_shorter_drive": 420,
+        "minutes_saved_mean": 10,
+        "residents_access_restored": 0
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [16.8402, 50.3638],
+          [16.841, 50.3661]
+        ]
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "id": "w-01",
+      "grade": "Damaged",
+      "source_id": "ems-aoi18-gra",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [16.887, 50.3465],
+          [16.89, 50.3478]
+        ]
+      }
+    },
+    {
+      "id": "w-02",
+      "grade": "Possibly damaged",
+      "source_id": "ems-aoi19-gra-monit01",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [16.8741, 50.2962],
+          [16.8744, 50.2998]
+        ]
+      }
+    }
+  ],
+  "unobserved": [
+    {
+      "id": "u-01",
+      "name": "Ladek-Zdroj to Klodzko",
+      "label": "no observation",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [16.879, 50.343],
+          [16.862, 50.351],
+          [16.84, 50.3632],
+          [16.818, 50.37],
+          [16.79, 50.376],
+          [16.75, 50.392],
+          [16.72, 50.41],
+          [16.68, 50.424],
+          [16.66, 50.43]
+        ]
+      }
+    }
+  ]
+}
