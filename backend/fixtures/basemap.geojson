@@ -1,0 +1,144 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "road_class": "secondary", "name": "Ladek-Zdroj - Klodzko" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [16.879, 50.343],
+          [16.862, 50.351],
+          [16.84, 50.3632],
+          [16.818, 50.37],
+          [16.79, 50.376],
+          [16.75, 50.392],
+          [16.72, 50.41],
+          [16.68, 50.424],
+          [16.66, 50.43]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "road_class": "secondary", "name": "Stronie Slaskie - Ladek-Zdroj" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [16.874, 50.295],
+          [16.8741, 50.2962],
+          [16.8744, 50.2998],
+          [16.8745, 50.301],
+          [16.873, 50.312],
+          [16.876, 50.322],
+          [16.879, 50.343]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "road_class": "tertiary", "name": "Stronie Slaskie - Stara Morawa" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [16.874, 50.295],
+          [16.8752, 50.2884],
+          [16.876, 50.287],
+          [16.8762, 50.2862],
+          [16.878, 50.279]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "road_class": "unclassified", "name": "Stronie Slaskie - Kletno" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [16.876, 50.287],
+          [16.866, 50.272],
+          [16.853, 50.262]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "road_class": "track", "name": "Stara Morawa - Ladek-Zdroj forest road" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [16.878, 50.279],
+          [16.893, 50.284],
+          [16.897, 50.305],
+          [16.876, 50.322]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "road_class": "unclassified", "name": "Ladek-Zdroj - Orlowiec" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [16.879, 50.343],
+          [16.8712, 50.3388],
+          [16.8699, 50.3381],
+          [16.866, 50.336],
+          [16.851, 50.325]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "road_class": "track", "name": "Orlowiec - Stronie Slaskie" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [16.851, 50.325],
+          [16.86, 50.305],
+          [16.874, 50.295]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "road_class": "unclassified", "name": "Radochow access road" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [16.84, 50.3632],
+          [16.8402, 50.3638],
+          [16.841, 50.3661],
+          [16.842, 50.369],
+          [16.845, 50.375]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "road_class": "unclassified", "name": "Radochow - Trzebieszowice" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [16.845, 50.375],
+          [16.818, 50.383],
+          [16.79, 50.376]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "road_class": "tertiary", "name": "Ladek-Zdroj - Lutynia" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [16.879, 50.343],
+          [16.887, 50.3465],
+          [16.89, 50.3478],
+          [16.895, 50.35],
+          [16.912, 50.357]
+        ]
+      }
+    }
+  ]
+}

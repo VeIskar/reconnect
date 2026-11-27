@@ -20,6 +20,9 @@ export default defineConfig({
     {
       command: `../backend/.venv/bin/python -m uvicorn app.main:app --app-dir ../backend --port ${apiPort}`,
       url: `${apiUrl}/health`,
+      // The shell environment reaches uvicorn too: pin the fixture, so an exported
+      // RECONNECT_DATA_DIR (the real data, T-11) never changes what e2e reads.
+      env: { RECONNECT_DATA_DIR: 'backend/fixtures' },
       reuseExistingServer: false,
     },
     {
