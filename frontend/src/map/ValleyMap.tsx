@@ -34,6 +34,7 @@ import {
   overviewPoints,
   placeDetail,
   rebuiltNote,
+  roadBack,
   sectionCollection,
   sectionTag,
   storyPoints,
@@ -292,11 +293,24 @@ function placePriority(place: HTMLElement, layerOn: boolean): number {
   return 3
 }
 
+// Where a place's name may stand, best first: right of its dot (the rule), else left of it,
+// under it or above it. Only the places the story or the damage is about move; the rest keep
+// their names on the right or show their dot alone.
+type LabelSide = 'right' | 'left' | 'below' | 'above'
+const LABEL_SIDES: LabelSide[] = ['right', 'left', 'below', 'above']
+
+type LabelSpot = { mode: string; side: LabelSide; hard: number; soft: number }
+
 /**
  * Place names give way to each other on a crowded map. In priority order, each place shows
  * its name and line of detail if they fit, else its name alone, else its dot alone: a label
  * fits when it stays on the free part of the map and touches no dot, sign, label or the
- * callout already placed. Story places always show in full.
+ * callout already placed.
+ *
+ * A story place, a place cut off and a place with a longer drive try every side of their
+ * dot, and may cover the muted dot of a place the map is not about (their name is drawn over
+ * it) rather than give up their line of detail. They never lose their name: if nothing is
+ * clear, the label stands where it covers least.
  */
 function declutterPlaces(
   container: HTMLElement,
@@ -307,6 +321,7 @@ function declutterPlaces(
   const frame = container.getBoundingClientRect()
   const top = frame.top + reservedTop
   const left = frame.left + reservedLeft
+  const free = new DOMRect(left, top, frame.right - left, frame.bottom - top)
   const fixed = container.querySelectorAll(
     [
       '.map-place__dot',
@@ -318,7 +333,15 @@ function declutterPlaces(
       '.map-callout__plate',
     ].join(', '),
   )
-  const taken = [...fixed].map((mark) => mark.getBoundingClientRect())
+  const muted = (mark: Element) => {
+    const owner = mark.matches('.map-place__dot') ? mark.closest<HTMLElement>('.map-place') : null
+    return owner !== null && placePriority(owner, layerOn) === 3
+  }
+  const taken = [...fixed].map((mark) => ({
+    mark,
+    box: mark.getBoundingClientRect(),
+    muted: muted(mark),
+  }))
   const places = [...container.querySelectorAll<HTMLElement>('.map-place')].toSorted(
     (a, b) =>
       placePriority(a, layerOn) - placePriority(b, layerOn) ||
@@ -327,27 +350,42 @@ function declutterPlaces(
   for (const place of places) {
     const text = place.querySelector<HTMLElement>('.map-place__text')
     if (text === null) continue
-    if (place.dataset.story === 'true') {
-      place.dataset.label = 'full'
-      taken.push(text.getBoundingClientRect())
-      continue
-    }
+    const dot = place.querySelector('.map-place__dot')
+    const named = placePriority(place, layerOn) < 3
     const modes = place.querySelector('.map-place__detail') === null ? ['name'] : ['full', 'name']
-    place.dataset.label = 'dot'
-    for (const mode of modes) {
-      place.dataset.label = mode
-      const box = text.getBoundingClientRect()
-      const fits =
-        box.left >= left &&
-        box.right <= frame.right &&
-        box.top >= top &&
-        box.bottom <= frame.bottom &&
-        !taken.some((mark) => overlaps(box, mark))
-      if (fits) {
-        taken.push(box)
-        break
-      }
-      place.dataset.label = 'dot'
+    const sides = named ? LABEL_SIDES : LABEL_SIDES.slice(0, 1)
+    // Each spot, in order of preference, with what it covers: off the free part of the map
+    // (counted twice) and other marks (`hard`), muted dots (`soft`). Its own dot is no cost.
+    const spots: LabelSpot[] = modes.flatMap((mode) =>
+      sides.map((side) => {
+        place.dataset.label = mode
+        place.dataset.side = side
+        const box = text.getBoundingClientRect()
+        let hard = 2 * (box.width * box.height - overlapArea(box, free))
+        let soft = 0
+        for (const other of taken) {
+          if (other.mark === dot) continue
+          if (other.muted) soft += overlapArea(box, other.box)
+          else hard += overlapArea(box, other.box)
+        }
+        return { mode, side, hard, soft }
+      }),
+    )
+    const clear = spots.find((spot) => spot.hard === 0 && spot.soft === 0)
+    // Over muted dots only: the fullest label, then the one that covers least of them.
+    const overDots = modes
+      .map((mode) =>
+        spots
+          .filter((spot) => spot.mode === mode && spot.hard === 0)
+          .toSorted((a, b) => a.soft - b.soft)[0],
+      )
+      .find((spot) => spot !== undefined)
+    const least = spots.toSorted((a, b) => a.hard + a.soft - (b.hard + b.soft))[0]
+    const chosen = clear ?? (named ? (overDots ?? least) : undefined)
+    place.dataset.label = chosen?.mode ?? 'dot'
+    place.dataset.side = chosen?.side ?? 'right'
+    if (chosen !== undefined) {
+      taken.push({ mark: text, box: text.getBoundingClientRect(), muted: false })
     }
   }
 }
@@ -534,6 +572,7 @@ function PlaceLabel({
       data-residents={place.residents}
       data-behind-picked={behindPicked}
       data-rebuilt={rebuilt}
+      data-road-back={roadBack(place, rebuiltBehind)}
       style={{ '--order': order } as CSSProperties}
     >
       <span className="map-place__dot" />
@@ -975,8 +1014,11 @@ function MapView({
       coveredTop(container),
       scaled(FOCUS_PADDING, scale.current).top - COVER_GAP * scale.current,
     )
+    // The callout is placed around the story names where they stand by rule (right of their
+    // dots); the names then move, if they must, around the callout.
     for (const one of container.querySelectorAll<HTMLElement>('.map-place[data-story="true"]')) {
       one.dataset.label = 'full'
+      one.dataset.side = 'right'
     }
     // On the rebuilt side of the compare view, the callout and the names keep clear of the
     // divider and its handle too.
@@ -1039,7 +1081,14 @@ function MapView({
               map={map}
               at={[one.lon, one.lat]}
               anchor="top-left"
-              level={behind.includes(one.id) ? 4 : 1}
+              // A name that may stand over a muted dot (declutterPlaces) is drawn over it.
+              level={
+                behind.includes(one.id)
+                  ? 4
+                  : storyPlaceIds.includes(one.id) || (layerOn && one.access !== 'unchanged')
+                    ? 2
+                    : 1
+              }
             >
               <PlaceLabel
                 place={one}

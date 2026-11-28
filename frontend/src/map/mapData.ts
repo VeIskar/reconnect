@@ -196,6 +196,14 @@ export function rebuiltNote(
 }
 
 /**
+ * True when a place cut off has its road back in the state shown: behind the story shown
+ * rebuilt, and the numbers say so. Its dot then drops the no-entry disc (valleyMap.css).
+ */
+export function roadBack(place: Place, rebuilt: RebuiltNote | null): boolean {
+  return rebuilt !== null && rebuilt.roadBack && place.access === 'none'
+}
+
+/**
  * The one line under a place's name, or null for a place the flood did not touch. Behind
  * the story shown rebuilt (`rebuilt`), a place cut off says it has its road back when the
  * numbers say so (else it stays cut off), any other says the road it is reached through;
@@ -203,10 +211,8 @@ export function rebuiltNote(
  */
 export function placeDetail(place: Place, rebuilt: RebuiltNote | null): string | null {
   const residents = `${whole(place.residents)} residents`
-  if (rebuilt !== null) {
-    if (place.access !== 'none') return `Reached through ${rebuilt.via}`
-    if (rebuilt.roadBack) return `Road back · ${residents}`
-  }
+  if (roadBack(place, rebuilt)) return `Road back · ${residents}`
+  if (rebuilt !== null && place.access !== 'none') return `Reached through ${rebuilt.via}`
   if (place.access === 'none') return `Cut off · ${residents}`
   if (place.access === 'longer' && place.minutes_after !== null) {
     return `${place.minutes_after} min (was ${place.minutes_before}) · ${residents}`
