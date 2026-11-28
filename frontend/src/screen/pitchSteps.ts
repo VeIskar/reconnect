@@ -1,11 +1,14 @@
-// The guided pitch: six steps and an end card, each an absolute state of the app plus the line
-// the room reads. Pure: every word with a number in it is built from the scenario file.
+// The guided pitch: six steps, two steps of the help tab and an end card, each an absolute
+// state of the app plus the line the room reads. Pure: every word with a number in it is built from the scenario file.
 import type { IfRebuilt, Scenario, Source } from '../data/contract.ts'
 import { demoReducer, type DemoAction, type DemoState } from '../state/demoState.ts'
 import { whole } from '../view/format.ts'
 import { isSampleData, titleWithoutSampleMark, type SectionView } from '../view/sections.ts'
 import type { CompareMode } from './AnswerBar.tsx'
 import { helpsAlone, planChoices, planView, type PlanChoice, type PlanView } from '../view/plans.ts'
+import type { UseCaseId } from '../help/types.ts'
+import { findUseCase } from '../help/useCases.ts'
+import { helpView } from '../help/view.ts'
 
 /** Which state of the picked section the map shows: after the flood or rebuilt. */
 export type { CompareMode }
@@ -23,6 +26,8 @@ export type PitchStepId =
   | 'closed'
   | 'rebuild'
   | 'evidence'
+  | 'help-wot'
+  | 'help-no-power'
   | 'end'
 
 export type PitchStep = {
@@ -40,6 +45,8 @@ export type PitchStep = {
   mode: CompareMode | null
   /** The repair plan the screen shows; null leaves it alone. */
   plan: PlanChoice | null
+  /** The use case the help tab shows; null keeps the step off the help tab. */
+  help: UseCaseId | null
 }
 
 /** The state a target really means: no layer, no pick; no pick, no evidence. */
@@ -247,6 +254,55 @@ function evidenceSectionOf(scenario: Scenario, sections: SectionView[], fallback
  * without them closes and rebuilds its top section. Without a destroyed section there is
  * nothing to rebuild or trace, and those steps are left out rather than faked.
  */
+/**
+ * The two steps of the help tab, after the evidence: what the cut-off places need for the
+ * days of the WOT use case, then which channels still reach them with no power and no mobile
+ * network. Every number is the help tab's own calculation on the use case's assumptions, and
+ * the caption says so. None when the file has nobody cut off.
+ */
+function helpSteps(scenario: Scenario): PitchStep[] {
+  const on: PitchTarget = { layerOn: true, pickedSectionId: null, evidenceOpen: false }
+  const wotCase = findUseCase('wot-two-villages')
+  const wot = helpView(scenario, wotCase.state, wotCase.conditions, null, wotCase.id).result
+  if (wot.cutOffResidents === 0) return []
+  const short = [
+    wot.shelter.gap > 0 ? `${whole(wot.shelter.gap)} without a place to stay` : '',
+    wot.support.gap > 0 ? `${whole(wot.support.gap)} without assigned support` : '',
+  ].filter((part) => part !== '')
+  const water =
+    wot.water.gap > 0
+      ? `${whole(wot.water.need)} L of water needed, ${whole(wot.water.gap)} L short`
+      : `${whole(wot.water.need)} L of water needed`
+  const days = `${whole(wot.water.days)} ${wot.water.days === 1 ? 'day' : 'days'}`
+  const powerCase = findUseCase('no-power')
+  const channels = helpView(scenario, powerCase.state, powerCase.conditions, null, powerCase.id).channels
+  const fail = channels.filter((channel) => channel.status === 'not-usable').length
+  return [
+    {
+      id: 'help-wot',
+      name: 'Help until the road is back',
+      kind: 'caption',
+      caption: `${whole(wot.residentsInScope)} estimated residents, ${days}: ${[water, ...short].join(', ')}. Calculated from our assumptions.`,
+      simulated: true,
+      target: on,
+      mode: null,
+      plan: null,
+      help: wotCase.id,
+    },
+    {
+      id: 'help-no-power',
+      name: 'No power, no mobile network',
+      kind: 'caption',
+      caption: `No power, no mobile network: ${fail} of ${channels.length} channels fail; ${channels.length - fail} still reach people, more slowly.`,
+      simulated: true,
+      target: on,
+      mode: null,
+      plan: null,
+      help: powerCase.id,
+    },
+  ]
+}
+
 export function pitchSteps(scenario: Scenario, sections: SectionView[]): PitchStep[] {
   const sample = isSampleData(scenario)
   const top = sections.at(0)
@@ -265,6 +321,7 @@ export function pitchSteps(scenario: Scenario, sections: SectionView[]): PitchSt
       target: off,
       mode: null,
       plan: null,
+      help: null,
     },
     {
       id: 'damage',
@@ -275,6 +332,7 @@ export function pitchSteps(scenario: Scenario, sections: SectionView[]): PitchSt
       target: on,
       mode: null,
       plan: null,
+      help: null,
     },
   ]
 
@@ -298,6 +356,7 @@ export function pitchSteps(scenario: Scenario, sections: SectionView[]): PitchSt
         // Two repairs are where the road comes back: the room sees before and after side by side.
         mode: plan.repairs === 2 ? 'compare' : 'rebuilt',
         plan: plan.choice,
+        help: null,
       })
       if (plan.sameAsAll) break
     }
@@ -313,8 +372,10 @@ export function pitchSteps(scenario: Scenario, sections: SectionView[]): PitchSt
         // The evidence is about the observed damage: the network after the flood, not rebuilt.
         mode: 'after',
         plan: null,
+        help: null,
       })
     }
+    steps.push(...helpSteps(scenario))
     steps.push({
       id: 'end',
       name: 'End card',
@@ -324,6 +385,7 @@ export function pitchSteps(scenario: Scenario, sections: SectionView[]): PitchSt
       target: on,
       mode: 'rebuilt',
       plan: shown.choice,
+      help: null,
     })
     return steps
   }
@@ -339,6 +401,7 @@ export function pitchSteps(scenario: Scenario, sections: SectionView[]): PitchSt
         target: onTop,
         mode: 'after',
         plan: null,
+        help: null,
       },
       {
         id: 'rebuild',
@@ -349,6 +412,7 @@ export function pitchSteps(scenario: Scenario, sections: SectionView[]): PitchSt
         target: onTop,
         mode: 'rebuilt',
         plan: null,
+        help: null,
       },
       {
         id: 'evidence',
@@ -359,10 +423,12 @@ export function pitchSteps(scenario: Scenario, sections: SectionView[]): PitchSt
         target: { ...onTop, evidenceOpen: true },
         mode: 'after',
         plan: null,
+        help: null,
       },
     )
   }
 
+  steps.push(...helpSteps(scenario))
   steps.push({
     id: 'end',
     name: 'End card',
@@ -372,6 +438,7 @@ export function pitchSteps(scenario: Scenario, sections: SectionView[]): PitchSt
     target: onTop,
     mode: top === undefined ? null : 'rebuilt',
     plan: null,
+    help: null,
   })
   return steps
 }

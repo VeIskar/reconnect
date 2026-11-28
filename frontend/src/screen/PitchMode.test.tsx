@@ -24,6 +24,7 @@ function render(s: Scenario): string {
       setMode={() => {}}
       setPlan={() => {}}
       setTab={() => {}}
+      setHelp={() => {}}
       onExit={() => {}}
     />,
   )
@@ -75,6 +76,6 @@ test('the controls work with a mouse and say what they do', () => {
   expect(html).toContain('aria-label="Previous step"')
   expect(html).toContain('aria-label="Next step"')
   expect(html).toContain('aria-label="Exit pitch mode"')
-  expect(textOf(html)).toContain('1 / 6')
+  expect(textOf(html)).toContain('1 / 8')
   expect(html).toMatch(/aria-live="polite"[^>]*>310 estimated residents have no modelled road/)
 })

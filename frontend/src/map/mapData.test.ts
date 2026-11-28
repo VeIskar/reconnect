@@ -5,6 +5,7 @@ import { specBasemap, specScenario } from '../testing/specExample.ts'
 import { sectionViews } from '../view/sections.ts'
 import {
   boundsOf,
+  coveredBottom,
   damageCollections,
   focusPoints,
   labelledUnobserved,
@@ -265,4 +266,24 @@ test('a section sign carries its rank only outside the story and only with an ef
   expect(sectionBadge(section(3, effect), ['s1', 's3'])).toBeNull()
   expect(sectionBadge(section(11, none), [])).toBeNull()
   expect(sectionBadge(section(11, none), ['s11'])).toBeNull()
+})
+
+// The Present caption band lies over the bottom of the map; the camera must keep clear of it.
+test('a band over the bottom of the map covers as much as it reaches in, nothing beside it counts', () => {
+  const map = { top: 112, bottom: 720, left: 0, right: 900 }
+
+  expect(coveredBottom(map, [])).toBe(0)
+  // The Present band: fixed to the bottom, across the map.
+  expect(coveredBottom(map, [{ top: 605, bottom: 720, left: 0, right: 900 }])).toBe(115)
+  // Beside the map (over the panel): it covers nothing of the map.
+  expect(coveredBottom(map, [{ top: 300, bottom: 720, left: 900, right: 1280 }])).toBe(0)
+  // Below the map: nothing either.
+  expect(coveredBottom(map, [{ top: 720, bottom: 800, left: 0, right: 900 }])).toBe(0)
+  // The deepest of two counts.
+  expect(
+    coveredBottom(map, [
+      { top: 650, bottom: 720, left: 0, right: 900 },
+      { top: 600, bottom: 720, left: 100, right: 400 },
+    ]),
+  ).toBe(120)
 })

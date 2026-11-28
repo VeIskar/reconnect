@@ -245,3 +245,21 @@ export function sectionTag(name: string): string {
   const place = name.split(',')[0].trim()
   return place === '' ? 'Road destroyed' : `${place} · road destroyed`
 }
+
+/** A box on the page, in CSS pixels. */
+export type PageRect = { top: number; bottom: number; left: number; right: number }
+
+/**
+ * How far up from its bottom edge the map is covered by any of `covers` (the Present caption
+ * band): the deepest reach of a cover that lies across the map. A cover beside or below the
+ * map covers none of it.
+ */
+export function coveredBottom(map: PageRect, covers: PageRect[]): number {
+  let covered = 0
+  for (const cover of covers) {
+    const across = cover.left < map.right && cover.right > map.left
+    if (!across || cover.top >= map.bottom || cover.bottom <= map.top) continue
+    covered = Math.max(covered, map.bottom - Math.max(cover.top, map.top))
+  }
+  return covered
+}

@@ -275,6 +275,11 @@ export function DemoScreen({ data, startAt = initialDemoState }: DemoScreenProps
             openTab('plan')
           }}
           setTab={openTab}
+          setHelp={(id) => {
+            // The step itself switches the layer on: only the tab and the use case change here.
+            chooseUseCase(id)
+            setTab('help')
+          }}
           onExit={() => setPitching(false)}
         />
       )}

@@ -3,6 +3,7 @@ import type { IfRebuilt, Scenario } from '../data/contract.ts'
 import { parseScenario } from '../data/parse.ts'
 import { demoReducer, initialDemoState, type DemoState } from '../state/demoState.ts'
 import { specScenario } from '../testing/specExample.ts'
+import realScenarioSource from '../../../data/processed/scenario.json?raw'
 import { sectionViews } from '../view/sections.ts'
 import {
   END_CARD,
@@ -89,8 +90,8 @@ describe('pitchSteps', () => {
   const steps = pitchSteps(real, sectionViews(real))
 
   test('a file without plans closes, rebuilds and traces its top section', () => {
-    expect(steps.map((step) => step.id)).toEqual(['cold-open', 'damage', 'closed', 'rebuild', 'evidence', 'end'])
-    expect(steps.map((step) => step.kind)).toEqual(['frame', 'caption', 'caption', 'caption', 'caption', 'frame'])
+    expect(steps.map((step) => step.id)).toEqual(['cold-open', 'damage', 'closed', 'rebuild', 'evidence', 'help-wot', 'help-no-power', 'end'])
+    expect(steps.map((step) => step.kind)).toEqual(['frame', 'caption', 'caption', 'caption', 'caption', 'caption', 'caption', 'frame'])
   })
 
   test('each step names the state of the app it needs', () => {
@@ -125,8 +126,8 @@ describe('pitchSteps', () => {
   })
 
   // The closed section is what Copernicus graded; only the rebuild is a model.
-  test('only the modelled step is marked simulated', () => {
-    expect(steps.filter((step) => step.simulated).map((step) => step.id)).toEqual(['rebuild'])
+  test('only the modelled steps are marked simulated', () => {
+    expect(steps.filter((step) => step.simulated).map((step) => step.id)).toEqual(['rebuild', 'help-wot', 'help-no-power'])
   })
 
   test('a sample keeps its own path and never says Copernicus graded it', () => {
@@ -134,7 +135,7 @@ describe('pitchSteps', () => {
       s.scenario.title += ' (sample data)'
     })
     const sampleSteps = pitchSteps(sample, sectionViews(sample))
-    expect(sampleSteps.map((step) => step.id)).toEqual(['cold-open', 'damage', 'closed', 'rebuild', 'evidence', 'end'])
+    expect(sampleSteps.map((step) => step.id)).toEqual(['cold-open', 'damage', 'closed', 'rebuild', 'evidence', 'help-wot', 'help-no-power', 'end'])
     const captions = Object.fromEntries(sampleSteps.map((step) => [step.id, step.caption]))
     expect(captions.damage).not.toContain('Copernicus EMS graded')
     expect(captions.damage).not.toContain('Copernicus EMS mapped')
@@ -149,7 +150,7 @@ describe('pitchSteps', () => {
       s.sections = []
     })
     const ids = pitchSteps(empty, sectionViews(empty)).map((step) => step.id)
-    expect(ids).toEqual(['cold-open', 'damage', 'end'])
+    expect(ids).toEqual(['cold-open', 'damage', 'help-wot', 'help-no-power', 'end'])
   })
 })
 
@@ -201,7 +202,7 @@ describe('a file with plans', () => {
   const steps = pitchSteps(file, sectionViews(file))
   const byId = Object.fromEntries(steps.map((step) => [step.id, step]))
 
-  test('a file with plans tells the story in six steps and an end card', () => {
+  test('a file with plans tells the story in six steps, two help steps and an end card', () => {
     expect(steps.map((step) => step.id)).toEqual([
       'cold-open',
       'damage',
@@ -209,6 +210,8 @@ describe('a file with plans', () => {
       'plan-2',
       'plan-3',
       'evidence',
+      'help-wot',
+      'help-no-power',
       'end',
     ])
   })
@@ -237,9 +240,17 @@ describe('a file with plans', () => {
       ['plan-2', 2, 'compare'],
       ['plan-3', 3, 'rebuilt'],
       ['evidence', null, 'after'],
+      ['help-wot', null, null],
+      ['help-no-power', null, null],
       ['end', 3, 'rebuilt'],
     ])
-    expect(steps.filter((step) => step.simulated).map((step) => step.id)).toEqual(['plan-1', 'plan-2', 'plan-3'])
+    expect(steps.filter((step) => step.simulated).map((step) => step.id)).toEqual([
+      'plan-1',
+      'plan-2',
+      'plan-3',
+      'help-wot',
+      'help-no-power',
+    ])
     expect(byId['cold-open'].target).toEqual({ layerOn: false, pickedSectionId: null, evidenceOpen: false })
     expect(byId.damage.target).toEqual({ layerOn: true, pickedSectionId: null, evidenceOpen: false })
   })
@@ -288,5 +299,33 @@ describe('the words of a step', () => {
     expect(withGain(40, 0)).toBe('40 estimated residents regain a modelled road.')
     expect(withGain(0, 150)).toBe('150 estimated residents have a modelled drive 9 min shorter on average.')
     expect(withGain(0, 0)).toBe('rebuilding this section alone gives no resident a shorter modelled drive.')
+  })
+})
+
+describe('the help steps on the real file', () => {
+  const real = parseScenario(JSON.parse(realScenarioSource))
+  const steps = pitchSteps(real, sectionViews(real))
+  const byId = Object.fromEntries(steps.map((step) => [step.id, step]))
+
+  test('the WOT step names the need and what is short, as calculations', () => {
+    expect(byId['help-wot'].caption).toBe(
+      '410 estimated residents, 7 days: 43,050 L of water needed, 22 without assigned support. Calculated from our assumptions.',
+    )
+    expect(byId['help-wot'].help).toBe('wot-two-villages')
+  })
+
+  test('the no-power step says how many channels fail and how many still reach people', () => {
+    expect(byId['help-no-power'].caption).toMatch(
+      /^No power, no mobile network: \d+ of \d+ channels fail; \d+ still reach people, more slowly\.$/,
+    )
+    expect(byId['help-no-power'].help).toBe('no-power')
+  })
+
+  test('the help steps show the tab, not a picked section or its evidence', () => {
+    for (const id of ['help-wot', 'help-no-power']) {
+      expect(byId[id].target).toEqual({ layerOn: true, pickedSectionId: null, evidenceOpen: false })
+      expect(byId[id].plan).toBeNull()
+    }
+    expect(steps.filter((step) => step.help !== null).map((step) => step.id)).toEqual(['help-wot', 'help-no-power'])
   })
 })
