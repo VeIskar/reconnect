@@ -123,6 +123,16 @@
   font-family: var(--map-text);
 }
 
+/* On a crowded map a place may show its name without the line of detail, or its dot alone
+   (data-label, set on the map where the labels would collide). */
+.map-place[data-label='name'] .map-place__detail {
+  display: none;
+}
+
+.map-place[data-label='dot'] .map-place__text {
+  visibility: hidden;
+}
+
 /* A place: a white dot in a black ring. */
 .map-place__dot {
   flex: none;
@@ -331,9 +341,18 @@
   white-space: nowrap;
 }
 
+.map-section__tag[data-side='above'] {
+  top: auto;
+  bottom: calc(100% + 0.5rem);
+}
+
 .map-section[data-picked='true'] .map-section__tag {
   scale: calc(1 / 1.12);
   transform-origin: 100% 0;
+}
+
+.map-section[data-picked='true'] .map-section__tag[data-side='above'] {
+  transform-origin: 100% 100%;
 }
 
 /* The picked section steps forward: a little larger, and a signal-yellow ring outside its

@@ -132,6 +132,22 @@ export function EvidenceCard({ view, sample, onClose }: EvidenceCardProps) {
 
         </details>
 
+        <section aria-labelledby="evidence-model" className="evidence__block evidence__prose">
+          <h3 id="evidence-model" className="eyebrow">
+            How the model reads the map
+          </h3>
+          <p>Destroyed roads are closed. Damaged and Possibly damaged roads are routed as open.</p>
+          <p>
+            No observation: outside the assessed areas or not analysed. Routed as open; nobody has
+            checked that they can be driven.
+          </p>
+          <p>Estimated residents: GHSL 2020 population model, 100 m grid.</p>
+          <p>
+            Road access is modelled; the hospital's own operation on these days is not part of the
+            model.
+          </p>
+        </section>
+
         <p className="evidence__note">
           <span className="font-semibold text-ink">Roads without an assessment</span> are counted as
           open and marked "no observation" on the map.

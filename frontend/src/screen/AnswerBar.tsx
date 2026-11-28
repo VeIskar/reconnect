@@ -39,6 +39,11 @@ function Num({ value, unit, testId, play }: { value: number; unit?: string; test
   )
 }
 
+/** A clause of the gain sentence; a zero clause is not said, but its number stays readable. */
+function Clause({ show, children }: { show: boolean; children: ReactNode }) {
+  return <span className={show ? undefined : 'sr-only'}>{children}</span>
+}
+
 /** The layer switch: in the band before the layer is on, at the top of the panel after. */
 export function Switch({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   return (
@@ -125,11 +130,19 @@ export function AnswerBar(props: AnswerBarProps) {
         </h2>
         <p className="answer__line" aria-live="polite">
           {!rebuilt && <span className="answer__if">If rebuilt: </span>}
-          <Num value={gain.residents_access_restored} testId="rebuilt-residents-access-restored" play={rebuilt} />{' '}
-          estimated residents get road access back ·{' '}
-          <Num value={gain.residents_shorter_drive} testId="rebuilt-residents-shorter-drive" play={rebuilt} />{' '}
-          reach the hospital{' '}
-          <Num value={gain.minutes_saved_mean} unit="min" testId="rebuilt-minutes-saved" play={rebuilt} /> sooner
+          <Clause show={gain.residents_access_restored > 0}>
+            <Num value={gain.residents_access_restored} testId="rebuilt-residents-access-restored" play={rebuilt} />{' '}
+            estimated residents get road access back
+          </Clause>
+          {gain.residents_access_restored > 0 && gain.residents_shorter_drive > 0 && ' · '}
+          <Clause show={gain.residents_shorter_drive > 0}>
+            <Num value={gain.residents_shorter_drive} testId="rebuilt-residents-shorter-drive" play={rebuilt} />{' '}
+            estimated residents reach the hospital{' '}
+            <Num value={gain.minutes_saved_mean} unit="min" testId="rebuilt-minutes-saved" play={rebuilt} /> sooner
+          </Clause>
+          {gain.residents_access_restored === 0 && gain.residents_shorter_drive === 0 && (
+            <span>On its own, rebuilding this section changes nobody's drive to the hospital.</span>
+          )}
         </p>
         <p className="answer__note">
           Simulated: modelled from the road network and a population grid, every other destroyed

@@ -23,7 +23,7 @@ import {
   roadLayers,
   roadOpacity,
   signLanding,
-  storyPaint,
+  storyStyle,
   valleyStyle,
 } from './mapStyle.ts'
 
@@ -51,26 +51,30 @@ test('the roads of the basemap are not part of the damage layer', () => {
 
   expect(roadIds).toEqual([
     'roads-minor',
-    'roads-mid-casing',
-    'roads-tertiary-casing',
-    'roads-major-casing',
     'roads-mid',
     'roads-tertiary',
+    'roads-major-casing',
     'roads-major',
   ])
   expect(roadIds.filter((id) => id in DAMAGE_OPACITY)).toEqual([])
 })
 
-// A road is drawn as a road: a pale fill on a darker casing, the main roads clearly wide.
-test('every road but a track has a dark casing wider than its fill', () => {
+// A real network has thousands of roads: the main ones clearly visible but thin, on a
+// casing; tertiary thinner; local roads a hairline; tracks only close up.
+test('the roads are drawn by class, thinnest for the most numerous', () => {
   const layers = roadLayers(1)
   const byId = (id: string) => layers.find((layer) => layer.id === id) ?? {}
-  for (const kind of ['roads-mid', 'roads-tertiary', 'roads-major']) {
-    const casing = byId(`${kind}-casing`)
-    expect(paintOf(casing)['line-color'], kind).toBe(MAP_COLORS.roadCasing)
-    widths(casing).forEach((width, index) => expect(width).toBeGreaterThan(widths(byId(kind))[index]))
-  }
-  expect(widths(byId('roads-major'))[0]).toBeGreaterThanOrEqual(6)
+  const valley = (id: string) => widths(byId(id))[0]
+
+  expect(valley('roads-major')).toBe(3)
+  expect(valley('roads-tertiary')).toBe(2)
+  expect(valley('roads-mid')).toBe(1)
+  expect(valley('roads-major')).toBeGreaterThan(valley('roads-tertiary'))
+  expect(valley('roads-tertiary')).toBeGreaterThan(valley('roads-mid'))
+  // Only the main roads have a casing.
+  expect(paintOf(byId('roads-major-casing'))['line-color']).toBe(MAP_COLORS.roadCasing)
+  expect(valley('roads-major-casing')).toBeGreaterThan(valley('roads-major'))
+  expect((byId('roads-minor') as { minzoom?: number }).minzoom).toBeGreaterThanOrEqual(12)
 })
 
 test('with reduced motion the damage appears at once', () => {
@@ -98,7 +102,7 @@ test('every road line grows with the interface scale', () => {
   const larger = roadLayers(1.25).map(widths)
 
   expect(larger).toEqual(base.map((line) => line.map((width) => width * 1.25)))
-  expect(Math.min(...base.flat())).toBeGreaterThanOrEqual(2)
+  expect(Math.min(...base.flat())).toBeGreaterThanOrEqual(1)
 })
 
 // Dots on this map are places, so a damaged stretch is marked with a sign of its own.
@@ -150,8 +154,8 @@ test('the roads are pale grey on asphalt, the closure red, warnings and the rebu
   const colour = (id: string) =>
     paintOf(allLayers().find((layer) => layer.id === id) ?? {})['line-color']
   expect(colour('roads-major')).toBe('#dfe1e5')
-  expect(colour('sections-line')).toEqual(storyPaint(null)['sections-line'])
-  expect(colour('sections-edge')).toEqual(storyPaint(null)['sections-edge'])
+  expect(colour('sections-line')).toBe(MAP_COLORS.destroyed)
+  expect(colour('sections-edge')).toEqual(storyStyle(null, 1)['sections-edge']['line-color'])
   expect(colour('warnings-line')).toBe(MAP_COLORS.warning)
   expect(colour(PICKED_LAYER)).toBe(MAP_COLORS.signal)
 })
@@ -314,27 +318,32 @@ test('the closure signs land in reverse rank order, the top one last, within 1.4
   expect(signLanding(0).delays).toEqual([])
 })
 
-// One closure carries the screen: the story section red with a white edge, the others grey.
-test('only the story section is a red closure; every other section is grey', () => {
-  const paint = storyPaint('s-02')
-  expect(paint['sections-line']).toEqual([
+// One closure carries the screen: the story section a wide red closure with a white edge;
+// every other destroyed section a short red stroke, still visibly destroyed.
+test('only the story section is a wide closure; every other one a red stroke', () => {
+  const style = storyStyle('s-02', 1)
+  const isStory = ['==', ['get', 'id'], 's-02']
+  expect(style['sections-line']['line-color']).toBe(MAP_COLORS.destroyed)
+  expect(style['sections-edge']['line-color']).toEqual([
     'case',
-    ['==', ['get', 'id'], 's-02'],
-    MAP_COLORS.destroyed,
-    MAP_COLORS.muted,
-  ])
-  expect(paint['sections-edge']).toEqual([
-    'case',
-    ['==', ['get', 'id'], 's-02'],
+    isStory,
     MAP_COLORS.white,
     MAP_COLORS.ground,
   ])
-  // With no story every section is grey.
-  expect(storyPaint(null)['sections-line'][1]).toEqual(['==', ['get', 'id'], ''])
+  // 'line-width' is ['interpolate', ['linear'], ['zoom'], 9, ['case', isStory, story, other], ...]
+  const [, , , , valley] = style['sections-line']['line-width'] as unknown[]
+  const [, condition, story, other] = valley as [string, unknown, number, number]
+  expect(condition).toEqual(isStory)
+  expect(story).toBeGreaterThan(other)
+  expect(storyStyle(null, 1)['sections-casing']['line-width']).toBeDefined()
 })
 
-test('warnings are small and muted', () => {
+// A real file has hundreds of warnings: thin muted lines, signs only close up.
+test('warnings are thin and muted, their signs only close up', () => {
   const marks = damageLayers(320, 1).find((layer) => layer.id === 'warning-marks')
   expect((marks as { layout: Record<string, unknown> }).layout['icon-size']).toBeLessThan(1)
+  expect((marks as { minzoom?: number }).minzoom).toBeGreaterThanOrEqual(13)
   expect(WARNING_OPACITY).toBeLessThan(1)
+  const line = damageLayers(320, 1).find((layer) => layer.id === 'warnings-line') ?? {}
+  expect(widths(line)[0]).toBeLessThanOrEqual(2)
 })

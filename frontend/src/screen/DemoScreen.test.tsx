@@ -363,7 +363,7 @@ test('the rebuild numbers are called a simulation and the resident ones estimate
   ]) {
     expect(band).toMatch(new RegExp(`<strong[^>]*data-testid="${testId}"`))
   }
-  expect(text).toContain('60 estimated residents get road access back · 620 reach the hospital 14 min sooner')
+  expect(text).toContain('60 estimated residents get road access back · 620 estimated residents reach the hospital 14 min sooner')
   expect(text).toContain(
     'Simulated: modelled from the road network and a population grid, every other destroyed section stays closed.',
   )

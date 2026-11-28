@@ -57,7 +57,7 @@ import {
   roadLayers,
   roadOpacity,
   signLanding,
-  storyPaint,
+  storyStyle,
   valleyStyle,
 } from './mapStyle.ts'
 
@@ -135,6 +135,10 @@ function setCalloutSpot(callout: HTMLElement, { x, y, edge }: CalloutSpot) {
   callout.style.setProperty('--lead-angle', `${Math.atan2(y, x)}rad`)
 }
 
+function overlaps(a: DOMRect, b: DOMRect): boolean {
+  return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+}
+
 function overlapArea(a: DOMRect, b: DOMRect): number {
   const width = Math.min(a.right, b.right) - Math.max(a.left, b.left)
   const height = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
@@ -153,7 +157,15 @@ function placeCallout(container: HTMLElement, reservedTop: number) {
   const frame = container.getBoundingClientRect()
   const free = new DOMRect(frame.left, frame.top + reservedTop, frame.width, frame.height - reservedTop)
   const marks = container.querySelectorAll(
-    '.map-place, .map-section, .map-section__tag, .map-section__state, .map-target, .map-unobserved',
+    [
+      '.map-place__dot',
+      '.map-place[data-story="true"] .map-place__text',
+      '.map-section',
+      '.map-section__tag',
+      '.map-section__state',
+      '.map-target',
+      '.map-unobserved',
+    ].join(', '),
   )
   const taken = [...marks].map((mark) => mark.getBoundingClientRect())
   // The lead must not cross a mark either: it is tested at points along its length.
@@ -181,6 +193,86 @@ function placeCallout(container: HTMLElement, reservedTop: number) {
     if (cost < best.cost) best = { spot, cost }
   }
   setCalloutSpot(callout, best.spot)
+}
+
+/**
+ * The tag under a story sign moves above it when it would cover a place (its dot or, for a
+ * story place, its label) or the hospital.
+ */
+function placeSectionTags(container: HTMLElement) {
+  const marks = container.querySelectorAll(
+    '.map-place__dot, .map-place[data-story="true"] .map-place__text, .map-target',
+  )
+  const taken = [...marks].map((mark) => mark.getBoundingClientRect())
+  for (const tag of container.querySelectorAll<HTMLElement>('.map-section__tag')) {
+    tag.dataset.side = 'below'
+    const below = tag.getBoundingClientRect()
+    if (taken.some((mark) => overlaps(below, mark))) tag.dataset.side = 'above'
+  }
+}
+
+// The order in which places get room for their names: the story places first (always
+// shown, with their line of detail), then places cut off, then places with a longer drive,
+// then the rest by residents.
+function placePriority(place: HTMLElement, layerOn: boolean): number {
+  if (place.dataset.story === 'true') return 0
+  if (layerOn && place.dataset.access === 'none') return 1
+  if (layerOn && place.dataset.access === 'longer') return 2
+  return 3
+}
+
+/**
+ * Place names give way to each other on a crowded map. In priority order, each place shows
+ * its name and line of detail if they fit, else its name alone, else its dot alone: a label
+ * fits when it stays on the free part of the map and touches no dot, sign, label or the
+ * callout already placed. Story places always show in full.
+ */
+function declutterPlaces(container: HTMLElement, reservedTop: number, layerOn: boolean) {
+  const frame = container.getBoundingClientRect()
+  const top = frame.top + reservedTop
+  const fixed = container.querySelectorAll(
+    [
+      '.map-place__dot',
+      '.map-section',
+      '.map-section__tag',
+      '.map-section__state',
+      '.map-target',
+      '.map-unobserved',
+      '.map-callout__plate',
+    ].join(', '),
+  )
+  const taken = [...fixed].map((mark) => mark.getBoundingClientRect())
+  const places = [...container.querySelectorAll<HTMLElement>('.map-place')].toSorted(
+    (a, b) =>
+      placePriority(a, layerOn) - placePriority(b, layerOn) ||
+      Number(b.dataset.residents) - Number(a.dataset.residents),
+  )
+  for (const place of places) {
+    const text = place.querySelector<HTMLElement>('.map-place__text')
+    if (text === null) continue
+    if (place.dataset.story === 'true') {
+      place.dataset.label = 'full'
+      taken.push(text.getBoundingClientRect())
+      continue
+    }
+    const modes = place.querySelector('.map-place__detail') === null ? ['name'] : ['full', 'name']
+    place.dataset.label = 'dot'
+    for (const mode of modes) {
+      place.dataset.label = mode
+      const box = text.getBoundingClientRect()
+      const fits =
+        box.left >= frame.left &&
+        box.right <= frame.right &&
+        box.top >= top &&
+        box.bottom <= frame.bottom &&
+        !taken.some((mark) => overlaps(box, mark))
+      if (fits) {
+        taken.push(box)
+        break
+      }
+      place.dataset.label = 'dot'
+    }
+  }
 }
 
 /** How far down the map is covered by elements marked `data-map-cover="top"`, or 0. */
@@ -310,6 +402,8 @@ function MapMarker({ map, at, anchor, level, children }: MapMarkerProps) {
 type PlaceLabelProps = {
   place: Place
   layerOn: boolean
+  /** Behind the story section: always named, with its line of detail. */
+  story: boolean
   behindPicked: boolean
   /** The rank of the picked section while it is shown rebuilt and this place lies behind it. */
   rebuiltBehind: number | null
@@ -318,12 +412,22 @@ type PlaceLabelProps = {
   order: number
 }
 
-function PlaceLabel({ place, layerOn, behindPicked, rebuiltBehind, rebuilt, order }: PlaceLabelProps) {
+function PlaceLabel({
+  place,
+  layerOn,
+  story,
+  behindPicked,
+  rebuiltBehind,
+  rebuilt,
+  order,
+}: PlaceLabelProps) {
   const detail = layerOn ? placeDetail(place, rebuiltBehind) : null
   return (
     <div
       className="map-place"
       data-access={place.access}
+      data-story={story}
+      data-residents={place.residents}
       data-behind-picked={behindPicked}
       data-rebuilt={rebuilt}
       style={{ '--order': order } as CSSProperties}
@@ -478,11 +582,14 @@ export default function ValleyMap({
     }
   }, [map, layerOn, focused])
 
-  // Only the story section is drawn as a red closure; the others are grey.
+  // Only the story section is drawn as a wide red closure; the others are short red strokes.
   useEffect(() => {
     if (map === null) return
-    for (const [layer, color] of Object.entries(storyPaint(storyId))) {
-      map.setPaintProperty(layer, 'line-color', color)
+    for (const [layer, paint] of Object.entries(storyStyle(storyId, scale.current))) {
+      map.setPaintProperty(layer, 'line-width', paint['line-width'])
+      if (paint['line-color'] !== undefined) {
+        map.setPaintProperty(layer, 'line-color', paint['line-color'])
+      }
     }
   }, [map, storyId])
 
@@ -590,14 +697,21 @@ export default function ValleyMap({
     }
   }, [map, data, sections, pickedSectionId])
 
-  // The callout is placed once the markers have their size, a moment after every camera
-  // move and whenever the marks on the map change.
+  // The callout and then the place names are placed once the markers have their size, a
+  // moment after every camera move and whenever the marks on the map change.
   const place = useEffectEvent(() => {
     const container = containerRef.current?.parentElement
-    if (container instanceof HTMLElement) {
-      const top = scaled(FOCUS_PADDING, scale.current).top
-      placeCallout(container, Math.max(coveredTop(container), top - COVER_GAP * scale.current))
+    if (!(container instanceof HTMLElement)) return
+    const reservedTop = Math.max(
+      coveredTop(container),
+      scaled(FOCUS_PADDING, scale.current).top - COVER_GAP * scale.current,
+    )
+    for (const story of container.querySelectorAll<HTMLElement>('.map-place[data-story="true"]')) {
+      story.dataset.label = 'full'
     }
+    placeSectionTags(container)
+    placeCallout(container, reservedTop)
+    declutterPlaces(container, coveredTop(container), layerOn)
   })
   useEffect(() => {
     if (map === null) return
@@ -625,6 +739,8 @@ export default function ValleyMap({
   const { scenario } = data
   const landing = signLanding(sections.length)
   const behind = picked?.places.map((one) => one.id) ?? []
+  const storyView = sections.find((view) => view.section.id === storyId)
+  const storyPlaces = layerOn ? (storyView?.places.map((one) => one.id) ?? []) : []
   const gain = picked?.section.if_rebuilt
   // The callout says SIMULATED itself, so while it shows the sign carries no tag of its own.
   const callout = rebuilt && gain !== undefined && hasGain(gain) ? gain : null
@@ -651,6 +767,7 @@ export default function ValleyMap({
               <PlaceLabel
                 place={one}
                 layerOn={layerOn}
+                story={storyPlaces.includes(one.id)}
                 behindPicked={behind.includes(one.id)}
                 rebuiltBehind={
                   rebuilt && picked !== undefined && behind.includes(one.id)
@@ -679,6 +796,9 @@ export default function ValleyMap({
               const isPicked = section.id === pickedSectionId
               const isStory = section.id === storyId
               const isRebuilt = rebuilt && isPicked
+              // A section that gives nothing when rebuilt is a red stroke on the road only,
+              // until it is picked: dozens of numbered signs would bury the one that matters.
+              if (!isStory && !isPicked && !hasGain(section.if_rebuilt)) return null
               return (
                 <MapMarker
                   key={section.id}

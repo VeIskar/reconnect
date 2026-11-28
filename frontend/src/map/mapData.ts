@@ -37,17 +37,17 @@ export function boundsOf(points: LonLat[]): Bounds {
   return [west, south, east, north]
 }
 
-/** Everything the first screen has to hold: the whole road network, the target, the places. */
-export function overviewPoints({ scenario, basemap }: DemoData): LonLat[] {
-  const roads = basemap.features.flatMap((feature) => {
-    const geometry = feature.geometry
-    if (geometry === null) return []
-    return geometry.type === 'LineString' ? geometry.coordinates : geometry.coordinates.flat()
-  })
+/**
+ * What the first screen frames: where the damage is (the hospital, every place and every
+ * destroyed section), not the whole basemap. The roads around are still drawn; on a real
+ * file the network runs far beyond the valley, and framing all of it would shrink the story
+ * to a corner.
+ */
+export function overviewPoints({ scenario }: DemoData): LonLat[] {
   return [
-    ...roads,
     [scenario.target.lon, scenario.target.lat],
     ...scenario.places.map((place): LonLat => [place.lon, place.lat]),
+    ...scenario.sections.flatMap((section) => partsOf(section.geometry).flat()),
   ]
 }
 

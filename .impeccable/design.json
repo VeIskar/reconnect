@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-28T13:29:27+00:00",
+  "generatedAt": "2026-11-28T14:30:25+00:00",
   "title": "Design System: ReConnect",
   "extensions": {
     "colorMeta": {
@@ -462,7 +462,7 @@
   ],
   "narrative": {
     "northStar": "The Detour Board",
-    "overview": "Every destroyed road is a roadworks closure; the panel is the detour board that says which closure lifts first. Yellow shell, black ink, a plain asphalt map where every mark is a road sign and a field of the scenario file. Refused: the dark GIS dashboard, neon, KPI cards.\n\nWow moment: closure signs appear with the layer; the board names section 1 in monumental type; picking it repaints the closure as a yellow provisional lane, its sign tagged \"Simulated · rebuilt\", and a white plate says what it gives in residents and minutes (a two-way control compares).",
+    "overview": "Every destroyed road is a roadworks closure; the panel is the detour board that says which closure lifts first. Yellow shell, black ink, a plain asphalt map where every mark is a road sign and a field of the scenario file. Refused: the dark GIS dashboard, neon, KPI cards.\n\nOne screen, one answer (2026-11-28, after 5-second tests with fresh viewers): a black answer band across the top of the map asks the question, then gives the answer (\"Rebuild Stronie Slaskie first\"), then says what the simulated rebuild gives. The map shows only the story; everything else is one click deeper. Wow moment: closure signs land with the layer; \"Simulate the rebuild\" repaints the closure as a yellow provisional road and a \"+60\" callout appears; an After the flood / Rebuilt toggle compares.",
     "keyCharacteristics": [
       "Yellow shell, asphalt stage (about 72 % of the width), white plates, black 2 to 3 px borders."
     ],

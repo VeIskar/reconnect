@@ -29,36 +29,38 @@ test('bounds run from the south-west corner to the north-east corner', () => {
   ).toEqual([16.66, 50.25, 16.874, 50.43])
 })
 
-// In the SPEC example the hospital is the westernmost and northernmost point, Kletno the
-// southernmost, and the one basemap road reaches furthest east.
-test('the overview holds the roads, the hospital and every place', () => {
-  expect(boundsOf(overviewPoints(specData()))).toEqual([16.66, 50.25, 16.874, 50.43])
+// The overview frames the damage: the hospital, every place and every destroyed section.
+test('the overview frames the hospital, the places and the destroyed sections', () => {
+  const { scenario } = specData()
+  const points: LonLat[] = [
+    [scenario.target.lon, scenario.target.lat],
+    ...scenario.places.map((place): LonLat => [place.lon, place.lat]),
+    ...scenario.sections.flatMap((section) =>
+      section.geometry.type === 'LineString'
+        ? section.geometry.coordinates
+        : section.geometry.coordinates.flat(),
+    ),
+  ]
+  expect(boundsOf(overviewPoints(specData()))).toEqual(boundsOf(points))
 })
 
-test('a road in several parts and a road with no geometry do not break the overview', () => {
+// A real basemap runs far beyond the valley; the overview does not follow it there.
+test('a road far from the damage does not widen the overview', () => {
   const data = specData()
-  data.basemap.features.push(
-    {
-      type: 'Feature',
-      properties: { road_class: 'track' },
-      geometry: {
-        type: 'MultiLineString',
-        coordinates: [
-          [
-            [16.9, 50.3],
-            [16.95, 50.31],
-          ],
-          [
-            [16.6, 50.2],
-            [16.61, 50.21],
-          ],
-        ],
-      },
+  const before = boundsOf(overviewPoints(data))
+  data.basemap.features.push({
+    type: 'Feature',
+    properties: { road_class: 'primary' },
+    geometry: {
+      type: 'LineString',
+      coordinates: [
+        [15.5, 49.5],
+        [18.5, 51.5],
+      ],
     },
-    { type: 'Feature', properties: null, geometry: null },
-  )
+  })
 
-  expect(boundsOf(overviewPoints(data))).toEqual([16.6, 50.2, 16.95, 50.43])
+  expect(boundsOf(overviewPoints(data))).toEqual(before)
 })
 
 test('the midpoint of a straight line is its middle', () => {

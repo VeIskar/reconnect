@@ -57,6 +57,47 @@ export function SectionList({ sections, pickedSectionId, onPick }: SectionListPr
         {sections.map(({ section }, index) => {
           const gain = section.if_rebuilt
           const first = index === 0
+          const none = gain.residents_shorter_drive === 0 && gain.residents_access_restored === 0
+          // A section that changes nobody's drive on its own stays in the list, as a small
+          // plate: the file ranks it, and hiding it would hide how much was destroyed.
+          if (none && !first) {
+            const firstNone = sections.findIndex(
+              ({ section: other }, at) =>
+                at > 0 &&
+                other.if_rebuilt.residents_shorter_drive === 0 &&
+                other.if_rebuilt.residents_access_restored === 0,
+            )
+            const noneCount = sections.filter(
+              ({ section: other }, at) =>
+                at > 0 &&
+                other.if_rebuilt.residents_shorter_drive === 0 &&
+                other.if_rebuilt.residents_access_restored === 0,
+            ).length
+            return (
+              <li
+                key={section.id}
+                className="sections__item"
+                data-none="true"
+                data-first-none={index === firstNone}
+                data-none-label={`No modelled effect on hospital access when rebuilt alone (${noneCount})`}
+              >
+                <button
+                  type="button"
+                  aria-pressed={section.id === pickedSectionId}
+                  onClick={() => onPick(section.id)}
+                  className="section-chip"
+                >
+                  <span className="section-chip__rank" aria-hidden="true">
+                    {section.rank}
+                  </span>
+                  <span className="section-chip__name">
+                    <SectionName name={section.name} />
+                  </span>
+                  <span className="sr-only">: no change on its own</span>
+                </button>
+              </li>
+            )
+          }
           return (
             <li key={section.id} className="sections__item">
               <button

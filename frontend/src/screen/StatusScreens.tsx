@@ -25,9 +25,9 @@ export function Wordmark() {
 
 // No heading here: the heading of the screen is the scenario's own title, and that arrives
 // with the data.
-export function LoadingScreen() {
+export function LoadingScreen({ belowMasthead = false }: { belowMasthead?: boolean }) {
   return (
-    <div className="status-screen">
+    <div className="status-screen" data-below-masthead={belowMasthead}>
       <Wordmark />
       <p role="status" className="status-screen__line">
         Loading the scenario

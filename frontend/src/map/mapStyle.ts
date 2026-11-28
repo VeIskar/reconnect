@@ -11,20 +11,19 @@ import type {
 // red, signal yellow for warnings and for the provisional (rebuilt) lane.
 export const MAP_COLORS = {
   ground: '#2b2f36',
-  /** Under every road: a darker asphalt edge that makes a road a road, not a stroke. */
+  /** Under the main roads: a darker asphalt edge that lifts them out of the network. */
   roadCasing: '#181a1f',
   roadMajor: '#dfe1e5',
-  roadTertiary: '#c3c7cd',
-  roadMid: '#a3a8b0',
-  roadMinor: '#8b919a',
+  roadTertiary: '#a3a8b0',
+  /** Local roads, the bulk of a real network: darker, 3.0:1 on asphalt. */
+  roadMid: '#747983',
+  roadMinor: '#747983',
   black: '#111111',
   white: '#ffffff',
   signal: '#ffc800',
   destroyed: '#d52b1e',
   warning: '#ffc800',
   unobserved: '#a3a8b0',
-  /** A destroyed section that is not the story: grey, so one closure carries the screen. */
-  muted: '#8b919a',
   /** The simulated rebuild: temporary road markings are yellow. */
   rebuilt: '#ffc800',
   /** The body of the provisional road, a fresh dark asphalt between its yellow edges. */
@@ -73,21 +72,25 @@ const MAJOR_ROADS = [
   'secondary_link',
 ]
 const TERTIARY_ROADS = ['tertiary', 'tertiary_link']
-const MINOR_ROADS = ['track', 'service', 'path', 'footway', 'cycleway', 'bridleway']
+// Tracks and paths: hidden on the valley view, a hairline dash close up.
+const MINOR_ROADS = ['track', 'path', 'footway', 'cycleway', 'bridleway']
+const MINOR_FROM_ZOOM = 12
 const POSSIBLY_DAMAGED = 'Possibly damaged'
+const WARNING_MARKS_FROM_ZOOM = 13
 
-// Widths of the fill of each kind of basemap road on the valley view, the mid view and close
-// up; every road but a track also has a casing, CASING wider than its fill.
-const MAJOR_WIDTH = [6.5, 9, 16] as const
-const TERTIARY_WIDTH = [5, 7, 12] as const
-const MID_WIDTH = [3.5, 5, 9] as const
-const MINOR_WIDTH = [2, 2.5, 4] as const
-const CASING = 3
+// Widths of each kind of basemap road on the valley view, the mid view and close up. A real
+// network has thousands of roads: the main ones are clearly visible but thin, tertiary
+// thinner, local roads a darker hairline, so the damage drawn over them carries the screen.
+// Only the main roads have a casing, CASING wider than their fill.
+const MAJOR_WIDTH = [3, 4.5, 9] as const
+const TERTIARY_WIDTH = [2, 2.75, 5] as const
+const MID_WIDTH = [1, 1.5, 3] as const
+const MINOR_WIDTH = [1, 1, 2] as const
+const CASING = 2
 
 type Widths = readonly [low: number, mid: number, high: number]
 
-// Lines are drawn for a projector: nothing is thinner than two pixels on the valley view,
-// and the road classes differ in width as well as in brightness. `scale` is the size of the
+// The road classes differ in width as well as in brightness. `scale` is the size of the
 // interface text against its 16 px base, so lines grow with the screen as the words do.
 function widthByZoom(scale: number, [low, mid, high]: Widths, extra = 0) {
   const at = (width: number) => (width + extra) * scale
@@ -97,13 +100,16 @@ function widthByZoom(scale: number, [low, mid, high]: Widths, extra = 0) {
 const ROUND = { 'line-cap': 'round', 'line-join': 'round' }
 const FLAT = { 'line-cap': 'butt', 'line-join': 'round' }
 
-// A closed section is a barrier in the road: a red line with a white edge, set in a gap of
+// The story closure is a barrier in the road: a red line with a white edge, set in a gap of
 // asphalt so it never merges with the pale road it lies on. Wider than the widest road, so
 // it covers the road it closes. The picked section and its rebuild use the same widths, so
-// one covers the other exactly.
+// one covers the other exactly. Every other destroyed section is a short red stroke in a
+// narrow asphalt gap: still visibly destroyed, but not the story.
 const CLOSURE_CASING = [13, 16, 24] as const
 const CLOSURE_EDGE = [10, 12.5, 19] as const
 const CLOSURE_LINE = [6.5, 8.5, 13] as const
+const STROKE_CASING = [5, 6.5, 10] as const
+const STROKE_LINE = [3, 4, 6.5] as const
 // The yellow rim around the picked section, the canvas twin of the ring around its sign.
 const PICKED_RIM = [18, 21, 30] as const
 // The provisional road: a dark body between two yellow edge lines, a yellow dashed centre
@@ -124,38 +130,22 @@ export function valleyStyle(): StyleSpecification {
   return { version: 8, sources: {}, layers: [] }
 }
 
-type RoadKind = { id: string; classes: string[] | 'other'; color: string; widths: Widths }
-
-// Local roads (everything that is not main, tertiary or a track), tertiary, main: drawn in
-// that order, all casings first, so where two roads meet their fills join.
-const ROAD_KINDS: RoadKind[] = [
-  { id: 'roads-mid', classes: 'other', color: MAP_COLORS.roadMid, widths: MID_WIDTH },
-  {
-    id: 'roads-tertiary',
-    classes: TERTIARY_ROADS,
-    color: MAP_COLORS.roadTertiary,
-    widths: TERTIARY_WIDTH,
-  },
-  { id: 'roads-major', classes: MAJOR_ROADS, color: MAP_COLORS.roadMajor, widths: MAJOR_WIDTH },
-]
-
 /**
- * The basemap roads drawn as roads: a pale fill on a dark asphalt casing, wider for the main
- * roads; tracks a thin dashed line without casing.
+ * The basemap roads, drawn by class: local roads a dark hairline, tertiary thin and grey,
+ * the main roads pale on a dark casing; tracks a hairline dash, close up only. Drawn from
+ * the least to the most important, so the main roads lie on top where they meet.
  */
 export function roadLayers(scale: number): LayerSpecification[] {
   const roadClass = ['coalesce', ['get', 'road_class'], '']
-  const named = [...MAJOR_ROADS, ...TERTIARY_ROADS, ...MINOR_ROADS]
-  const filterOf = (classes: RoadKind['classes']) =>
-    classes === 'other'
-      ? ['!', ['in', roadClass, ['literal', named]]]
-      : ['in', roadClass, ['literal', classes]]
+  const listed = [...MAJOR_ROADS, ...TERTIARY_ROADS, ...MINOR_ROADS]
+  const isIn = (classes: string[]) => ['in', roadClass, ['literal', classes]]
   return [
     {
       id: 'roads-minor',
       type: 'line',
       source: SOURCE.basemap,
-      filter: filterOf(MINOR_ROADS),
+      minzoom: MINOR_FROM_ZOOM,
+      filter: isIn(MINOR_ROADS),
       layout: FLAT,
       paint: {
         'line-color': MAP_COLORS.roadMinor,
@@ -163,22 +153,38 @@ export function roadLayers(scale: number): LayerSpecification[] {
         ...widthByZoom(scale, MINOR_WIDTH),
       },
     },
-    ...ROAD_KINDS.map(({ id, classes, widths }) => ({
-      id: `${id}-casing`,
+    {
+      id: 'roads-mid',
       type: 'line',
       source: SOURCE.basemap,
-      filter: filterOf(classes),
+      filter: ['!', isIn(listed)],
       layout: ROUND,
-      paint: { 'line-color': MAP_COLORS.roadCasing, ...widthByZoom(scale, widths, CASING) },
-    })),
-    ...ROAD_KINDS.map(({ id, classes, color, widths }) => ({
-      id,
+      paint: { 'line-color': MAP_COLORS.roadMid, ...widthByZoom(scale, MID_WIDTH) },
+    },
+    {
+      id: 'roads-tertiary',
       type: 'line',
       source: SOURCE.basemap,
-      filter: filterOf(classes),
+      filter: isIn(TERTIARY_ROADS),
       layout: ROUND,
-      paint: { 'line-color': color, ...widthByZoom(scale, widths) },
-    })),
+      paint: { 'line-color': MAP_COLORS.roadTertiary, ...widthByZoom(scale, TERTIARY_WIDTH) },
+    },
+    {
+      id: 'roads-major-casing',
+      type: 'line',
+      source: SOURCE.basemap,
+      filter: isIn(MAJOR_ROADS),
+      layout: ROUND,
+      paint: { 'line-color': MAP_COLORS.roadCasing, ...widthByZoom(scale, MAJOR_WIDTH, CASING) },
+    },
+    {
+      id: 'roads-major',
+      type: 'line',
+      source: SOURCE.basemap,
+      filter: isIn(MAJOR_ROADS),
+      layout: ROUND,
+      paint: { 'line-color': MAP_COLORS.roadMajor, ...widthByZoom(scale, MAJOR_WIDTH) },
+    },
   ] as LayerSpecification[]
 }
 
@@ -232,7 +238,7 @@ export function damageLayers(revealMs: number, scale: number): LayerSpecificatio
       paint: {
         'line-color': MAP_COLORS.ground,
         ...hiddenLine(1),
-        ...widthByZoom(scale, [11, 14, 21]),
+        ...widthByZoom(scale, [3, 4, 8]),
       },
     },
     {
@@ -244,7 +250,7 @@ export function damageLayers(revealMs: number, scale: number): LayerSpecificatio
       paint: {
         'line-color': MAP_COLORS.warning,
         ...hiddenLine(1),
-        ...widthByZoom(scale, [6, 8, 13]),
+        ...widthByZoom(scale, [1.5, 2, 4.5]),
       },
     },
     {
@@ -257,17 +263,19 @@ export function damageLayers(revealMs: number, scale: number): LayerSpecificatio
         'line-color': MAP_COLORS.warning,
         'line-dasharray': [1, 0.8],
         ...hiddenLine(1),
-        ...widthByZoom(scale, [6, 8, 13]),
+        ...widthByZoom(scale, [1.5, 2, 4.5]),
       },
     },
-    // A damaged stretch is too short to see on the valley view, so each one carries a small
-    // warning sign: a triangle with a red rim, yellow for Damaged, white for Possibly
-    // damaged. A triangle and not a dot, because dots on this map are places. Warnings are
-    // context, not the story: small and muted (WARNING_OPACITY).
+    // Warnings are context, not the story: thin amber lines, solid for Damaged and dashed for
+    // Possibly damaged, muted (WARNING_OPACITY). A real file has hundreds of them, so the
+    // warning sign (a triangle with a red rim, yellow for Damaged, white for Possibly
+    // damaged; a triangle and not a dot, because dots on this map are places) only shows
+    // close up, where a damaged stretch is long enough to see.
     {
       id: 'warning-marks',
       type: 'symbol',
       source: SOURCE.warningPoints,
+      minzoom: WARNING_MARKS_FROM_ZOOM,
       layout: {
         'icon-image': ['case', possiblyDamaged, WARNING_IMAGE.possible, WARNING_IMAGE.damaged],
         'icon-size': 0.75 * scale,
@@ -287,7 +295,7 @@ export function damageLayers(revealMs: number, scale: number): LayerSpecificatio
       paint: {
         'line-color': MAP_COLORS.ground,
         ...hiddenLine(2),
-        ...widthByZoom(scale, CLOSURE_CASING),
+        ...storyStyle(null, scale)['sections-casing'],
       },
     },
     {
@@ -296,9 +304,8 @@ export function damageLayers(revealMs: number, scale: number): LayerSpecificatio
       source: SOURCE.sections,
       layout: ROUND,
       paint: {
-        'line-color': storyPaint(null)['sections-edge'],
         ...hiddenLine(2),
-        ...widthByZoom(scale, CLOSURE_EDGE),
+        ...storyStyle(null, scale)['sections-edge'],
       },
     },
     {
@@ -307,25 +314,47 @@ export function damageLayers(revealMs: number, scale: number): LayerSpecificatio
       source: SOURCE.sections,
       layout: ROUND,
       paint: {
-        'line-color': storyPaint(null)['sections-line'],
         ...hiddenLine(2),
-        ...widthByZoom(scale, CLOSURE_LINE),
+        ...storyStyle(null, scale)['sections-line'],
       },
     },
   ] as LayerSpecification[]
 }
 
+type StoryLayer = 'sections-casing' | 'sections-edge' | 'sections-line'
+type StoryPaint = {
+  'line-width': ExpressionSpecification
+  'line-color'?: ExpressionSpecification | string
+}
+
 /**
- * The colours of the destroyed sections: the story section (the picked one, else rank 1) is
- * a red closure with a white edge; every other one a grey line in its asphalt gap.
+ * How the destroyed sections are drawn: the story section (the picked one, else rank 1) as
+ * a wide red closure with a white edge; every other one as a short red stroke in a narrow
+ * asphalt gap. The paint properties of each layer, to set again when the story changes.
  */
-export function storyPaint(
+export function storyStyle(
   storyId: string | null,
-): Record<'sections-edge' | 'sections-line', ExpressionSpecification> {
+  scale: number,
+): Record<StoryLayer, StoryPaint> {
   const isStory: ExpressionSpecification = ['==', ['get', 'id'], storyId ?? '']
+  const width = (story: Widths, other: Widths) => ({
+    'line-width': [
+      'interpolate',
+      ['linear'],
+      ['zoom'],
+      ...[9, 12, 15].flatMap((zoom, index) => [
+        zoom,
+        ['case', isStory, story[index] * scale, other[index] * scale],
+      ]),
+    ] as ExpressionSpecification,
+  })
   return {
-    'sections-edge': ['case', isStory, MAP_COLORS.white, MAP_COLORS.ground],
-    'sections-line': ['case', isStory, MAP_COLORS.destroyed, MAP_COLORS.muted],
+    'sections-casing': width(CLOSURE_CASING, STROKE_CASING),
+    'sections-edge': {
+      'line-color': ['case', isStory, MAP_COLORS.white, MAP_COLORS.ground],
+      ...width(CLOSURE_EDGE, STROKE_CASING),
+    },
+    'sections-line': { 'line-color': MAP_COLORS.destroyed, ...width(CLOSURE_LINE, STROKE_LINE) },
   }
 }
 

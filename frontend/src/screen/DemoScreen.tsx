@@ -90,6 +90,9 @@ export function DemoScreen({ data, startAt = initialDemoState }: DemoScreenProps
             onModeChange={(next) => setCompare({ sectionId: demo.pickedSectionId, mode: next })}
             onShowEvidence={() => dispatch({ type: 'evidenceOpened' })}
           />
+          <p className="map-attribution">
+            © OpenStreetMap contributors · Copernicus EMS © 2024 EU · GHSL, JRC
+          </p>
           <Legend
             scenario={scenario}
             sample={sample}
@@ -102,8 +105,8 @@ export function DemoScreen({ data, startAt = initialDemoState }: DemoScreenProps
           {demo.layerOn ? (
             <>
               <Switch on onToggle={toggleLayer} />
-              <SectionList sections={sections} pickedSectionId={demo.pickedSectionId} onPick={pick} />
               <SummaryNumbers summary={scenario.summary} />
+              <SectionList sections={sections} pickedSectionId={demo.pickedSectionId} onPick={pick} />
             </>
           ) : (
             <p className="panel__empty">
@@ -131,7 +134,7 @@ export function DemoScreen({ data, startAt = initialDemoState }: DemoScreenProps
           onExit={() => setPitching(false)}
         />
       )}
-      {!mapSettled && <LoadingScreen />}
+      {!mapSettled && <LoadingScreen belowMasthead />}
     </>
   )
 }
