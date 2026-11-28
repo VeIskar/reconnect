@@ -29,12 +29,14 @@ import type { SectionView } from '../view/sections.ts'
 import {
   boundsOf,
   damageCollections,
+  hasGain,
   labelledUnobserved,
   midpoint,
   overviewPoints,
   placeDetail,
   rebuiltNote,
   roadBack,
+  sectionBadge,
   sectionCollection,
   sectionTag,
   storyPoints,
@@ -601,7 +603,7 @@ function Callout({ effect }: CalloutProps) {
         {access && (
           <>
             <span className="map-callout__figure">+{whole(effect.residents_access_restored)}</span>
-            <span className="map-callout__caption">residents get road access back</span>
+            <span className="map-callout__caption">estimated residents regain a modelled road</span>
           </>
         )}
         {access && shorter && (
@@ -610,14 +612,14 @@ function Callout({ effect }: CalloutProps) {
               −{whole(effect.minutes_saved_mean)} min
             </span>
             <span className="map-callout__caption">
-              for {whole(effect.residents_shorter_drive)} more residents
+              for {whole(effect.residents_shorter_drive)} more estimated residents
             </span>
           </span>
         )}
         {!access && shorter && (
           <>
             <span className="map-callout__figure">{whole(effect.residents_shorter_drive)}</span>
-            <span className="map-callout__caption">residents reach the hospital sooner</span>
+            <span className="map-callout__caption">estimated residents: modelled drive shorter</span>
             <span className="map-callout__figure map-callout__figure--second">
               −{whole(effect.minutes_saved_mean)} min
             </span>
@@ -626,11 +628,6 @@ function Callout({ effect }: CalloutProps) {
       </div>
     </div>
   )
-}
-
-/** True when the rebuild gives something to put on the callout. */
-function hasGain(gain: IfRebuilt): boolean {
-  return gain.residents_access_restored > 0 || gain.residents_shorter_drive > 0
 }
 
 /** The story of the picked section alone, for a screen that passes no story of its own. */
@@ -1059,11 +1056,10 @@ function MapView({
     ? (shownStory?.placeIds ?? sections[0]?.places.map((one) => one.id) ?? [])
     : []
   const storyPlaces = scenario.places.filter((one) => behind.includes(one.id))
-  const via =
-    storyList.length === 1 ? `section ${storyList[0].rank}` : 'the rebuilt road'
+  // The story's signs carry no rank (sectionBadge), so the line names no section number.
   const note =
     rebuilt && shownStory !== null
-      ? rebuiltNote(storyPlaces, shownStory.effect.residents_access_restored, via)
+      ? rebuiltNote(storyPlaces, shownStory.effect.residents_access_restored, 'the rebuilt road')
       : null
   // The callout says SIMULATED itself, so while it shows the signs carry no tag of their own.
   const callout = rebuilt && shownStory !== null && hasGain(shownStory.effect) ? shownStory.effect : null
@@ -1118,6 +1114,7 @@ function MapView({
               const isPicked = section.id === pickedSectionId
               const isStory = storyIds.includes(section.id)
               const isRebuilt = rebuilt && isStory
+              const badge = sectionBadge(section, shownStory?.sectionIds ?? [])
               // A section that gives nothing when rebuilt alone is a red stroke on the road
               // only, until it is picked: dozens of numbered signs would bury the ones that
               // matter. A small story signs every section; a large one (every section
@@ -1150,7 +1147,7 @@ function MapView({
                           <path d="M5 12.5l4.5 4.5L19 7.5" />
                         </svg>
                       )}
-                      <span className="map-section__rank">{section.rank}</span>
+                      {badge !== null && <span className="map-section__rank">{badge}</span>}
                     </span>
                     <span className="map-section__lead" />
                     {section.id === anchor?.id && isStory && !isRebuilt && (
