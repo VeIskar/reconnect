@@ -156,6 +156,7 @@ body {
   align-items: center;
   gap: 0.5rem;
   min-height: 2.75rem;
+  margin-left: auto;
   padding: 0 1rem;
   border-radius: 0.25rem;
   background: var(--color-ink);
@@ -2111,17 +2112,9 @@ body {
   text-decoration: none;
 }
 
-.masthead__disclosure + .planner-link {
+/* The sample disclosure already sits at the right; the Present button follows it. */
+.masthead__disclosure + .present-button {
   margin-left: 0;
-}
-
-.planner-link__tag {
-  padding: 0 0.3125rem;
-  border: 1.5px dashed var(--color-ink);
-  border-radius: 0.1875rem;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 @media (hover: hover) and (pointer: fine) {
