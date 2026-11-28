@@ -305,8 +305,9 @@
   }
 }
 
-/* A destroyed section is a closure sign: a white disc in a red ring, the section's rank in
-   black sign lettering. A section is a few hundred metres, a few pixels on the valley view,
+/* A destroyed section is a closure sign: a white disc in a red ring, with the section's rank
+   in black sign lettering only outside the story and when its rebuild alone gives something
+   (sectionBadge). A section is a few hundred metres, a few pixels on the valley view,
    so the sign is what the eye finds. It stands beside the road at the end of a short red
    lead: the closed line and whatever lies next to it stay in view, and place names, which
    run to the right of their dots, are left alone. */
@@ -449,9 +450,9 @@
 }
 
 /* Shown rebuilt (simulated): the closure lifts. The sign becomes a yellow disc in a 2px
-   black ring with a bold black check mark: open, done. The rank moves to a small black chip
-   on the rim; the callout says what the rebuild gives. One ring pulse when the road
-   arrives. The lead turns white. */
+   black ring with a bold black check mark: open, done. No rank: the story is a set to
+   rebuild together, not an order (sectionBadge); the callout says what the rebuild gives.
+   One ring pulse when the road arrives. The lead turns white. */
 .map-section[data-rebuilt='true'] .map-section__badge {
   border-width: 2px;
   border-color: var(--map-black);
@@ -466,22 +467,6 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 3.5;
-}
-
-.map-section[data-rebuilt='true'] .map-section__rank {
-  position: absolute;
-  top: -0.4375rem;
-  right: -0.5rem;
-  display: grid;
-  place-items: center;
-  min-width: 1.0625rem;
-  height: 1.0625rem;
-  padding: 0 0.1875rem;
-  border-radius: 999px;
-  background-color: var(--map-black);
-  color: var(--map-signal);
-  font-size: 0.75rem;
-  line-height: 1;
 }
 
 .map-section[data-rebuilt='true'] .map-section__lead {

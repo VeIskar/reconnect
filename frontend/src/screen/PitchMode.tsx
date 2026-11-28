@@ -256,11 +256,6 @@ export function PitchMode({ scenario, sections, demo, dispatch, mode, setMode, s
           <p key={step.id} className="pitch-band__caption">
             {step.simulated && <SimulatedTag />}
             <span>{step.caption}</span>
-            {step.pointsAtBoard && (
-              <svg viewBox="0 0 48 24" className="pitch-band__pointer" aria-hidden="true">
-                <path d="M2 12h38M30 3l10 9-10 9" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="square" />
-              </svg>
-            )}
           </p>
         )}
         <div className="pitch-band__side">

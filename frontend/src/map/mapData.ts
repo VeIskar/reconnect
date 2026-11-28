@@ -1,6 +1,7 @@
 import { whole } from '../view/format.ts'
 import type {
   DemoData,
+  IfRebuilt,
   LineGeometry,
   LonLat,
   Place,
@@ -210,7 +211,7 @@ export function roadBack(place: Place, rebuilt: RebuiltNote | null): boolean {
  * the numbers of what that gives are on the callout.
  */
 export function placeDetail(place: Place, rebuilt: RebuiltNote | null): string | null {
-  const residents = `${whole(place.residents)} residents`
+  const residents = `${whole(place.residents)} estimated residents`
   if (roadBack(place, rebuilt)) return `Road back · ${residents}`
   if (rebuilt !== null && place.access !== 'none') return `Reached through ${rebuilt.via}`
   if (place.access === 'none') return `Cut off · ${residents}`
@@ -218,6 +219,22 @@ export function placeDetail(place: Place, rebuilt: RebuiltNote | null): string |
     return `${place.minutes_after} min (was ${place.minutes_before}) · ${residents}`
   }
   return null
+}
+
+/** True when a rebuild gives something: road access back or a shorter drive. */
+export function hasGain(gain: IfRebuilt): boolean {
+  return gain.residents_access_restored > 0 || gain.residents_shorter_drive > 0
+}
+
+/**
+ * The number on a section's sign, or null for a sign with none. A rank says the section helps
+ * on its own, so only a section whose rebuild alone gives something carries it, and only
+ * outside the story shown (`storyIds`): a picked section or a repair plan is a set to
+ * rebuild together, not an order, and its signs show the closure, then the check.
+ */
+export function sectionBadge(section: Section, storyIds: string[]): number | null {
+  if (storyIds.includes(section.id) || !hasGain(section.if_rebuilt)) return null
+  return section.rank
 }
 
 /**

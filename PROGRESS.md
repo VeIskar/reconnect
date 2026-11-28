@@ -21,6 +21,7 @@ Step 1, project setup:
 
 (one line per change you need from another area: who asks, what, why)
 - Artur -> Mikołaj (SPEC.md "One exception"): extend the planner exception to the Help tab (branch help-tab, tasks/T-13-help-tab-design.md); mentors asked for the planner as a tab. Blocks only the merge of help-tab.
+- Artur -> Miłosz (data, public/planner/data/snapshot.js generator): the three label fixes of ANALIZA Annex A (hospitals without an emergency department, picnic and hiking shelters, railway water tower) were made by hand in snapshot.js; the generator needs them too or the next rebuild reverts them.
 
 ## Log
 

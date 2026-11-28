@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { acquiredAt, acquiredDay, whole } from '../view/format.ts'
+import { helpsAlone } from '../view/plans.ts'
 import type { SectionView } from '../view/sections.ts'
 
 // The sources behind every scenario of the pipeline, as docs/DATA.md records them. They are
@@ -32,6 +33,8 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
  */
 export function EvidenceCard({ view, sample, onClose }: EvidenceCardProps) {
   const { section, source } = view
+  // A section that does nothing alone carries no rank number anywhere else on screen.
+  const ranked = helpsAlone(section.if_rebuilt)
   const dialogRef = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -53,12 +56,14 @@ export function EvidenceCard({ view, sample, onClose }: EvidenceCardProps) {
     >
       <div className="evidence">
         <div className="evidence__head">
-          <span className="evidence__rank" aria-hidden="true">
-            {section.rank}
-          </span>
+          {ranked && (
+            <span className="evidence__rank" aria-hidden="true">
+              {section.rank}
+            </span>
+          )}
           <div className="min-w-0 grow">
             <h2 id="evidence-heading" className="evidence__title">
-              Evidence for section {section.rank}
+              {ranked ? `Evidence for section ${section.rank}` : 'Evidence for this section'}
             </h2>
             <p className="evidence__name">{section.name}</p>
           </div>

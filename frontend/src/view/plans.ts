@@ -1,4 +1,4 @@
-import type { IfRebuilt, Scenario } from '../data/contract.ts'
+import type { IfRebuilt, RepairPlan, Scenario } from '../data/contract.ts'
 
 /** Which repair plan the screen shows: k repairs, or every destroyed section. */
 export type PlanChoice = number | 'all'
@@ -91,6 +91,16 @@ export function togetherNote(scenario: Scenario, plan: PlanView): string | null 
   }
   const lead = word(idle)
   return `${lead[0].toUpperCase()}${lead.slice(1)} of the ${word(inPlan.length)} sections help only together.`
+}
+
+/**
+ * The smallest plan of the file that holds this section and changes anybody's drive: what the
+ * section gives together with the other repairs of that plan. Undefined when there is none.
+ */
+export function smallestPlanWith(scenario: Scenario, sectionId: string): RepairPlan | undefined {
+  return (scenario.repair_plans?.plans ?? [])
+    .filter((plan) => plan.section_ids.includes(sectionId) && helpsAlone(plan.effect))
+    .reduce<RepairPlan | undefined>((best, plan) => (best === undefined || plan.repairs < best.repairs ? plan : best), undefined)
 }
 
 /** True when the flood cut people off and no single section gives any of them a road back. */

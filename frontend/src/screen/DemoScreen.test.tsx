@@ -4,6 +4,9 @@ import type { DemoData } from '../data/contract.ts'
 import { parseBasemap, parseScenario } from '../data/parse.ts'
 import { initialDemoState, type DemoState } from '../state/demoState.ts'
 import { specBasemap, specScenario } from '../testing/specExample.ts'
+import { planChoices, planView, type PlanChoice } from '../view/plans.ts'
+import { sectionViews } from '../view/sections.ts'
+import { AnswerBar } from './AnswerBar.tsx'
 import { DemoScreen } from './DemoScreen.tsx'
 import { FailedScreen } from './StatusScreens.tsx'
 
@@ -296,7 +299,7 @@ test('with the layer on and nothing picked the band names the top section and of
   const band = answerBarOf(screen(LAYER_ON, threeSections()))
 
   expect(headings(band, 2)).toEqual(['Rebuild Stronie Slaskie first'])
-  expect(textOf(band)).toContain('60 estimated residents get their road to District hospital, Klodzko back.')
+  expect(textOf(band)).toContain('60 estimated residents regain a modelled road to District hospital, Klodzko.')
   expect(band).toMatch(/<button[^>]*>Simulate the rebuild<\/button>/)
 })
 
@@ -324,8 +327,8 @@ test('both resident numbers are labelled as estimated residents', () => {
   const labels = [...html.matchAll(/<dt[^>]*>(.*?)<\/dt>/gs)].map((match) => textOf(match[1]))
 
   expect(labels.filter((label) => label.includes('residents'))).toEqual([
-    'estimated residents with no road access',
-    'estimated residents with a longer drive',
+    'estimated residents with no modelled road access',
+    'estimated residents with a longer modelled drive',
   ])
 })
 
@@ -337,9 +340,9 @@ test('the summary numbers are the strong words of two lines, each named by its l
   }))
 
   expect(lines).toEqual([
-    { label: 'estimated residents with no road access', testIds: ['summary-residents-no-road-access'] },
+    { label: 'estimated residents with no modelled road access', testIds: ['summary-residents-no-road-access'] },
     {
-      label: 'estimated residents with a longer drive',
+      label: 'estimated residents with a longer modelled drive',
       testIds: ['summary-residents-longer-drive', 'summary-extra-minutes'],
     },
   ])
@@ -382,7 +385,7 @@ test('the list is named "Destroyed road sections" and holds every section in ran
   const html = screen(LAYER_ON, threeSections())
 
   expect(html).toMatch(/<h2 id="sections-heading"[^>]*>Destroyed road sections\s*<\/h2>/)
-  expect(sectionItems(html).map((item) => textOf(item).replace(/ ,/g, ',').replace(/ (Road access restored|\d+ min shorter).*$/, ''))).toEqual([
+  expect(sectionItems(html).map((item) => textOf(item).replace(/ ,/g, ',').replace(/ (Modelled road access|Modelled drive).*$/, ''))).toEqual([
     '1 Stronie Slaskie, road to Stara Morawa',
     '2 Radochow, access road from the Klodzko road',
     '3 Ladek-Zdroj, road to Orlowiec',
@@ -402,9 +405,9 @@ test('every list item holds one button, not pressed until its section is picked'
 test('a section that restores road access says for how many estimated residents', () => {
   const [restoring, other] = sectionItems(screen(LAYER_ON, threeSections())).map(textOf)
 
-  expect(restoring).toContain('Road access restored for 60 estimated residents')
-  expect(restoring).toContain('14 min shorter for 620 estimated residents')
-  expect(other).toContain('10 min shorter for 420 estimated residents')
+  expect(restoring).toContain('Modelled road access restored for 60 estimated residents')
+  expect(restoring).toContain('Modelled drive 14 min shorter for 620 estimated residents')
+  expect(other).toContain('Modelled drive 10 min shorter for 420 estimated residents')
   expect(other).not.toMatch(/road access/i)
 })
 
@@ -454,7 +457,7 @@ test('the rebuild numbers are called a simulation and the resident ones estimate
   ]) {
     expect(band).toMatch(new RegExp(`<strong[^>]*data-testid="${testId}"`))
   }
-  expect(text).toContain('60 estimated residents get road access back · 620 estimated residents reach the hospital 14 min sooner')
+  expect(text).toContain('60 estimated residents regain a modelled road to the hospital · 620 estimated residents: modelled drive 14 min shorter')
   expect(text).toContain(
     'Simulated: modelled from the road network and a population grid, every other destroyed section stays closed.',
   )
@@ -506,6 +509,15 @@ test('the card is a dialog named after the section it is about', () => {
   expect(html).toMatch(/<dialog[^>]*aria-labelledby="evidence-heading"/)
   expect(html).toMatch(/<h2 id="evidence-heading"[^>]*>Evidence for section 2<\/h2>/)
   expect(byTestId(html, 'evidence-card')).toContain('Radochow, access road from the Klodzko road')
+})
+
+test('the card of a section that does nothing alone names no rank, as the list and the map do', () => {
+  const data = threeSections()
+  data.scenario.sections[2].if_rebuilt = { residents_shorter_drive: 0, minutes_saved_mean: 0, residents_access_restored: 0 }
+  const html = screen(evidenceOf('s-03'), data)
+
+  expect(html).toMatch(/<h2 id="evidence-heading"[^>]*>Evidence for this section<\/h2>/)
+  expect(html).not.toContain('evidence__rank')
 })
 
 test('the card carries the attribution line of the source as written', () => {
@@ -657,4 +669,242 @@ test('a fixture never claims to show the activation it is modelled on', () => {
   expect(mastheadOf(html)).not.toContain('EMSR756')
   expect(textOf(html)).toContain('The real one: Copernicus EMS EMSR756')
   expect(textOf(html)).not.toContain('Graded road damage')
+})
+
+/** "AA", "AB", …: a name part with no digit in it, so a rank number cannot hide in a name. */
+function letters(n: number): string {
+  return String.fromCharCode(65 + Math.floor(n / 26), 65 + (n % 26))
+}
+
+/**
+ * Shaped like the real file: 38 destroyed sections, only the first changes anything alone,
+ * 410 estimated residents cut off, and three repair plans of 52, 397 and 449 of 4,818 m. The
+ * plan of two rebuilds sections ranked 11 and 14, which help only together.
+ */
+function likeTheRealFile(): DemoData {
+  return specData((scenario) => {
+    const [first] = scenario.sections
+    const none = { residents_shorter_drive: 0, minutes_saved_mean: 0, residents_access_restored: 0 }
+    const together = { residents_shorter_drive: 0, minutes_saved_mean: 0, residents_access_restored: 410 }
+    const alone = { residents_shorter_drive: 140, minutes_saved_mean: 3, residents_access_restored: 0 }
+    const all = { residents_shorter_drive: 140, minutes_saved_mean: 3, residents_access_restored: 410 }
+    scenario.summary.residents_no_road_access = 410
+    scenario.sections = [
+      { ...first, length_m: 52, place_ids: ['p-017'], if_rebuilt: alone },
+      ...Array.from({ length: 37 }, (_, at) => {
+        const rank = at + 2
+        return {
+          ...first,
+          id: `s-${String(rank).padStart(2, '0')}`,
+          rank,
+          name: `Hamlet ${letters(rank)}, local road`,
+          length_m: rank === 11 ? 180 : rank === 14 ? 217 : 100,
+          place_ids: [],
+          if_rebuilt: none,
+        }
+      }),
+    ]
+    scenario.repair_plans = {
+      all_sections: { repairs: 38, length_m: 4818, effect: all },
+      plans: [
+        { repairs: 1, section_ids: ['s-01'], length_m: 52, place_ids: ['p-017'], effect: alone },
+        { repairs: 2, section_ids: ['s-11', 's-14'], length_m: 397, place_ids: ['p-021'], effect: together },
+        { repairs: 3, section_ids: ['s-01', 's-11', 's-14'], length_m: 449, place_ids: ['p-017', 'p-021'], effect: all },
+      ],
+    }
+  })
+}
+
+/** The band across the map on the repair-plan tab, with the given plan on its switch. */
+function planBand(data: DemoData, choice: PlanChoice): string {
+  const { scenario } = data
+  const plan = planView(scenario, choice)
+  if (plan === null) throw new Error(`the file has no plan ${String(choice)}`)
+  const ignore = () => {}
+  return renderToStaticMarkup(
+    <AnswerBar
+      scenario={scenario}
+      sections={sectionViews(scenario)}
+      demo={LAYER_ON}
+      picked={undefined}
+      mode="rebuilt"
+      onToggleLayer={ignore}
+      onPick={ignore}
+      onModeChange={ignore}
+      onShowEvidence={ignore}
+      plan={plan}
+      planChoices={planChoices(scenario)}
+      onPlanChange={ignore}
+      view="plan"
+    />,
+  )
+}
+
+test('plan headlines say what each plan gives', () => {
+  const data = likeTheRealFile()
+
+  expect(headings(planBand(data, 1), 2)).toEqual(['One repair: 140 estimated residents drive 3 min less'])
+  expect(headings(planBand(data, 2), 2)).toEqual(['Two repairs: 410 estimated residents regain a modelled road'])
+  expect(headings(planBand(data, 3), 2)).toEqual([
+    'Three repairs, 449 of 4,818 m (9%): the effect of rebuilding all 38',
+  ])
+  expect(textOf(planBand(data, 2))).toContain('410 estimated residents regain a modelled road to the hospital')
+  expect(textOf(planBand(data, 1))).toContain('140 estimated residents: modelled drive 3 min shorter')
+  for (const choice of [1, 2, 3]) expect(textOf(planBand(data, choice))).not.toMatch(/reconnect|get their road|cut-off residents/)
+})
+
+test('the damage band says no section alone gives a modelled road back, or who has none', () => {
+  expect(textOf(answerBarOf(screen(LAYER_ON, likeTheRealFile())))).toContain(
+    'No section alone gives any of the 410 estimated cut-off residents a modelled road back.',
+  )
+  const band = textOf(answerBarOf(screen(LAYER_ON, withRepairPlan())))
+  expect(band).toContain('310 estimated residents have no modelled road to District hospital, Klodzko.')
+  expect(band).not.toMatch(/cut off from|their road back/)
+})
+
+/** Three sections that help alone, then s-04 and s-05, which change nothing on their own. */
+function withQuietSections(): DemoData {
+  const data = threeSections()
+  const first = data.scenario.sections.find((section) => section.id === 's-01')
+  if (first === undefined) throw new Error('the fixture has no section s-01')
+  data.scenario.sections.push(
+    ...['Bielice, forest road', 'Kletno, road to the mine'].map((name, at) => ({
+      ...first,
+      id: `s-0${at + 4}`,
+      rank: at + 4,
+      name,
+      place_ids: [],
+      if_rebuilt: { residents_shorter_drive: 0, minutes_saved_mean: 0, residents_access_restored: 0 },
+    })),
+  )
+  return data
+}
+
+test('only sections with an effect carry a rank number', () => {
+  const html = screen(LAYER_ON, withQuietSections())
+  const items = sectionItems(html).map(textOf)
+
+  expect(items).toHaveLength(5)
+  expect(items.slice(0, 3).map((item) => item.match(/^\d+/)?.[0])).toEqual(['1', '2', '3'])
+  for (const quiet of items.slice(3)) expect(quiet).not.toMatch(/\d/)
+  expect(items[0]).toMatch(/road access/i)
+  expect(items[0]).toContain('60')
+  expect(textOf(html)).not.toContain('Ranked by people helped')
+})
+
+test('the plan panel lists its sections without rank numbers', () => {
+  const panel = tabpanel(screen(LAYER_ON, likeTheRealFile()), 'panel-plan').markup
+  const list = panel.match(/<ol[^>]*class="plan-panel__list"[^>]*>(.*?)<\/ol>/s)?.[1] ?? ''
+  const rows = [...list.matchAll(/<li[^>]*>(.*?)<\/li>/gs)].map((row) => textOf(row[1]))
+
+  expect(rows).toEqual([
+    'Stronie Slaskie road to Stara Morawa 52 m',
+    'Hamlet AL local road alone: no effect 180 m',
+    'Hamlet AO local road alone: no effect 217 m',
+  ])
+  expect(panel).not.toContain('plan-panel__rank')
+  expect(textOf(panel)).not.toMatch(/cut off/)
+  expect(textOf(panel)).toContain('60 estimated residents · no modelled road to the hospital')
+})
+
+/** The markup of the "What the flood changed" block. */
+function summaryOf(html: string): string {
+  return html.match(/<section[^>]*aria-labelledby="summary-heading"[^>]*>(.*?)<\/section>/s)?.[1] ?? ''
+}
+
+test('the summary says modelled road and names its source', () => {
+  const real = textOf(summaryOf(screen(LAYER_ON)))
+  const sample = textOf(summaryOf(screen(LAYER_ON, fixtureOfThree())))
+
+  expect(real).toContain('310 estimated residents with no modelled road to the hospital')
+  expect(real).not.toMatch(/cut off/)
+  expect(real).toContain('Copernicus EMS EMSR756 · GeoEye-1 · 25 Sept 2024')
+  expect(sample).toContain('estimated residents with no modelled road to the hospital')
+  expect(sample).not.toContain('Copernicus')
+})
+
+test('a picked section with no effect alone is not named by its rank in the band', () => {
+  const quiet = (mode: 'rebuilt' | 'after') => {
+    const data = withQuietSections()
+    const sections = sectionViews(data.scenario)
+    const ignore = () => {}
+    return renderToStaticMarkup(
+      <AnswerBar
+        scenario={data.scenario}
+        sections={sections}
+        demo={picked('s-04')}
+        picked={sections.find((view) => view.section.id === 's-04')}
+        mode={mode}
+        onToggleLayer={ignore}
+        onPick={ignore}
+        onModeChange={ignore}
+        onShowEvidence={ignore}
+        plan={null}
+        planChoices={[]}
+        onPlanChange={ignore}
+        view="damage"
+      />,
+    )
+  }
+
+  expect(headings(answerBarOf(screen(picked('s-04'), withQuietSections())), 2)).toEqual([
+    'If this section is rebuilt Bielice',
+  ])
+  expect(headings(quiet('after'), 2)).toEqual(['After the flood, this section is closed Bielice'])
+  expect(headings(answerBarOf(screen(picked('s-03'), withQuietSections())), 2)).toEqual([
+    'If section 2 is rebuilt Radochow',
+  ])
+})
+
+test('a picked section that helps only within a plan says what that plan gives, after the flood and rebuilt', () => {
+  const data = likeTheRealFile()
+  const band = (mode: 'rebuilt' | 'after') => {
+    const sections = sectionViews(data.scenario)
+    const ignore = () => {}
+    return renderToStaticMarkup(
+      <AnswerBar
+        scenario={data.scenario}
+        sections={sections}
+        demo={picked('s-14')}
+        picked={sections.find((view) => view.section.id === 's-14')}
+        mode={mode}
+        onToggleLayer={ignore}
+        onPick={ignore}
+        onModeChange={ignore}
+        onShowEvidence={ignore}
+        plan={null}
+        planChoices={planChoices(data.scenario)}
+        onPlanChange={ignore}
+        view="damage"
+      />,
+    )
+  }
+  const together =
+    "On its own it changes nobody's drive; rebuilt with the other repair of the two-repair plan, 410 estimated residents regain a modelled road."
+
+  for (const mode of ['rebuilt', 'after'] as const) {
+    const text = textOf(band(mode))
+    expect(text).toContain(together)
+    expect(text).not.toContain('On its own, rebuilding this section')
+    expect(text).not.toContain('If rebuilt:')
+  }
+  expect(textOf(answerBarOf(screen(picked('s-14'), data)))).toContain(together)
+})
+
+test('the together line counts the other repairs and says every effect of the smallest plan', () => {
+  const data = likeTheRealFile()
+  const plans = data.scenario.repair_plans
+  if (plans === undefined) throw new Error('the fixture has no plans')
+  plans.plans = plans.plans.filter((plan) => plan.repairs !== 2)
+
+  expect(textOf(answerBarOf(screen(picked('s-14'), data)))).toContain(
+    "On its own it changes nobody's drive; rebuilt with the other two repairs of the three-repair plan, 410 estimated residents regain a modelled road and 140 have a modelled drive 3 min shorter.",
+  )
+})
+
+test('a picked section in no plan with an effect still says it changes nobody\'s drive alone', () => {
+  const text = textOf(answerBarOf(screen(picked('s-05'), likeTheRealFile())))
+
+  expect(text).toContain("On its own, rebuilding this section changes nobody's drive to the hospital.")
+  expect(text).not.toContain('rebuilt with the other')
 })

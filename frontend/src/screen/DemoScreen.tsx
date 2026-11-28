@@ -195,7 +195,7 @@ export function DemoScreen({ data, startAt = initialDemoState }: DemoScreenProps
           {demo.layerOn ? (
             <>
               <Switch on onToggle={toggleLayer} />
-              <SummaryNumbers summary={scenario.summary} />
+              <SummaryNumbers summary={scenario.summary} source={sample ? undefined : scenario.sources[0]} />
               <SectionList
                 sections={sections}
                 pickedSectionId={demo.pickedSectionId}

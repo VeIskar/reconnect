@@ -1098,7 +1098,7 @@ globalThis.PLANNER_SNAPSHOT = {
      },
      {
       "id": "hospital",
-      "label": "Hospitals",
+      "label": "Hospitals (no emergency department)",
       "count": 2
      }
     ]
@@ -1130,7 +1130,7 @@ globalThis.PLANNER_SNAPSHOT = {
      },
      {
       "id": "water_tower",
-      "label": "Water tower",
+      "label": "Water tower (railway)",
       "count": 1
      },
      {
@@ -1146,7 +1146,7 @@ globalThis.PLANNER_SNAPSHOT = {
     "items": [
      {
       "id": "shelter",
-      "label": "Mostly hiking or weather shelters",
+      "label": "Mostly picnic and hiking shelters; none is an emergency shelter",
       "count": 38
      }
     ]
