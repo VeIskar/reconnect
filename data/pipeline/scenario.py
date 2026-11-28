@@ -14,6 +14,7 @@ A place reaches the network through its access points (pipeline.graph). The stra
 the place to an access point is driven too, so a leg that crosses a closed section is closed.
 """
 
+import itertools
 import math
 
 import numpy as np
@@ -28,6 +29,7 @@ MATCH_BUFFER_M = 8.0
 MATCH_SHARE = 0.5
 MATCH_MAX_ANGLE = 30.0
 MINUTES_PER_RESTORED_RESIDENT = 60
+MAX_PLAN_REPAIRS = 5
 
 TO_METRIC = Transformer.from_crs(WGS84, METRIC, always_xy=True)
 
@@ -176,18 +178,32 @@ def score(effect: dict) -> int:
             + effect["residents_access_restored"] * MINUTES_PER_RESTORED_RESIDENT)
 
 
+def closed_edges(section_edges: dict, reopened=frozenset()) -> frozenset:
+    """Edges closed by the sections not in `reopened`; an edge that two sections close stays
+    closed until both are reopened."""
+    return frozenset().union(*(e for sid, e in section_edges.items() if sid not in reopened))
+
+
+def reopen_effect(graph, target_node, anchors, places, section_edges: dict, reopened,
+                  crossings=None) -> tuple[dict, list]:
+    """The effect of reopening the sections in `reopened` together, every other one closed.
+
+    `places` are the places after the flood (compute()["places"]).
+    """
+    reopened = frozenset(reopened)
+    minutes = minutes_at(graph, target_node, anchors, closed_edges(section_edges, reopened),
+                         frozenset(section_edges) - reopened, crossings)
+    return rebuilt_effect(places, minutes)
+
+
 def compute(graph, target_node, anchors, places, section_edges: dict, crossings=None) -> dict:
     """Places after the flood, the summary and every section's effect and rank.
 
     `places` carry id, residents and minutes_before; `section_edges` maps a section id to the
     set of graph edges it closes; `crossings` is the output of leg_crossings, or None.
     """
-    all_sections = frozenset(section_edges)
-
-    def closed_without(reopened=None):
-        return frozenset().union(*(e for sid, e in section_edges.items() if sid != reopened))
-
-    after = minutes_at(graph, target_node, anchors, closed_without(), all_sections, crossings)
+    after = minutes_at(graph, target_node, anchors, closed_edges(section_edges),
+                       frozenset(section_edges), crossings)
     out_places = []
     for p in places:
         row = dict(p)
@@ -198,9 +214,8 @@ def compute(graph, target_node, anchors, places, section_edges: dict, crossings=
     sections = []
     for sid, edges in section_edges.items():
         # Every other section stays closed, also where two sections close the same edge.
-        reopened = minutes_at(graph, target_node, anchors, closed_without(sid),
-                              all_sections - {sid}, crossings)
-        effect, helped = rebuilt_effect(out_places, reopened)
+        effect, helped = reopen_effect(graph, target_node, anchors, out_places, section_edges,
+                                       {sid}, crossings)
         sections.append({"id": sid, "if_rebuilt": effect, "place_ids": helped,
                          "score": score(effect), "edges": len(edges)})
     # Largest score first; ties broken by restored access, then by id, so the order is stable.
@@ -209,6 +224,42 @@ def compute(graph, target_node, anchors, places, section_edges: dict, crossings=
     for rank, section in enumerate(sections, start=1):
         section["rank"] = rank
     return {"places": out_places, "summary": summarise(out_places), "sections": sections}
+
+
+def repair_plans(graph, target_node, anchors, places, section_edges: dict, lengths: dict,
+                 crossings=None) -> dict:
+    """SPEC "Data contract", repair plans: the best set of k sections for k = 1, 2, ...
+
+    `places` are the places after the flood (compute()["places"]); `lengths` maps a section id
+    to its length_m. Plan k is searched over every combination of k sections that close at
+    least one graph edge: the largest score wins, a tie goes to the shorter total length, then
+    to the lower ids. The list stops at the first plan whose effect equals reopening every
+    section, or after MAX_PLAN_REPAIRS plans. Plans are independent answers, not an order of
+    work: plan 2 need not contain plan 1.
+    """
+    def length(ids):
+        return sum(lengths[sid] for sid in ids)
+
+    everything, _ = reopen_effect(graph, target_node, anchors, places, section_edges,
+                                  section_edges, crossings)
+    candidates = sorted(sid for sid, edges in section_edges.items() if edges)
+    plans = []
+    for k in range(1, min(MAX_PLAN_REPAIRS, len(candidates)) + 1):
+        best = None
+        for ids in itertools.combinations(candidates, k):
+            effect, helped = reopen_effect(graph, target_node, anchors, places, section_edges,
+                                           ids, crossings)
+            key = (-score(effect), length(ids), ids)
+            if best is None or key < best[0]:
+                best = (key, ids, effect, helped)
+        _, ids, effect, helped = best
+        plans.append({"repairs": k, "section_ids": list(ids), "length_m": length(ids),
+                      "place_ids": helped, "effect": effect})
+        if effect == everything:
+            break
+    return {"all_sections": {"repairs": len(section_edges), "length_m": length(section_edges),
+                             "effect": everything},
+            "plans": plans}
 
 
 def after_the_flood(graph) -> dict:
@@ -253,6 +304,9 @@ def build():
     rows = [{"id": p["id"], "name": p["name"], "residents": p["residents"], "lon": p["lon"],
              "lat": p["lat"], "minutes_before": before[p["id"]]} for p in places]
     result = compute(graph, target_node, anchors, rows, section_edges, crossings)
+    lengths = {f["properties"]["id"]: f["properties"]["length_m"] for f in sections_in}
+    plans = repair_plans(graph, target_node, anchors, result["places"], section_edges, lengths,
+                         crossings)
 
     by_id = {s["id"]: s for s in result["sections"]}
     sections_out = []
@@ -281,6 +335,7 @@ def build():
         "sections": sections_out,
         "warnings": warnings,
         "unobserved": unobserved,
+        "repair_plans": plans,
     }
     diagnostics = {s["id"]: (s["edges"], s["score"]) for s in result["sections"]}
     return document, diagnostics
@@ -298,6 +353,11 @@ def main() -> None:
     for s in document["sections"][:10]:
         print(f"  #{s['rank']} {s['id']} {s['name']} {s['length_m']} m {s['if_rebuilt']} "
               f"places {s['place_ids']}")
+    plans = document["repair_plans"]
+    print(f"repair plans: all {plans['all_sections']}")
+    for plan in plans["plans"]:
+        print(f"  {plan['repairs']}: {plan['section_ids']} {plan['length_m']} m {plan['effect']} "
+              f"places {plan['place_ids']}")
     for p in document["places"]:
         if p["access"] != "unchanged":
             print(f"  {p['id']} {p['name']} {p['residents']} {p['minutes_before']} -> "

@@ -128,6 +128,7 @@ The pipeline runs offline before the demo; none of its packages ships in the pro
 - Barlow and Barlow Condensed, @fontsource 5.3.0 (2026-11-28): the lettering of the "Detour
   board" design (DESIGN.md), bundled locally, no network. SIL OFL 1.1: fonts under OFL were
   allowed by the human on 2026-11-28 as the one exception to the MIT/Apache/BSD default.
+- Civil support planner (2026-11-28): a static copy of the P1 concept preview in `public/planner/`, served as is at `/planner/index.html`; no new dependency, no React port.
 
 ## Event: api
 

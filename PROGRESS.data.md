@@ -354,3 +354,12 @@ named in the task files). Goal: real data/processed/scenario.json and basemap.ge
   matching unit test written after its function); scenario.after_the_flood shared by border and
   coverage; report "After mentoring" written / next: the integrator decides option 1 or 2 for
   "no observation", the Damaged variant, P1 GO; T-11 with web / blocker: none for data.
+- 2026-11-28 16:50 repair plans (team plan 28.11, role B, branch repair-plans): `repair_plans`
+  added to scenario.json by SPEC (c3793c1); real data: 1 = s-037 (52 m, 140 x 3 min),
+  2 = s-010 + s-013 (397 m, 410 restored), 3 = all three (449 m) = all 38 (4,818 m); file
+  byte-identical without the new field; 10 tests, each seen red (stub, then 11 injected faults,
+  all caught); second agent review APPROVED. MANIFEST rows: repair plans, EMS graded buildings,
+  OSM places to stay, services and shelters, the Damaged-closed sensitivity (not served) /
+  next: the lead merges; A reads `repair_plans` / blocker: none. Open for the humans: a section
+  that closes no graph edge but crosses an access leg is not a plan candidate by SPEC (none in
+  the real data; s-037 is crossed and closes edges).

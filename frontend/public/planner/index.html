@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Civil support planner, concept preview | ReConnect</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#results">Skip to the results</a>
+
+    <header class="masthead">
+      <p class="wordmark">
+        <svg viewBox="0 0 28 16" aria-hidden="true">
+          <path d="M4 8h6m8 0h6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+          <circle cx="4" cy="8" r="3" fill="currentColor" />
+          <circle cx="24" cy="8" r="3" fill="currentColor" />
+          <path class="wordmark__link" d="M12 4l4 8" fill="none" stroke-width="2.5" stroke-linecap="round" />
+        </svg>
+        ReConnect
+      </p>
+      <span class="masthead__rule" aria-hidden="true"></span>
+      <div class="masthead__title">
+        <h1>Civil support planner <span class="concept-tag">Concept preview</span></h1>
+        <p>Klodzko valley, flood of September 2024. Real area profile; needs and resources are yours to set.</p>
+      </div>
+      <p class="masthead__notice" role="note">
+        <strong>Illustrative planning scenario, not an operational forecast.</strong>
+        Sends no alerts. Names no real building as a shelter.
+      </p>
+      <a class="back-link" id="back-link" href="../index.html" hidden>Back to ReConnect</a>
+    </header>
+
+    <nav class="provenance" aria-label="Where each number comes from">
+      <ul class="provenance__list">
+        <li><span class="prov prov--real" data-kind="observed">Observed</span> Copernicus EMS</li>
+        <li><span class="prov prov--real" data-kind="estimate">Estimate</span> GHSL 2020</li>
+        <li><span class="prov prov--real" data-kind="mapped">Mapped</span> OpenStreetMap</li>
+        <li><span class="prov prov--real" data-kind="model">Model</span> ReConnect road access</li>
+        <li><span class="prov prov--assumed">Assumed</span> set by you</li>
+        <li><span class="prov prov--calc">Calculated</span> demo arithmetic</li>
+      </ul>
+      <button type="button" class="quiet-button" id="open-data">Data and limits</button>
+    </nav>
+
+    <main class="board" id="board">
+      <section class="controls" aria-labelledby="controls-title">
+        <div class="column-head">
+          <h2 id="controls-title" class="panel-heading">Your scenario</h2>
+          <span class="prov prov--assumed">Assumed</span>
+        </div>
+        <p class="column-note">Nothing in this column comes from a satellite. Move it and watch the balance.</p>
+
+        <div class="presets" role="group" aria-label="Example scenarios">
+          <button type="button" class="preset-button" data-preset="cut-off-villages">Two cut-off villages</button>
+          <button type="button" class="preset-button" data-preset="valley-wide">Valley-wide flood</button>
+          <button type="button" class="quiet-button" data-action="reset">Reset</button>
+        </div>
+
+        <fieldset class="group">
+          <legend class="group__legend">Scale of the event</legend>
+          <div class="field" role="radiogroup" aria-labelledby="scope-label" id="scope-group">
+            <p class="field__label" id="scope-label">Places in scope</p>
+            <div class="segmented segmented--grid" id="scope-options"></div>
+            <p class="field__note" id="scope-note"></p>
+          </div>
+          <div id="sliders-scale"></div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend class="group__legend">Needs of residents</legend>
+          <div id="sliders-needs"></div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend class="group__legend">Resources</legend>
+          <div id="sliders-resources"></div>
+          <p class="column-note">Places to stay are set per type under Shelter planning.</p>
+        </fieldset>
+      </section>
+
+      <section class="results" id="results" aria-labelledby="results-title" tabindex="-1">
+        <div class="column-head">
+          <h2 id="results-title" class="panel-heading">What follows</h2>
+          <span class="prov prov--calc">Calculated</span>
+        </div>
+        <p class="headline" id="headline" aria-live="polite"></p>
+
+        <div class="balances" id="balances"></div>
+
+        <div class="results__grid">
+          <section class="panel shelter" aria-labelledby="shelter-title">
+            <h2 id="shelter-title" class="panel-heading panel-heading--strong">Shelter planning</h2>
+            <p class="panel__lead">
+              A mapped building shows what kind of place exists. Only places someone has confirmed count
+              toward the balance.
+            </p>
+            <div class="shelter__cols">
+              <div>
+                <div class="subhead">
+                  <h3>Types that exist</h3>
+                  <span class="prov prov--real" data-kind="mapped">Mapped</span>
+                </div>
+                <ul class="type-list" id="potential-types"></ul>
+                <p class="caveat">Capacity and readiness are unknown for every type.</p>
+                <p class="caveat" id="osm-shelter-caveat"></p>
+              </div>
+              <div>
+                <div class="subhead">
+                  <h3>Confirmed places</h3>
+                  <span class="prov prov--assumed">Assumed</span>
+                </div>
+                <div id="sliders-shelter"></div>
+                <p class="confirmed-total" id="confirmed-total"></p>
+              </div>
+            </div>
+            <p class="caveat" id="buildings-caveat"></p>
+            <p class="caveat caveat--horizon" id="horizon-caveat" hidden></p>
+          </section>
+
+          <section class="panel guidance" aria-labelledby="guidance-title">
+            <div class="subhead subhead--topics">
+              <h2 id="guidance-title" class="panel-heading panel-heading--strong">Citizen guidance</h2>
+              <span class="topic-rule">Conditions are <span class="prov prov--assumed">Assumed</span></span>
+            </div>
+            <div class="conditions">
+              <div class="condition" role="radiogroup" aria-labelledby="cond-power-label">
+                <span class="condition__label" id="cond-power-label">Power</span>
+                <div class="segmented" data-condition="power"></div>
+              </div>
+              <div class="condition" role="radiogroup" aria-labelledby="cond-mobile-label">
+                <span class="condition__label" id="cond-mobile-label">Mobile network</span>
+                <div class="segmented" data-condition="mobile"></div>
+              </div>
+              <div class="condition" role="radiogroup" aria-labelledby="cond-internet-label">
+                <span class="condition__label" id="cond-internet-label">Internet</span>
+                <div class="segmented" data-condition="internet"></div>
+              </div>
+              <p class="road-note" id="road-note"></p>
+            </div>
+
+            <div class="subhead">
+              <h3>Channels for these conditions</h3>
+            </div>
+            <ol class="channels" id="channels"></ol>
+            <p class="caveat">A channel is a way to reach people, not proof that they were reached.</p>
+          </section>
+
+          <section class="panel topics-panel" aria-labelledby="topics-title">
+            <div class="subhead subhead--topics">
+              <h2 id="topics-title" class="panel-heading panel-heading--strong">Message topics</h2>
+              <span class="topic-rule">Official source required</span>
+            </div>
+            <div class="condition" role="radiogroup" aria-labelledby="phase-label">
+              <span class="condition__label" id="phase-label">Phase</span>
+              <div class="segmented" data-condition="phase"></div>
+            </div>
+            <ul class="topics" id="topics"></ul>
+            <p class="caveat" id="topics-caveat"></p>
+          </section>
+        </div>
+      </section>
+
+      <section class="profile" aria-labelledby="profile-title">
+        <div class="column-head">
+          <h2 id="profile-title" class="panel-heading">Area profile</h2>
+          <span class="prov prov--real">From data</span>
+        </div>
+        <p class="column-note" id="profile-area"></p>
+
+        <figure class="mini-map">
+          <svg id="mini-map" role="img" aria-labelledby="mini-map-title"></svg>
+          <figcaption class="map-legend" id="map-legend"></figcaption>
+        </figure>
+
+        <dl class="facts" id="facts"></dl>
+
+        <div class="subhead">
+          <h3>Mapped services</h3>
+          <span class="prov prov--real" data-kind="mapped">Mapped</span>
+        </div>
+        <ul class="service-list" id="services"></ul>
+
+        <div class="subhead">
+          <h3 id="places-title">Places</h3>
+          <span class="prov prov--real" data-kind="estimate">Estimate</span>
+        </div>
+        <p class="column-note">Tick a place to build your own scope.</p>
+        <ul class="places" id="places" aria-labelledby="places-title"></ul>
+      </section>
+    </main>
+
+    <dialog class="sheet" id="data-sheet" aria-labelledby="sheet-title">
+      <div class="sheet__head">
+        <h2 id="sheet-title">Data and limits</h2>
+        <button type="button" class="quiet-button" id="close-data">Close</button>
+      </div>
+      <div class="sheet__body" id="sheet-body"></div>
+    </dialog>
+
+    <noscript><p class="failure">This planner needs JavaScript. It runs offline, with no network.</p></noscript>
+
+    <script src="data/snapshot.js"></script>
+    <script src="src/model.js"></script>
+    <script src="src/guidance.js"></script>
+    <script src="src/app.js"></script>
+  </body>
+</html>
