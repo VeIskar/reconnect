@@ -326,8 +326,8 @@ body[data-pitch-step='ranking'] .panel {
 
 .pitch-end__blocks {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 2rem;
 }
 
 .pitch-end__block {
@@ -345,6 +345,10 @@ body[data-pitch-step='ranking'] .panel {
 
 .pitch-end__block:nth-child(3) {
   animation-delay: 400ms;
+}
+
+.pitch-end__block:nth-child(4) {
+  animation-delay: 520ms;
 }
 
 .pitch-end__title {

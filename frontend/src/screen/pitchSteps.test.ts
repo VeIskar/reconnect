@@ -142,7 +142,7 @@ describe('pitchSteps', () => {
     )
     expect(captions.closed).toBe('Section 1 is closed: Stara Morawa and Kletno lose their shortest road.')
     expect(captions.evidence).toBe(
-      'Every number traces back to its Copernicus source: EMSR756, GeoEye-1, 2024-09-25.',
+      'Each section traces to Copernicus EMS, EMSR756, GeoEye-1, 25 September 2024.',
     )
     expect(captions.end).toContain(END_CARD.headline)
   })
@@ -161,7 +161,7 @@ describe('pitchSteps', () => {
     )
     expect(captions.damage).not.toContain('Copernicus EMS mapped')
     expect(captions.damage).toContain('written by hand')
-    expect(captions.evidence).not.toContain('Every number traces back')
+    expect(captions.evidence).not.toContain('Each section traces to')
     expect(captions.evidence).toContain('EMSR756, GeoEye-1, 2024-09-25')
     expect(captions.evidence).toContain('written by hand')
   })
@@ -184,7 +184,7 @@ describe('the words of a step', () => {
     )
     expect(opening.headline).toBe('Flood, Klodzko valley, September 2024.')
     expect(opening.rows).toEqual([
-      { value: '310', text: 'estimated residents lost their road to District hospital, Klodzko', mark: 'none' },
+      { value: '310', text: 'estimated residents with no road to the district hospital in the model', mark: 'none' },
       { value: '2,140', text: 'estimated residents drive longer, 14 min on average', mark: 'longer' },
     ])
     expect(opening.question).toBe('Which road do you rebuild first?')

@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import type { IfRebuilt, Scenario } from '../data/contract.ts'
 import { parseScenario } from '../data/parse.ts'
 import { specScenario } from '../testing/specExample.ts'
-import { defaultPlan, planChoices, planView } from './plans.ts'
+import { defaultPlan, noSectionAloneReconnects, planChoices, planView, togetherNote } from './plans.ts'
 
 const effect = (shorter: number, minutes: number, restored: number): IfRebuilt => ({
   residents_shorter_drive: shorter,
@@ -46,4 +46,27 @@ test('a plan carries the numbers of the file and says when it equals rebuilding 
   expect(planView(scenario, 2)).toMatchObject({ lengthM: 340, sameAsAll: true })
   expect(planView(scenario, 'all')).toMatchObject({ repairs: 2, lengthM: 340, sameAsAll: true })
   expect(planView(scenario, 7)).toBeNull()
+})
+
+test('a plan whose sections do nothing alone says so, and only then', () => {
+  const scenario = withPlans()
+  for (const section of scenario.sections) section.if_rebuilt = effect(0, 0, 0)
+  const both = planView(scenario, 2)
+  const one = planView(scenario, 1)
+
+  expect(both && togetherNote(scenario, both)).toBe('Neither section helps alone.')
+  expect(one && togetherNote(scenario, one)).toBeNull()
+
+  scenario.sections.push({ ...scenario.sections[0], id: 's-03', rank: 3, if_rebuilt: effect(4, 1, 0) })
+  const three = { ...both!, sectionIds: ['s-01', 's-02', 's-03'] }
+  expect(togetherNote(scenario, three)).toBe('Two of the three sections help only together.')
+})
+
+test('the damage tab says no section alone reconnects anyone only when the file shows it', () => {
+  const scenario = withPlans()
+  for (const section of scenario.sections) section.if_rebuilt = effect(3, 2, 0)
+  expect(noSectionAloneReconnects(scenario)).toBe(scenario.summary.residents_no_road_access > 0)
+
+  scenario.sections[0].if_rebuilt = effect(0, 0, 5)
+  expect(noSectionAloneReconnects(scenario)).toBe(false)
 })

@@ -1,6 +1,6 @@
 import type { Scenario } from '../data/contract.ts'
 import { whole } from '../view/format.ts'
-import type { PlanView } from '../view/plans.ts'
+import { helpsAlone, type PlanView } from '../view/plans.ts'
 import type { SectionView } from '../view/sections.ts'
 
 type PlanPanelProps = {
@@ -40,6 +40,9 @@ export function PlanPanel({ scenario, sections, plan }: PlanPanelProps) {
                 <span className="plan-panel__name">
                   <strong>{place}</strong>
                   {via !== '' && <span>{via}</span>}
+                  {plan.choice !== 'all' && plan.repairs > 1 && !helpsAlone(section.if_rebuilt) && (
+                    <span className="plan-panel__alone">alone: no effect</span>
+                  )}
                 </span>
                 <span className="plan-panel__length">{whole(section.length_m)} m</span>
               </li>
@@ -49,7 +52,7 @@ export function PlanPanel({ scenario, sections, plan }: PlanPanelProps) {
         {inPlan.length > 8 && <p className="plan-panel__more">and {inPlan.length - 8} more</p>}
         <p className="plan-panel__total">
           {whole(plan.lengthM)} m in total
-          {plan.sameAsAll && plan.choice !== 'all' && ` · same effect as all ${whole(sections.length)}`}
+          {plan.sameAsAll && plan.choice !== 'all' && ` · the same hospital access as rebuilding all ${whole(sections.length)}`}
         </p>
       </section>
 
@@ -63,10 +66,10 @@ export function PlanPanel({ scenario, sections, plan }: PlanPanelProps) {
               <li key={place.id} className="plan-panel__place" data-access={place.access}>
                 <strong>{place.name}</strong>
                 <span>
-                  {whole(place.residents)} residents ·{' '}
+                  {whole(place.residents)} estimated residents ·{' '}
                   {place.minutes_after === null
                     ? 'cut off after the flood'
-                    : `${place.minutes_after} min now, ${place.minutes_before} before`}
+                    : `${place.minutes_after} min right after the flood, ${place.minutes_before} before`}
                 </span>
               </li>
             ))}

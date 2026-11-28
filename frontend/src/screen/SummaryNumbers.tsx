@@ -23,7 +23,7 @@ export function SummaryNumbers({ summary }: SummaryNumbersProps) {
             <strong data-testid="summary-residents-no-road-access">
               {whole(summary.residents_no_road_access)}
             </strong>{' '}
-            <span aria-hidden="true">residents cut off from the hospital</span>
+            <span aria-hidden="true">estimated residents cut off from the hospital</span>
           </dd>
         </div>
         <div className="summary__line" data-mark="longer">
@@ -32,7 +32,7 @@ export function SummaryNumbers({ summary }: SummaryNumbersProps) {
             <strong data-testid="summary-residents-longer-drive">
               {whole(summary.residents_longer_drive)}
             </strong>{' '}
-            <span aria-hidden="true">residents drive longer, by</span>{' '}
+            <span aria-hidden="true">estimated residents drive longer, by</span>{' '}
             <strong data-testid="summary-extra-minutes">{whole(summary.extra_minutes_mean)} min</strong>{' '}
             <span aria-hidden="true">on average</span>
           </dd>

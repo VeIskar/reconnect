@@ -2,7 +2,7 @@
 // reads. Pure: every word with a number in it is built from the scenario file.
 import type { Scenario } from '../data/contract.ts'
 import { demoReducer, type DemoAction, type DemoState } from '../state/demoState.ts'
-import { whole } from '../view/format.ts'
+import { acquiredDay, whole } from '../view/format.ts'
 import { isSampleData, titleWithoutSampleMark, type SectionView } from '../view/sections.ts'
 import type { CompareMode } from './AnswerBar.tsx'
 import { planChoices, planView, type PlanChoice } from '../view/plans.ts'
@@ -132,15 +132,15 @@ export type ColdOpen = {
   question: string
 }
 
-/** The opening frame: the scenario's own title and the two numbers of its summary. */
+/** The opening frame: the scenario's own title and the two numbers of its summary, said as a model. */
 export function coldOpen(scenario: Scenario): ColdOpen {
-  const { summary, target } = scenario
+  const { summary } = scenario
   return {
     headline: `${titleWithoutSampleMark(scenario)}.`,
     rows: [
       {
         value: whole(summary.residents_no_road_access),
-        text: `estimated residents lost their road to ${target.name}`,
+        text: 'estimated residents with no road to the district hospital in the model',
         mark: 'none',
       },
       {
@@ -153,18 +153,24 @@ export function coldOpen(scenario: Scenario): ColdOpen {
   }
 }
 
-/** The closing frame. Only what PRODUCT.md and SPEC.md state; no price, customer or pilot. */
+/** The closing frame. Who pays is a hypothesis and says so; no price and no customer. */
 export const END_CARD = {
   headline: 'Which road first, and what it gives, in one screen.',
   blocks: [
     { title: 'For', lines: ['The duty officer of a county crisis management centre'] },
-    { title: 'Paid by', lines: ['The voivode: one licence covers every county'] },
+    { title: 'Paid by, our hypothesis', lines: ["The voivode's crisis department"] },
+    { title: 'First pilot', lines: ["Re-rank the county's own 2024 repair list with them"] },
     {
       title: 'Built on EU space data',
-      lines: ['Copernicus EMS damage grading', 'GHSL population grid (JRC)', 'OpenStreetMap roads'],
+      lines: ['Copernicus EMS, GHSL from JRC', 'and OpenStreetMap roads'],
     },
   ],
 } as const
+
+/** "Copernicus EMS, EMSR756, GeoEye-1, 25 September 2024": what one section traces to. */
+function traceOf(source: SectionView['source']): string {
+  return `Copernicus EMS, ${source.activation}, ${source.sensor}, ${acquiredDay(source.acquired)}`
+}
 
 export const SAMPLE_MARK = 'Sample data, written by hand'
 
@@ -250,7 +256,7 @@ export function pitchSteps(scenario: Scenario, sections: SectionView[]): PitchSt
           : '',
       ].filter((part) => part !== '')
       const size = `${choice === 1 ? '1 repair' : `${choice} repairs`}, ${whole(plan.lengthM)} of ${whole(total)} m`
-      const same = plan.sameAsAll ? ` Same effect as rebuilding all ${whole(sections.length)}.` : ''
+      const same = plan.sameAsAll ? ` The same hospital access as rebuilding all ${whole(sections.length)}.` : ''
       steps.push({
         id: `plan-${choice}` as PitchStepId,
         name: size,
@@ -287,7 +293,7 @@ export function pitchSteps(scenario: Scenario, sections: SectionView[]): PitchSt
         id: 'evidence',
         name: 'The evidence',
         kind: 'caption',
-        caption: `Every number traces back to its Copernicus source: ${source.activation}, ${source.sensor}, ${source.acquired.slice(0, 10)}.`,
+        caption: `Each section traces to ${traceOf(source)}.`,
         simulated: false,
         pointsAtBoard: false,
         target: { layerOn: true, pickedSectionId: evidenceSection.section.id, evidenceOpen: true },
@@ -299,7 +305,7 @@ export function pitchSteps(scenario: Scenario, sections: SectionView[]): PitchSt
       id: 'planner',
       name: 'Next',
       kind: 'caption',
-      caption: 'Next: the Civil Support Planner, a concept for shelter, water and messages to cut-off villages.',
+      caption: 'Next: the Civil Support Planner, an illustrative planning scenario for shelter and water.',
       simulated: false,
       pointsAtBoard: false,
       target: on,
@@ -352,7 +358,7 @@ export function pitchSteps(scenario: Scenario, sections: SectionView[]): PitchSt
         kind: 'caption',
         caption: sample
           ? `Each section names its Copernicus source: ${trace}. The numbers of this sample are written by hand.`
-          : `Every number traces back to its Copernicus source: ${trace}.`,
+          : `Each section traces to ${traceOf(source)}.`,
         simulated: false,
         pointsAtBoard: false,
         target: { ...onTop, evidenceOpen: true },

@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { acquiredAt, whole } from '../view/format.ts'
+import { acquiredAt, acquiredDay, whole } from '../view/format.ts'
 import type { SectionView } from '../view/sections.ts'
 
 // The sources behind every scenario of the pipeline, as docs/DATA.md records them. They are
@@ -67,17 +67,22 @@ export function EvidenceCard({ view, sample, onClose }: EvidenceCardProps) {
           </button>
         </div>
 
+        {/* The source at a glance; the full record stays under the fold below. */}
+        <p className="evidence__source">
+          Copernicus EMS {source.activation} · {source.sensor} · {acquiredDay(source.acquired, true)}
+        </p>
+
         {sample ? (
           <p className="evidence__lead">
             This section is written by hand to test the screen. It is modelled on a real
             Copernicus product: the EU's satellite emergency mapping of {source.area}, from a{' '}
-            {source.sensor} image of {acquiredAt(source.acquired).slice(0, 10)}.
+            {source.sensor} image of {acquiredDay(source.acquired)}.
           </p>
         ) : (
           <p className="evidence__lead">
             The EU's satellite emergency mapping service graded this road{' '}
             <strong>{section.grade.toLowerCase()}</strong>, from a {source.sensor} image of{' '}
-            {acquiredAt(source.acquired).slice(0, 10)}.
+            {acquiredDay(source.acquired)}.
           </p>
         )}
 

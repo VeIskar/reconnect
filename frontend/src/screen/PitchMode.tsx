@@ -176,15 +176,17 @@ export function PitchMode({ scenario, sections, demo, dispatch, mode, setMode, s
     if (drivenStep.current === at) return
     drivenStep.current = at
     modeStep.current = null
+    // A step without a plan speaks about the damage: leaving a plan step (back, Home) must not
+    // leave the plan tab under its caption.
+    if (step.plan === null) setTab('damage')
     for (const action of actionsToReach(demo, step.target)) dispatch(action)
-  }, [at, step, demo, dispatch])
+  }, [at, step, demo, dispatch, setTab])
 
   // The mode follows once the pick has landed, so it is set for the section the step picked.
   useEffect(() => {
     if (step.mode === null || modeStep.current === at || !reached(demo, step.target)) return
     modeStep.current = at
     if (step.plan !== null) setPlan(step.plan)
-    else setTab('damage')
     if (mode !== step.mode) setMode(step.mode)
   }, [at, step, demo, mode, setMode, setPlan, setTab])
 

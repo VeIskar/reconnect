@@ -13,6 +13,7 @@ import {
   rebuiltNote,
   sectionCollection,
   placeDetail,
+  roadBack,
   sectionTag,
 } from './mapData.ts'
 
@@ -212,6 +213,18 @@ test('behind the story shown rebuilt, a place says what the rebuild gives it', (
   expect(placeDetail(place('none', null), notBack)).toBe('Cut off · 1,240 residents')
   expect(placeDetail(place('longer', 58), notBack)).toBe('Reached through the rebuilt road')
   expect(placeDetail(place('longer', 58), back)).toBe('Reached through section 1')
+})
+
+// The dot follows the line: a place that says "Road back" drops the no-entry disc; after the
+// flood, or when the numbers do not say so, it keeps it.
+test('only a place cut off whose road is back in the shown state wears the restored dot', () => {
+  const back = { via: 'section 1', roadBack: true }
+  const notBack = { via: 'the rebuilt road', roadBack: false }
+
+  expect(roadBack(place('none', null), back)).toBe(true)
+  expect(roadBack(place('none', null), notBack)).toBe(false)
+  expect(roadBack(place('none', null), null)).toBe(false)
+  expect(roadBack(place('longer', 58), back)).toBe(false)
 })
 
 test('road back is claimed only when the cut-off residents add up to the restored ones', () => {

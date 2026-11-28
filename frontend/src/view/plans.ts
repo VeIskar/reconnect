@@ -65,3 +65,38 @@ export function planView(scenario: Scenario, choice: PlanChoice): PlanView | nul
     sameAsAll: sameEffect(plan.effect, plans.all_sections.effect),
   }
 }
+
+/** Whether rebuilding one section by itself changes anybody's drive to the hospital. */
+export function helpsAlone(effect: IfRebuilt): boolean {
+  return effect.residents_access_restored > 0 || effect.residents_shorter_drive > 0
+}
+
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
+
+function word(count: number): string {
+  return WORDS[count] ?? String(count)
+}
+
+/**
+ * Said when a plan works only because its sections are rebuilt together: "Neither section
+ * helps alone." or "Two of the three sections help only together." Null when that is not so.
+ */
+export function togetherNote(scenario: Scenario, plan: PlanView): string | null {
+  if (plan.choice === 'all') return null
+  const inPlan = scenario.sections.filter((section) => plan.sectionIds.includes(section.id))
+  const idle = inPlan.filter((section) => !helpsAlone(section.if_rebuilt)).length
+  if (idle < 2) return null
+  if (idle === inPlan.length) {
+    return idle === 2 ? 'Neither section helps alone.' : `None of the ${word(idle)} sections helps alone.`
+  }
+  const lead = word(idle)
+  return `${lead[0].toUpperCase()}${lead.slice(1)} of the ${word(inPlan.length)} sections help only together.`
+}
+
+/** True when the flood cut people off and no single section gives any of them a road back. */
+export function noSectionAloneReconnects(scenario: Scenario): boolean {
+  return (
+    scenario.summary.residents_no_road_access > 0 &&
+    scenario.sections.every((section) => section.if_rebuilt.residents_access_restored === 0)
+  )
+}
