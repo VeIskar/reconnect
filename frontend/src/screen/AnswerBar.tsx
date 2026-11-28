@@ -2,7 +2,15 @@ import { useRef, type ReactNode } from 'react'
 import type { Scenario } from '../data/contract.ts'
 import type { DemoState } from '../state/demoState.ts'
 import { whole } from '../view/format.ts'
-import { noSectionAloneReconnects, togetherNote, type PlanChoice, type PlanView } from '../view/plans.ts'
+import type { RepairPlan } from '../data/contract.ts'
+import {
+  helpsAlone,
+  noSectionAloneReconnects,
+  smallestPlanWith,
+  togetherNote,
+  type PlanChoice,
+  type PlanView,
+} from '../view/plans.ts'
 import type { SectionView } from '../view/sections.ts'
 import { useCountUp } from './useCountUp.ts'
 
@@ -40,18 +48,49 @@ function planLabel(choice: PlanChoice, allCount: number): string {
 const SPELLED = ['', 'One', 'Two', 'Three', 'Four', 'Five']
 
 /**
- * The plan's headline. When it reconnects every resident the file counts as cut off, that is
- * the sentence ("Three repairs reconnect all 410 cut-off residents"); else its size in words
- * and metres. Both numbers are the file's.
+ * The plan's headline: what it gives, first. A plan as good as rebuilding everything says its
+ * size ("Three repairs, 449 of 4,818 m (9%): the effect of rebuilding all 38"); else the
+ * residents who regain a modelled road, else the shorter drive, else only its size. Every
+ * number is the file's; the share of metres is rounded to a whole percent.
  */
-function planTitle(plan: PlanView, totalM: number, allCount: number, cutOff: number): string {
+function planTitle(plan: PlanView, totalM: number, allCount: number): string {
   if (plan.choice === 'all') return `All ${allCount} sections, ${whole(totalM)} m`
-  const count = SPELLED[plan.repairs] ?? String(plan.repairs)
-  const restored = plan.effect.residents_access_restored
-  if (restored > 0 && restored === cutOff) {
-    return `${count} ${plan.repairs === 1 ? 'repair reconnects' : 'repairs reconnect'} all ${whole(cutOff)} cut-off residents`
+  const count = `${SPELLED[plan.repairs] ?? String(plan.repairs)} ${plan.repairs === 1 ? 'repair' : 'repairs'}`
+  const size = `${count}, ${whole(plan.lengthM)} of ${whole(totalM)} m`
+  const { residents_access_restored: restored, residents_shorter_drive: shorter } = plan.effect
+  if (plan.sameAsAll) {
+    const share = totalM > 0 ? ` (${Math.round((plan.lengthM / totalM) * 100)}%)` : ''
+    return `${size}${share}: the effect of rebuilding all ${allCount}`
   }
-  return `${count} ${plan.repairs === 1 ? 'repair' : 'repairs'}, ${whole(plan.lengthM)} of ${whole(totalM)} m`
+  if (restored > 0) return `${count}: ${whole(restored)} estimated residents regain a modelled road`
+  if (shorter > 0) {
+    return `${count}: ${whole(shorter)} estimated residents drive ${whole(plan.effect.minutes_saved_mean)} min less`
+  }
+  return size
+}
+
+const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
+
+function countWord(count: number): string {
+  return COUNT_WORDS[count] ?? whole(count)
+}
+
+/**
+ * Said of a section that changes nothing alone but is part of a plan that does: "On its own it
+ * changes nobody's drive; rebuilt with the other repair of the two-repair plan, 410 estimated
+ * residents regain a modelled road." Every number is the plan's, from the file.
+ */
+function togetherLine(plan: RepairPlan): string {
+  const others = plan.repairs - 1
+  const company = others === 1 ? 'the other repair' : `the other ${countWord(others)} repairs`
+  const { residents_access_restored: restored, residents_shorter_drive: shorter } = plan.effect
+  const gains = [
+    restored > 0 ? `${whole(restored)} estimated residents regain a modelled road` : '',
+    shorter > 0
+      ? `${whole(shorter)}${restored > 0 ? '' : ' estimated residents'} have a modelled drive ${whole(plan.effect.minutes_saved_mean)} min shorter`
+      : '',
+  ].filter((part) => part !== '')
+  return `On its own it changes nobody's drive; rebuilt with ${company} of the ${countWord(plan.repairs)}-repair plan, ${gains.join(' and ')}.`
 }
 
 /** "Stronie Slaskie" from "Stronie Slaskie, junction of the roads to …". */
@@ -92,9 +131,9 @@ export function Switch({ on, onToggle }: { on: boolean; onToggle: () => void }) 
   )
 }
 
-function Bar({ children, tone }: { children: ReactNode; tone: 'question' | 'answer' | 'simulated' }) {
+function Bar({ children, tone, plan = false }: { children: ReactNode; tone: 'question' | 'answer' | 'simulated'; plan?: boolean }) {
   return (
-    <section aria-labelledby="answer-heading" className="answer" data-tone={tone} data-map-cover="top">
+    <section aria-labelledby="answer-heading" className="answer" data-tone={tone} data-plan={plan || undefined} data-map-cover="top">
       {children}
     </section>
   )
@@ -147,24 +186,25 @@ export function AnswerBar(props: AnswerBarProps) {
     const totalM = scenario.repair_plans.all_sections.length_m
     const together = togetherNote(scenario, plan)
     return (
-      <Bar tone={shown === 'rebuilt' ? 'simulated' : 'answer'}>
+      <Bar tone={shown === 'rebuilt' ? 'simulated' : 'answer'} plan>
         <div className="answer__text">
           <h2 id="answer-heading" className="answer__title">
-            {planTitle(plan, totalM, sections.length, scenario.summary.residents_no_road_access)}
+            {planTitle(plan, totalM, sections.length)}
           </h2>
           <p className="answer__line" aria-live="polite">
             {shown === 'after' && <span className="answer__if">If rebuilt: </span>}
             {effect.residents_access_restored > 0 && (
               <>
                 <strong className="answer__num">{whole(effect.residents_access_restored)}</strong>{' '}
-                estimated residents get their road to the hospital back
+                estimated residents regain a modelled road to the hospital
               </>
             )}
             {effect.residents_access_restored > 0 && effect.residents_shorter_drive > 0 && ' · '}
             {effect.residents_shorter_drive > 0 && (
               <>
                 <strong className="answer__num">{whole(effect.residents_shorter_drive)}</strong>{' '}
-                drive <strong className="answer__num">{whole(effect.minutes_saved_mean)} min</strong> shorter
+                estimated residents: modelled drive{' '}
+                <strong className="answer__num">{whole(effect.minutes_saved_mean)} min</strong> shorter
               </>
             )}
             {effect.residents_access_restored === 0 && effect.residents_shorter_drive === 0 &&
@@ -212,13 +252,13 @@ export function AnswerBar(props: AnswerBarProps) {
             <p className="answer__line">
               No section alone gives any of the{' '}
               <strong className="answer__num">{whole(scenario.summary.residents_no_road_access)}</strong>{' '}
-              estimated cut-off residents a road back.
+              estimated cut-off residents a modelled road back.
             </p>
           ) : (
             <p className="answer__line">
               <strong className="answer__num">{whole(scenario.summary.residents_no_road_access)}</strong>{' '}
-              estimated residents cut off from {scenario.target.name}. Which few repairs give them
-              their road back?
+              estimated residents have no modelled road to {scenario.target.name}. Which few
+              repairs give them a modelled road back?
             </p>
           )}
         </div>
@@ -242,8 +282,8 @@ export function AnswerBar(props: AnswerBarProps) {
           {gain !== undefined && (
             <p className="answer__line">
               {gain.residents_access_restored > 0
-                ? `${whole(gain.residents_access_restored)} estimated residents get their road to ${scenario.target.name} back.`
-                : `${whole(gain.residents_shorter_drive)} estimated residents reach ${scenario.target.name} ${whole(gain.minutes_saved_mean)} min sooner.`}
+                ? `${whole(gain.residents_access_restored)} estimated residents regain a modelled road to ${scenario.target.name}.`
+                : `${whole(gain.residents_shorter_drive)} estimated residents: modelled drive ${whole(gain.minutes_saved_mean)} min shorter to ${scenario.target.name}.`}
             </p>
           )}
         </div>
@@ -261,28 +301,35 @@ export function AnswerBar(props: AnswerBarProps) {
   const { section } = picked
   const gain = section.if_rebuilt
   const rebuilt = mode === 'rebuilt'
+  // The list and the map number only the sections that help alone; the others are "this section".
+  const which = helpsAlone(gain) ? `section ${section.rank}` : 'this section'
+  // A section that changes nothing alone says what the smallest plan holding it gives instead.
+  const inPlan = helpsAlone(gain) ? undefined : smallestPlanWith(scenario, section.id)
   return (
     <Bar tone={rebuilt ? 'simulated' : 'answer'}>
       <div className="answer__text">
         <h2 id="answer-heading" className="answer__title">
-          {rebuilt ? `If section ${section.rank} is rebuilt` : `After the flood, section ${section.rank} is closed`}{' '}
+          {rebuilt ? `If ${which} is rebuilt` : `After the flood, ${which} is closed`}{' '}
           <span className="answer__place">{destination(section.name)}</span>
         </h2>
         <p className="answer__line" aria-live="polite">
-          {!rebuilt && <span className="answer__if">If rebuilt: </span>}
+          {!rebuilt && helpsAlone(gain) && <span className="answer__if">If rebuilt: </span>}
           <Clause show={gain.residents_access_restored > 0}>
             <Num value={gain.residents_access_restored} testId="rebuilt-residents-access-restored" play={rebuilt} />{' '}
-            estimated residents get road access back
+            estimated residents regain a modelled road to the hospital
           </Clause>
           {gain.residents_access_restored > 0 && gain.residents_shorter_drive > 0 && ' · '}
           <Clause show={gain.residents_shorter_drive > 0}>
             <Num value={gain.residents_shorter_drive} testId="rebuilt-residents-shorter-drive" play={rebuilt} />{' '}
-            estimated residents reach the hospital{' '}
-            <Num value={gain.minutes_saved_mean} unit="min" testId="rebuilt-minutes-saved" play={rebuilt} /> sooner
+            estimated residents: modelled drive{' '}
+            <Num value={gain.minutes_saved_mean} unit="min" testId="rebuilt-minutes-saved" play={rebuilt} /> shorter
           </Clause>
-          {gain.residents_access_restored === 0 && gain.residents_shorter_drive === 0 && (
-            <span>On its own, rebuilding this section changes nobody's drive to the hospital.</span>
-          )}
+          {!helpsAlone(gain) &&
+            (inPlan === undefined ? (
+              <span>On its own, rebuilding this section changes nobody's drive to the hospital.</span>
+            ) : (
+              <span>{togetherLine(inPlan)}</span>
+            ))}
         </p>
         <p className="answer__note">
           Simulated: modelled from the road network and a population grid, every other destroyed

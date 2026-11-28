@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import type { DemoData, LonLat, Place } from '../data/contract.ts'
+import type { DemoData, LonLat, Place, Section } from '../data/contract.ts'
 import { parseBasemap, parseScenario } from '../data/parse.ts'
 import { specBasemap, specScenario } from '../testing/specExample.ts'
 import { sectionViews } from '../view/sections.ts'
@@ -14,6 +14,7 @@ import {
   sectionCollection,
   placeDetail,
   roadBack,
+  sectionBadge,
   sectionTag,
 } from './mapData.ts'
 
@@ -198,8 +199,8 @@ const place = (access: Place['access'], minutesAfter: number | null): Place => (
 
 // One short line under a place, straight from its fields; none for a place left as it was.
 test('a place says in one line what the flood did to its drive', () => {
-  expect(placeDetail(place('none', null), null)).toBe('Cut off · 1,240 residents')
-  expect(placeDetail(place('longer', 58), null)).toBe('58 min (was 41) · 1,240 residents')
+  expect(placeDetail(place('none', null), null)).toBe('Cut off · 1,240 estimated residents')
+  expect(placeDetail(place('longer', 58), null)).toBe('58 min (was 41) · 1,240 estimated residents')
   expect(placeDetail(place('unchanged', 41), null)).toBeNull()
 })
 
@@ -209,8 +210,8 @@ test('behind the story shown rebuilt, a place says what the rebuild gives it', (
   const back = { via: 'section 1', roadBack: true }
   const notBack = { via: 'the rebuilt road', roadBack: false }
 
-  expect(placeDetail(place('none', null), back)).toBe('Road back · 1,240 residents')
-  expect(placeDetail(place('none', null), notBack)).toBe('Cut off · 1,240 residents')
+  expect(placeDetail(place('none', null), back)).toBe('Road back · 1,240 estimated residents')
+  expect(placeDetail(place('none', null), notBack)).toBe('Cut off · 1,240 estimated residents')
   expect(placeDetail(place('longer', 58), notBack)).toBe('Reached through the rebuilt road')
   expect(placeDetail(place('longer', 58), back)).toBe('Reached through section 1')
 })
@@ -242,4 +243,26 @@ test('the story tag names the section by the place before its first comma', () =
   )
   expect(sectionTag('Radochow')).toBe('Radochow · road destroyed')
   expect(sectionTag('')).toBe('Road destroyed')
+})
+
+// A rank on the map is a claim that the section helps on its own. Inside a story (a picked
+// section or a repair plan) the story's signs carry no rank: the plan is a set, not an
+// order. Outside it only a section whose rebuild alone gives something keeps its rank.
+test('a section sign carries its rank only outside the story and only with an effect', () => {
+  const [first] = specData().scenario.sections
+  const effect = { residents_access_restored: 60, residents_shorter_drive: 0, minutes_saved_mean: 0 }
+  const shorter = { residents_access_restored: 0, residents_shorter_drive: 620, minutes_saved_mean: 14 }
+  const none = { residents_access_restored: 0, residents_shorter_drive: 0, minutes_saved_mean: 0 }
+  const section = (rank: number, if_rebuilt: Section['if_rebuilt']): Section => ({
+    ...first,
+    id: `s${rank}`,
+    rank,
+    if_rebuilt,
+  })
+
+  expect(sectionBadge(section(3, effect), [])).toBe(3)
+  expect(sectionBadge(section(4, shorter), ['s1'])).toBe(4)
+  expect(sectionBadge(section(3, effect), ['s1', 's3'])).toBeNull()
+  expect(sectionBadge(section(11, none), [])).toBeNull()
+  expect(sectionBadge(section(11, none), ['s11'])).toBeNull()
 })

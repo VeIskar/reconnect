@@ -1820,6 +1820,14 @@ body {
   font-weight: 800;
 }
 
+/* The one source line under the numbers: which Copernicus product, which satellite, which day. */
+.summary__source {
+  margin-top: 0.375rem;
+  color: var(--color-ink-soft);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
 /* The map key: one control at the bottom left; the legend, sources and rule open above it. */
 .map-key {
   position: absolute;
@@ -1945,15 +1953,8 @@ body {
   font-size: 1.75rem;
 }
 
-/* Retest fixes: the ranking explained in one plain line; the simulation note readable from
-   the back of the room; the details fold shows that it opens. */
-.sections__why {
-  margin-top: 0.25rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
+/* Retest fixes: the simulation note readable from the back of the room; the details fold
+   shows that it opens. */
 .section-pick[data-first='true'] .section-pick__restore {
   color: var(--color-sign);
   font-family: var(--font-sign);
@@ -2049,6 +2050,17 @@ body {
   flex-direction: column;
   align-items: flex-end;
   gap: 0.5rem;
+}
+
+/* The plan band: the sentence keeps its own column and wraps there, the switch stays at the
+   right and never moves under the pointer when another plan is picked. */
+.answer[data-plan='true'] .answer__text {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.answer[data-plan='true'] .answer__title {
+  white-space: normal;
+  text-wrap: balance;
 }
 
 .plans {
@@ -2249,24 +2261,11 @@ body {
 
 .plan-panel__row {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 1fr auto;
   align-items: center;
   gap: 0.75rem;
   padding: 0.625rem 0;
   border-bottom: 2px solid var(--color-ink);
-}
-
-.plan-panel__rank {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border: 2px solid var(--color-ink);
-  border-radius: 50%;
-  background: var(--color-plate);
-  font-family: var(--font-sign);
-  font-size: 1rem;
-  font-weight: 800;
 }
 
 .plan-panel__name {
@@ -2502,19 +2501,14 @@ body {
   }
 }
 
-.section-quiet__rank {
-  display: grid;
+/* A closed section with no effect on its own: the closure sign, without a rank number. */
+.section-quiet__mark {
   flex: none;
-  place-items: center;
   width: 1.625rem;
   height: 1.625rem;
   border: 0.1875rem solid var(--color-closed);
   border-radius: 50%;
   background: var(--color-plate);
-  color: var(--color-ink);
-  font-family: var(--font-sign);
-  font-size: 0.8125rem;
-  font-weight: 800;
 }
 
 .section-quiet__name {
@@ -2547,7 +2541,7 @@ body {
   text-transform: uppercase;
 }
 
-.section-quiet[data-in-plan='true'] .section-quiet__rank {
+.section-quiet[data-in-plan='true'] .section-quiet__mark {
   border-color: var(--color-ink);
   background: var(--color-provisional);
 }

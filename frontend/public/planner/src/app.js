@@ -415,7 +415,7 @@
       .join('');
     const shelter = osmItem('shelter');
     byId('osm-shelter-caveat').innerHTML =
-      `Tagged "shelter" in OpenStreetMap: <strong>${shelter.count}</strong>, mostly hiking or weather shelters. Not places to stay, so not counted. Counts: OSM state of ${S.osm_counts.state}, two municipalities.`;
+      `Tagged "shelter" in OpenStreetMap: <strong>${shelter.count}</strong>, mostly picnic and hiking shelters; none is an emergency shelter. Not places to stay, so not counted. Counts: OSM state of ${S.osm_counts.state}, two municipalities.`;
     const [destroyed, damaged, possibly] = S.ems_counts.buildings;
     byId('buildings-caveat').innerHTML =
       `${chip('observed', 'Observed')} Copernicus graded <strong>${destroyed.count}</strong> buildings destroyed and <strong>${damaged.count}</strong> damaged in ${esc(destroyed.area)}, <strong>${possibly.count}</strong> possibly damaged in ${esc(possibly.area)}. They are points without residents or capacity, so they do not set how many people need a place; that share is yours to set.`;
@@ -600,7 +600,7 @@
       [`Destroyed road sections (${S.sections.length})`, 'Observed', src.map((s) => `${s.provider}, ${s.activation}, ${s.area}, ${s.product}`).join('; '), `${src[0].sensor}, ${src[0].acquired.replace('T', ' ').slice(0, 16)}`, 'One image date. Repairs after it are not seen.'],
       [`Graded buildings (${n(buildings)})`, 'Observed', 'Same Copernicus products, building points', '25 Sep 2024', 'Points only: no residents or capacity per building.'],
       ['Roads outside the assessed areas', 'Model', 'Data track check of the assessed and "not analysed" areas against the routes', '25 Sep 2024', 'Outside the assessed areas or not analysed: routed as open, not known to be passable.'],
-      ['Mapped facilities', 'Mapped', 'OpenStreetMap, ODbL 1.0, (c) OpenStreetMap contributors', '1 Jan 2024', 'Presence only: not readiness, capacity, power or connection. OSM "shelter" is mostly a hiking shelter. Hospitals not checked for emergency care.'],
+      ['Mapped facilities', 'Mapped', 'OpenStreetMap, ODbL 1.0, (c) OpenStreetMap contributors', '1 Jan 2024', 'Presence only: not readiness, capacity, power or connection. OSM "shelter": mostly picnic and hiking shelters; none is an emergency shelter. Hospitals: neither has an emergency department.'],
       ['Every slider and condition', 'Assumed', 'You', 'now', 'Illustrative. No capacity, stock or norm is taken from data.'],
       ['15 L reference mark', 'Reference', 'Sphere Association, Standard 1: Water Supply', `checked ${G.SOURCES_CHECKED}`, 'A humanitarian target, not a Polish norm and not a default.'],
       ['Needs, gaps, days of water', 'Calculated', 'Formulas below', 'now', 'Arithmetic on the rows above. Not a forecast of the flood or its damage.'],
