@@ -19,3 +19,8 @@
 - Review: gate only
 - Depends on: T-03 (the EMS packages in data/raw and the basemap for the unobserved road).
 - Handoff (fill when you stop: state, next step, blocker):
+  done on branch `data-track`, gate data green; 38 sections (4,818 m against 4,814 m of Destroyed
+  input), 716 warnings (Damaged 234, Possibly damaged 482), 1 unobserved road; built after T-06,
+  whose graph gives the unobserved road / next: commit; T-07 matches the sections to graph edges /
+  blocker: none. 16 sections are tracks only and 9 are MultiLineString (see PROGRESS.data.md
+  "Requests").
