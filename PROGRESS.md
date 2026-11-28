@@ -34,3 +34,15 @@ Step 1, project setup:
 - 2026-11-27 step 3 done: Must items split into tasks/T-01 to T-12 (A data, B algorithm and
   API, C map and UI, D integration and pitch) / next: B starts T-01, C starts T-02, A starts
   T-03 and T-05 / blocker: none.
+- 2026-11-28 pitch redesign done (branch ap/new-app-client): new indigo/violet design system,
+  map at ~72 % width, decision panel with the top section dominant, floating recovery card
+  with "After the flood / Rebuilt, simulated" compare, drawn rebuild on the map, count-up
+  numbers; DESIGN.md "Direction" and "Wow moment" rewritten. Reviewed by a design critique and
+  a code/a11y review (subagents) / next: humans commit, rehearse the 10-second story / blocker:
+  none.
+- 2026-11-28 "Detour board" restyle done via the impeccable skill (PRODUCT.md interview,
+  direction roll, user picked Detour board, finish review "fix" applied, DESIGN.md merged by
+  the documenter): yellow board shell, asphalt map with road names and closure signs, rebuilt
+  section as a provisional road with an end-of-restrictions sign, Barlow fonts (OFL) / next:
+  humans commit; T-11 must fix MultiLineString section geometry before the real data loads /
+  blocker: none.

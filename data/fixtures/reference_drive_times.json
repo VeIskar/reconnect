@@ -1,0 +1,21 @@
+{
+  "source": "OSRM demo server (https://router.project-osrm.org), profile driving, current OpenStreetMap network",
+  "to": { "name": "District hospital, Klodzko", "lon": 16.66048, "lat": 50.45558 },
+  "note": "calibration was used to choose the speed table; held_out was not, and the test checks held_out",
+  "calibration": {
+    "queried_utc": "2026-11-28T00:01Z",
+    "places": [
+      { "id": "p-026", "name": "Stronie Slaskie", "lon": 16.87369, "lat": 50.29163, "minutes": 44.4, "km": 35.8 },
+      { "id": "p-011", "name": "Ladek-Zdroj", "lon": 16.87259, "lat": 50.34583, "minutes": 36.8, "km": 29.2 },
+      { "id": "p-009", "name": "Kletno", "lon": 16.86373, "lat": 50.26074, "minutes": 54.4, "km": 40.8 }
+    ]
+  },
+  "held_out": {
+    "queried_utc": "2026-11-28T00:09Z",
+    "places": [
+      { "id": "p-021", "name": "Skrzynka", "lon": 16.7787, "lat": 50.37017, "minutes": 27.3, "km": 22.6 },
+      { "id": "p-016", "name": "Orlowiec", "lon": 16.85738, "lat": 50.38764, "minutes": 43.2, "km": 34.2 },
+      { "id": "p-010", "name": "Konradow", "lon": 16.79586, "lat": 50.30856, "minutes": 37.0, "km": 28.3 }
+    ]
+  }
+}

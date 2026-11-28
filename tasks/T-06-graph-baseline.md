@@ -18,3 +18,9 @@
 - Review: second agent (core algorithm)
 - Depends on: T-03 and T-05 for the real run. Start now on the hand-made graph.
 - Handoff (fill when you stop: state, next step, blocker):
+  done on branch `data-track`, gate data green; review by a second agent: CHANGES_REQUIRED,
+  findings fixed (access points, held-out reference places, baseline rebuilt inside the test).
+  Held-out places within 5 to 16% of the OSRM demo router / next: commit / blocker: none.
+  2026-11-28 follow-up: the Czech border check (pipeline/border.py, interim/border.json, tests
+  in test_t06_border.py): the graph holds 40.5 km of Czech road in 9 fragments; neither
+  removing them nor a straight 70 km/h link between all 7 border gates changes any drive minute.

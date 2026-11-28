@@ -1,0 +1,433 @@
+/* --- Pitch mode -----------------------------------------------------------------------
+   The working screen as a guided story on a projector. Frames are the board itself, full
+   screen; captions are a black plate along the bottom of the map, lettered in yellow.
+   Flat like the rest: hard edges, no shadow, no scrim. Tokens come from index.css. */
+
+/* The caption band covers the bottom of the map, where the legend and the sample mark of
+   the map stand; the band carries its own sample mark. */
+.pitch-active .legend,
+.pitch-active .map-sample-mark {
+  display: none;
+}
+
+/* The ranking step points at the board: a heavy black frame inside the panel. */
+body[data-pitch-step='ranking'] .panel {
+  outline: 0.375rem solid var(--color-ink);
+  outline-offset: -0.375rem;
+}
+
+.pitch-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The sample mark, striped like a barrier at its left end. */
+.pitch-sample {
+  flex: none;
+  align-self: flex-start;
+  padding: 0.25rem 0.75rem 0.25rem 2rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 0.1875rem;
+  background:
+    repeating-linear-gradient(-45deg, var(--color-ink) 0 6px, var(--color-sign) 6px 12px) left /
+      1.25rem 100% no-repeat,
+    var(--color-sign);
+  color: var(--color-ink);
+  font-family: var(--font-sign);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* --- Caption band ---------------------------------------------------------------------- */
+
+.pitch-band {
+  position: fixed;
+  right: 24rem;
+  bottom: 0;
+  left: 0;
+  z-index: 1001;
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5rem;
+  padding: 1rem 1.25rem 1rem 1.5rem;
+  border-top: 3px solid var(--color-sign);
+  background: var(--color-ink);
+  color: var(--color-sign);
+}
+
+/* Over a frame the band keeps only its controls, at the bottom right of the board. */
+.pitch-band[data-kind='frame'] {
+  right: 0;
+  justify-content: flex-end;
+  border-top: 0;
+  background: transparent;
+  color: var(--color-ink);
+  pointer-events: none;
+}
+
+.pitch-band[data-kind='frame'] .pitch-band__side {
+  pointer-events: auto;
+}
+
+.pitch-band__caption {
+  flex: 1;
+  min-width: 0;
+  align-self: center;
+  font-family: var(--font-sign);
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  line-height: 1.12;
+  text-wrap: balance;
+  animation: pitch-rise 380ms var(--ease-out) both;
+}
+
+.pitch-simulated {
+  display: inline-block;
+  margin-right: 0.75rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.1875rem;
+  background: var(--color-provisional);
+  color: var(--color-ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  vertical-align: 0.375rem;
+}
+
+.pitch-band__pointer {
+  display: inline-block;
+  width: 2em;
+  height: 1em;
+  margin-left: 0.5em;
+  vertical-align: -0.125em;
+  animation: pitch-nudge 900ms var(--ease-out) 380ms both;
+}
+
+.pitch-band__side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.pitch-band__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pitch-band__count {
+  min-width: 3.5rem;
+  margin-right: 0.25rem;
+  font-family: var(--font-sign);
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1;
+  text-align: right;
+}
+
+.pitch-band__button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid var(--color-sign);
+  border-radius: 0.25rem;
+  background: var(--color-ink);
+  color: var(--color-sign);
+  cursor: pointer;
+}
+
+.pitch-band__button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pitch-band__button:focus-visible {
+  outline: 3px solid var(--color-sign);
+  outline-offset: 2px;
+}
+
+.pitch-band[data-kind='frame'] .pitch-band__button {
+  border-color: var(--color-ink);
+}
+
+.pitch-band[data-kind='frame'] .pitch-band__button:focus-visible {
+  outline-color: var(--color-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pitch-band__button:not(:disabled):hover {
+    background: #2a2a2a;
+  }
+}
+
+.pitch-band__icon {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.pitch-band__keys {
+  color: var(--color-on-asphalt-soft);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.pitch-band[data-kind='frame'] .pitch-band__keys {
+  color: var(--color-ink-soft);
+}
+
+/* --- Frames: cold open and end card ---------------------------------------------------- */
+
+.pitch-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  box-sizing: border-box;
+  padding: 1.5rem 2.5rem 5.5rem;
+  overflow: hidden;
+  border: 0.5rem solid var(--color-ink);
+  background: var(--color-sign);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.pitch-frame__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.pitch-frame__top .pitch-sample {
+  align-self: center;
+  font-size: 1.125rem;
+}
+
+.pitch-frame__body {
+  display: grid;
+  align-content: center;
+  gap: min(2rem, 4vh);
+  min-height: 0;
+}
+
+.pitch-in {
+  animation: pitch-rise 460ms var(--ease-out) both;
+}
+
+/* Cold open */
+
+.pitch-open__headline {
+  font-family: var(--font-sign);
+  font-size: min(4rem, 9vh);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+.pitch-open__rows {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  column-gap: 1.25rem;
+  row-gap: min(1rem, 2vh);
+}
+
+.pitch-open__row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.pitch-open__row:nth-child(1) {
+  animation-delay: 160ms;
+}
+
+.pitch-open__row:nth-child(2) {
+  animation-delay: 320ms;
+}
+
+.pitch-open__mark {
+  width: min(3.5rem, 8vh);
+  height: min(3.5rem, 8vh);
+}
+
+.pitch-open__value {
+  justify-self: end;
+  font-family: var(--font-sign);
+  font-size: min(7rem, 15vh);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 0.9;
+}
+
+.pitch-open__text {
+  max-width: 24ch;
+  font-family: var(--font-sign);
+  font-size: min(2.25rem, 5vh);
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.pitch-open__question {
+  justify-self: start;
+  padding: 0.25em 0.5em 0.3em;
+  border-radius: 0.25rem;
+  background: var(--color-ink);
+  color: var(--color-sign);
+  font-family: var(--font-sign);
+  font-size: min(3rem, 7vh);
+  font-weight: 800;
+  line-height: 1;
+  animation-delay: 640ms;
+}
+
+/* End card */
+
+.pitch-end .wordmark {
+  gap: 0.75rem;
+  padding: 0.5rem 1rem 0.5rem 0.75rem;
+  font-size: 2.25rem;
+}
+
+.pitch-end .wordmark__mark {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.pitch-end__headline {
+  max-width: 20ch;
+  font-family: var(--font-sign);
+  font-size: min(4.5rem, 10vh);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+.pitch-end__blocks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem;
+}
+
+.pitch-end__block {
+  padding-top: 0.75rem;
+  border-top: 0.25rem solid var(--color-ink);
+}
+
+.pitch-end__block:nth-child(1) {
+  animation-delay: 160ms;
+}
+
+.pitch-end__block:nth-child(2) {
+  animation-delay: 280ms;
+}
+
+.pitch-end__block:nth-child(3) {
+  animation-delay: 400ms;
+}
+
+.pitch-end__title {
+  margin-bottom: 0.5rem;
+  font-family: var(--font-sign);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.pitch-end__lines {
+  display: grid;
+  gap: 0.25rem;
+  font-size: min(1.5rem, 3.4vh);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* --- Motion: each step enters once; reduced motion fades only, all at once ------------- */
+
+@keyframes pitch-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes pitch-nudge {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  50% {
+    transform: translateX(0.375em);
+  }
+}
+
+@keyframes pitch-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pitch-band__caption,
+  .pitch-frame .pitch-in {
+    animation: pitch-fade 200ms linear both;
+  }
+
+  .pitch-band__pointer {
+    animation: none;
+  }
+}
+
+/* The closure sign with a question mark: the cold open's one picture, at the right. */
+.pitch-open__sign {
+  position: absolute;
+  top: 50%;
+  right: max(3rem, 6vw);
+  width: min(26rem, 52vh, 34vw);
+  height: auto;
+  transform: translateY(-50%) rotate(-6deg);
+  animation: pitch-sign-in 520ms var(--ease-out) 240ms both;
+}
+
+@keyframes pitch-sign-in {
+  from {
+    opacity: 0;
+    transform: translateY(-46%) rotate(-14deg) scale(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pitch-open__sign {
+    animation: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .pitch-open__sign {
+    display: none;
+  }
+}

@@ -18,9 +18,9 @@ type EvidenceCardProps = {
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[7.25rem_1fr] items-baseline gap-x-3 border-b border-rule py-1">
-      <dt className="text-sm leading-snug text-ink-soft">{label}</dt>
-      <dd className="text-[0.9375rem] leading-snug font-medium text-ink">{children}</dd>
+    <div className="fact">
+      <dt className="fact__label">{label}</dt>
+      <dd className="fact__value">{children}</dd>
     </div>
   )
 }
@@ -52,35 +52,34 @@ export function EvidenceCard({ view, sample, onClose }: EvidenceCardProps) {
         if (event.target === event.currentTarget) event.currentTarget.close()
       }}
     >
-      <div className="flex flex-col gap-2.5 px-5 py-4">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 id="evidence-heading" className="panel-heading">
+      <div className="evidence">
+        <div className="evidence__head">
+          <span className="evidence__rank" aria-hidden="true">
+            {section.rank}
+          </span>
+          <div className="min-w-0 grow">
+            <h2 id="evidence-heading" className="evidence__title">
               Evidence for section {section.rank}
             </h2>
-            <p className="mt-1 text-[0.9375rem] leading-snug font-semibold text-ink">{section.name}</p>
+            <p className="evidence__name">{section.name}</p>
           </div>
-          <button
-            type="button"
-            onClick={() => dialogRef.current?.close()}
-            className="quiet-button min-h-11 flex-none rounded-lg border border-rule px-4 text-base font-semibold text-ink"
-          >
+          <button type="button" onClick={() => dialogRef.current?.close()} className="quiet-button">
             Close
           </button>
         </div>
 
         {sample && (
-          <p className="rounded-lg border border-sample px-3 py-2 text-sm leading-snug text-ink">
-            <strong className="font-semibold text-sample">Sample data.</strong> The Copernicus
+          <p className="sample-note">
+            <strong className="sample-note__lead">Sample data.</strong> The Copernicus
             product is real. This road section is written by hand.
           </p>
         )}
 
-        <section aria-labelledby="evidence-product">
-          <h3 id="evidence-product" className="panel-heading">
+        <section aria-labelledby="evidence-product" className="evidence__block">
+          <h3 id="evidence-product" className="eyebrow">
             Copernicus product
           </h3>
-          <dl className="mt-1">
+          <dl className="facts">
             <Fact label="Provider">{source.provider}</Fact>
             <Fact label="Activation">{source.activation}</Fact>
             <Fact label="Area">{source.area}</Fact>
@@ -88,24 +87,24 @@ export function EvidenceCard({ view, sample, onClose }: EvidenceCardProps) {
             <Fact label="Sensor">{source.sensor}</Fact>
             <Fact label="Acquired">
               {acquiredAt(source.acquired)}
-              <span className="ml-2 text-sm font-normal text-ink-soft">as listed by EMS</span>
+              <span className="fact__aside">as listed by EMS</span>
             </Fact>
           </dl>
-          <p className="mt-2 text-sm leading-snug text-ink-soft">{source.attribution}</p>
+          <p className="evidence__attribution">{source.attribution}</p>
         </section>
 
-        <section aria-labelledby="evidence-section">
-          <h3 id="evidence-section" className="panel-heading">
+        <section aria-labelledby="evidence-section" className="evidence__block">
+          <h3 id="evidence-section" className="eyebrow">
             This section <SampleTag show={sample} />
           </h3>
-          <dl className="mt-1">
+          <dl className="facts">
             <Fact label="Damage grade">{section.grade}</Fact>
             <Fact label="Length">{whole(section.length_m)} m</Fact>
           </dl>
         </section>
 
-        <section aria-labelledby="evidence-other" className="grid gap-1.5 text-sm leading-snug text-ink-soft">
-          <h3 id="evidence-other" className="panel-heading">
+        <section aria-labelledby="evidence-other" className="evidence__block evidence__prose">
+          <h3 id="evidence-other" className="eyebrow">
             {sample ? 'Real data will come from' : 'Other sources'}
           </h3>
           <p>
@@ -116,7 +115,7 @@ export function EvidenceCard({ view, sample, onClose }: EvidenceCardProps) {
           </p>
         </section>
 
-        <p className="border-t border-rule pt-3 text-sm leading-snug text-ink-soft">
+        <p className="evidence__note">
           <span className="font-semibold text-ink">Roads without an assessment</span> are counted as
           open and marked "no observation" on the map.
         </p>

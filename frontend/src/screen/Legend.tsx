@@ -2,8 +2,8 @@ import type { ReactNode } from 'react'
 
 function Entry({ sample, children }: { sample: ReactNode; children: ReactNode }) {
   return (
-    <li className="flex items-center gap-2">
-      <span className="grid w-7 flex-none place-items-center" aria-hidden="true">
+    <li className="legend__entry">
+      <span className="legend__sample" aria-hidden="true">
         {sample}
       </span>
       {children}
@@ -15,28 +15,41 @@ function Line({ kind }: { kind: string }) {
   return <span className={`legend-line legend-line--${kind}`} />
 }
 
-const ROW = 'flex flex-wrap gap-x-4 gap-y-1'
+function Group({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="legend__group reveal">
+      <p className="legend__label">{label}</p>
+      <ul role="list" className="legend__entries">
+        {children}
+      </ul>
+    </div>
+  )
+}
 
 type LegendProps = {
   layerOn: boolean
   /** True while a section is picked: its marks join the legend. */
   picked: boolean
+  /** True while the picked section is drawn rebuilt (the legend shows the rebuilt sign). */
+  restored: boolean
 }
 
 /**
- * What the marks on the map mean, as a strip along its bottom edge. Each sample is drawn
+ * What the marks on the map mean, in a quiet panel at its bottom left. Each sample is drawn
  * like the mark itself. The damage rows come and go with the layer.
  */
-export function Legend({ layerOn, picked }: LegendProps) {
+export function Legend({ layerOn, picked, restored }: LegendProps) {
   return (
-    <section
-      aria-label="Map legend"
-      className="absolute inset-x-0 bottom-0 grid gap-1.5 border-t border-rule bg-surface px-4 py-2 text-[0.8125rem] leading-5 text-ink-soft"
-    >
+    <section aria-label="Map legend" className="legend" data-picked={picked} data-layer={layerOn ? 'on' : 'off'}>
       {layerOn && (
         <>
-          <ul role="list" className={`reveal ${ROW}`}>
+          <Group label="Damage">
             <Entry sample={<span className="legend-section">1</span>}>Destroyed: closed</Entry>
+            {restored && (
+              <Entry sample={<span className="legend-section legend-section--rebuilt">1</span>}>
+                Rebuilt: simulated
+              </Entry>
+            )}
             <Entry sample={<span className="legend-warning legend-warning--damaged" />}>
               Damaged: open
             </Entry>
@@ -44,8 +57,8 @@ export function Legend({ layerOn, picked }: LegendProps) {
               Possibly damaged: open
             </Entry>
             <Entry sample={<Line kind="unobserved" />}>No observation: assumed open</Entry>
-          </ul>
-          <ul role="list" className={`reveal ${ROW}`}>
+          </Group>
+          <Group label="Places">
             <Entry sample={<span className="legend-dot legend-dot--longer" />}>
               Place with a longer drive
             </Entry>
@@ -53,20 +66,23 @@ export function Legend({ layerOn, picked }: LegendProps) {
               Place with no road access
             </Entry>
             {picked && (
-              <Entry sample={<span className="legend-dot legend-dot--behind" />}>
+              <Entry sample={<span className="legend-dot legend-dot--behind" data-restored={restored} />}>
                 Place behind the picked section
               </Entry>
             )}
-          </ul>
+          </Group>
         </>
       )}
-      <ul role="list" className={ROW}>
-        <Entry sample={<span className="legend-sign">H</span>}>Hospital, the destination</Entry>
-        <Entry sample={<span className="legend-dot" />}>Place</Entry>
-        <Entry sample={<Line kind="major" />}>Main road</Entry>
-        <Entry sample={<Line kind="mid" />}>Local road</Entry>
-        <Entry sample={<Line kind="minor" />}>Track</Entry>
-      </ul>
+      <div className="legend__group legend__group--base">
+        <p className="legend__label">Map</p>
+        <ul role="list" className="legend__entries">
+          <Entry sample={<span className="legend-sign">H</span>}>Hospital, the destination</Entry>
+          <Entry sample={<span className="legend-dot" />}>Place</Entry>
+          <Entry sample={<Line kind="major" />}>Main road</Entry>
+          <Entry sample={<Line kind="mid" />}>Local road</Entry>
+          <Entry sample={<Line kind="minor" />}>Track</Entry>
+        </ul>
+      </div>
     </section>
   )
 }

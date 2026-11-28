@@ -1,11 +1,28 @@
+import type { LayerSpecification } from 'maplibre-gl'
 import { expect, test } from 'vitest'
 import {
   DAMAGE_OPACITY,
+  FOCUS_DIM,
+  LANDING,
+  MAP_COLORS,
+  PICKED_LAYER,
+  REBUILT_DASH_LAYER,
+  REBUILT_LAYERS,
+  SOURCE,
   WARNING_IMAGE,
   damageLayers,
+  damageOpacity,
+  drawProgress,
   pickedFilter,
   pickedLayer,
+  pickedLayers,
+  rebuiltDashLayer,
+  rebuiltGradient,
+  rebuiltGradients,
   roadLayers,
+  roadOpacity,
+  signLanding,
+  valleyStyle,
 } from './mapStyle.ts'
 
 type Paint = Record<string, unknown>
@@ -30,8 +47,28 @@ test('every damage layer is switched by the layer control, and starts invisible'
 test('the roads of the basemap are not part of the damage layer', () => {
   const roadIds = roadLayers(1).map((layer) => layer.id)
 
-  expect(roadIds).toHaveLength(3)
+  expect(roadIds).toEqual([
+    'roads-minor',
+    'roads-mid-casing',
+    'roads-tertiary-casing',
+    'roads-major-casing',
+    'roads-mid',
+    'roads-tertiary',
+    'roads-major',
+  ])
   expect(roadIds.filter((id) => id in DAMAGE_OPACITY)).toEqual([])
+})
+
+// A road is drawn as a road: a pale fill on a darker casing, the main roads clearly wide.
+test('every road but a track has a dark casing wider than its fill', () => {
+  const layers = roadLayers(1)
+  const byId = (id: string) => layers.find((layer) => layer.id === id) ?? {}
+  for (const kind of ['roads-mid', 'roads-tertiary', 'roads-major']) {
+    const casing = byId(`${kind}-casing`)
+    expect(paintOf(casing)['line-color'], kind).toBe(MAP_COLORS.roadCasing)
+    widths(casing).forEach((width, index) => expect(width).toBeGreaterThan(widths(byId(kind))[index]))
+  }
+  expect(widths(byId('roads-major'))[0]).toBeGreaterThanOrEqual(6)
 })
 
 test('with reduced motion the damage appears at once', () => {
@@ -63,7 +100,7 @@ test('every road line grows with the interface scale', () => {
 })
 
 // Dots on this map are places, so a damaged stretch is marked with a sign of its own.
-test('a damaged stretch carries a warning sign, an outlined one when only possibly damaged', () => {
+test('a damaged stretch carries a warning sign, a white one when only possibly damaged', () => {
   const marks = damageLayers(320, 1).find((layer) => layer.id === 'warning-marks')
 
   expect(marks?.type).toBe('symbol')
@@ -73,4 +110,199 @@ test('a damaged stretch carries a warning sign, an outlined one when only possib
     WARNING_IMAGE.possible,
     WARNING_IMAGE.damaged,
   ])
+})
+
+// The ground is painted by CSS under a transparent canvas; the style itself stays empty and
+// asks the network for nothing.
+test('the style has no background, no glyphs, no sprite and no source of its own', () => {
+  const style = valleyStyle()
+
+  expect(style.layers).toEqual([])
+  expect(style.sources).toEqual({})
+  expect(style).not.toHaveProperty('glyphs')
+  expect(style).not.toHaveProperty('sprite')
+})
+
+function allLayers(): LayerSpecification[] {
+  return [
+    ...roadLayers(1),
+    ...damageLayers(320, 1),
+    pickedLayer(1),
+    ...pickedLayers(1),
+    rebuiltDashLayer(1),
+  ]
+}
+
+// The detour board has no glow: separation comes from crisp outlines.
+test('no line on the map is blurred', () => {
+  for (const layer of allLayers()) {
+    expect(paintOf(layer), layer.id).not.toHaveProperty('line-blur')
+  }
+})
+
+test('the roads are pale grey on asphalt, the closure red, warnings and the rebuild yellow', () => {
+  expect(MAP_COLORS.ground).toBe('#2b2f36')
+  expect(MAP_COLORS.destroyed).toBe('#d52b1e')
+  expect(MAP_COLORS.warning).toBe('#ffc800')
+  expect(MAP_COLORS.rebuilt).toBe('#ffc800')
+  const colour = (id: string) =>
+    paintOf(allLayers().find((layer) => layer.id === id) ?? {})['line-color']
+  expect(colour('roads-major')).toBe('#dfe1e5')
+  expect(colour('sections-line')).toBe(MAP_COLORS.destroyed)
+  expect(colour('sections-edge')).toBe(MAP_COLORS.white)
+  expect(colour('warnings-line')).toBe(MAP_COLORS.warning)
+  expect(colour(PICKED_LAYER)).toBe(MAP_COLORS.signal)
+})
+
+test('the rebuild is in its colour up to its progress and absent after it', () => {
+  expect(rebuiltGradient(0.4)).toEqual([
+    'step',
+    ['line-progress'],
+    'rgba(255, 200, 0, 1)',
+    0.4,
+    'rgba(255, 200, 0, 0)',
+  ])
+  expect(rebuiltGradient(-1)[3]).toBe(0)
+  // Finished: the whole line, both round ends included, in that colour.
+  expect(rebuiltGradient(1, MAP_COLORS.black)).toEqual([
+    'interpolate',
+    ['linear'],
+    ['line-progress'],
+    0,
+    'rgba(17, 17, 17, 1)',
+    1,
+    'rgba(17, 17, 17, 1)',
+  ])
+})
+
+test('the yellow edges and dark body of the rebuilt road move together, from nothing', () => {
+  const gradients = rebuiltGradients(0.25)
+  expect(Object.keys(gradients).toSorted()).toEqual([...REBUILT_LAYERS].toSorted())
+  for (const gradient of Object.values(gradients)) expect(gradient[3]).toBe(0.25)
+
+  for (const id of REBUILT_LAYERS) {
+    const layer = pickedLayers(1).find((candidate) => candidate.id === id)
+    expect(paintOf(layer ?? {})['line-gradient'], id).toEqual(
+      rebuiltGradient(0, id === 'picked-rebuilt' ? MAP_COLORS.laneBody : MAP_COLORS.rebuilt),
+    )
+  }
+})
+
+// line-gradient needs line metrics, which only the source of the picked section has.
+test('the picked section is drawn from its own source, red under the rebuild', () => {
+  const layers = pickedLayers(1)
+
+  expect(layers.map((layer) => (layer as { source?: string }).source)).toEqual(
+    layers.map(() => SOURCE.picked),
+  )
+  expect(layers.map((layer) => layer.id)).toEqual([
+    'picked-casing',
+    'picked-edge',
+    'picked-line',
+    'picked-rebuilt-casing',
+    'picked-rebuilt',
+  ])
+  expect(paintOf(layers[2])['line-color']).toBe(MAP_COLORS.destroyed)
+})
+
+// A dash on a source with line metrics is drawn as hatching, so the centre dash of the
+// provisional lane comes from the sections source, filtered to the picked one.
+test('the centre dash of the road is yellow, dashed, filtered to the pick, hidden at first', () => {
+  const layer = rebuiltDashLayer(1)
+  expect(layer.id).toBe(REBUILT_DASH_LAYER)
+  expect((layer as { source?: string }).source).toBe(SOURCE.sections)
+  expect((layer as { filter?: unknown }).filter).toEqual(pickedFilter(null))
+  const dash = paintOf(layer)
+  expect(dash['line-color']).toBe(MAP_COLORS.rebuilt)
+  expect(dash).toHaveProperty('line-dasharray')
+  expect(dash['line-opacity']).toBe(0)
+})
+
+// The rebuilt road covers the closure under it, and its yellow edges stay visible.
+test('the provisional road covers the closed section under it', () => {
+  const byId = (id: string) => widths(pickedLayers(1).find((layer) => layer.id === id) ?? {})
+  const outer = byId('picked-rebuilt-casing')
+  const body = byId('picked-rebuilt')
+  const closure = byId('picked-casing')
+  outer.forEach((width, index) => {
+    expect(width).toBeGreaterThanOrEqual(closure[index])
+    expect((width - body[index]) / 2).toBeGreaterThanOrEqual(2.5)
+  })
+  // On the focused view (zoom 12) the rebuilt road is at least 9 px wide.
+  expect(outer[1]).toBeGreaterThanOrEqual(9)
+})
+
+test('the draw eases out from nothing to the whole line and stays there', () => {
+  expect(drawProgress(-100, 900)).toBe(0)
+  expect(drawProgress(0, 900)).toBe(0)
+  expect(drawProgress(450, 900)).toBeGreaterThan(0.5)
+  expect(drawProgress(900, 900)).toBe(1)
+  expect(drawProgress(5000, 900)).toBe(1)
+  expect(drawProgress(0, 0)).toBe(1)
+})
+
+test('the damage is hidden with the layer off, full with it on, dimmed around a pick', () => {
+  const layers = Object.keys(DAMAGE_OPACITY)
+
+  expect(Object.values(damageOpacity(false, false))).toEqual(layers.map(() => 0))
+  expect(Object.values(damageOpacity(false, true))).toEqual(layers.map(() => 0))
+  expect(Object.values(damageOpacity(true, false))).toEqual(layers.map(() => 1))
+
+  const focused = damageOpacity(true, true)
+  expect(Object.keys(focused).toSorted()).toEqual(layers.toSorted())
+  for (const coloured of [
+    'unobserved-line',
+    'warnings-line',
+    'warning-marks',
+    'sections-edge',
+    'sections-line',
+  ]) {
+    expect(focused[coloured], coloured).toBe(FOCUS_DIM.damage)
+  }
+  // A gap in the ground colour keeps cutting the road under it: dimmed, the road would show.
+  for (const cut of ['unobserved-gap', 'warnings-casing', 'sections-casing']) {
+    expect(focused[cut], cut).toBe(1)
+  }
+})
+
+test('the basemap roads step back while a section is picked', () => {
+  const ids = roadLayers(1).map((layer) => layer.id).toSorted()
+  expect(Object.keys(roadOpacity(false)).toSorted()).toEqual(ids)
+
+  expect(roadOpacity(false)['roads-major']).toBe(1)
+  expect(roadOpacity(true)['roads-major']).toBe(FOCUS_DIM.roads)
+})
+
+// The damage lands in order: the unobserved road, the warnings, the closed sections.
+test('the lines land one kind after the other, all within the landing time', () => {
+  const layers = damageLayers(LANDING.linesMs, 1)
+  const timing = (id: string) =>
+    paintOf(layers.find((layer) => layer.id === id) ?? {})['line-opacity-transition'] as {
+      duration: number
+      delay: number
+    }
+  const order = ['unobserved-line', 'warnings-line', 'sections-line'].map((id) => timing(id).delay)
+  expect(order).toEqual(order.toSorted((a, b) => a - b))
+  expect(new Set(order).size).toBe(3)
+  for (const id of ['unobserved-line', 'warnings-line', 'sections-line']) {
+    expect(timing(id).delay + timing(id).duration).toBeLessThanOrEqual(LANDING.linesMs)
+  }
+})
+
+test('the closure signs land in reverse rank order, the top one last, within 1.4 s', () => {
+  const { delays, endMs } = signLanding(3)
+  expect(delays).toEqual([
+    LANDING.firstSignMs + 2 * LANDING.signGapMs,
+    LANDING.firstSignMs + LANDING.signGapMs,
+    LANDING.firstSignMs,
+  ])
+  expect(endMs).toBe(delays[0] + LANDING.stampMs)
+  expect(endMs).toBeLessThan(1400)
+
+  // A file with many sections lands them closer together, never later.
+  const many = signLanding(12)
+  expect(many.endMs).toBeLessThan(1400)
+  expect(many.delays[0]).toBeGreaterThan(many.delays[11])
+  expect(signLanding(1)).toEqual({ delays: [LANDING.firstSignMs], endMs: LANDING.firstSignMs + LANDING.stampMs })
+  expect(signLanding(0).delays).toEqual([])
 })

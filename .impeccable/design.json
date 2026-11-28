@@ -1,0 +1,495 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T13:29:27+00:00",
+  "title": "Design System: ReConnect",
+  "extensions": {
+    "colorMeta": {
+      "sign": {
+        "role": "primary",
+        "displayName": "Signal Yellow",
+        "canonical": "#ffc800",
+        "purpose": "Masthead and board ground.",
+        "tonalRamp": [
+          "#130900",
+          "#362300",
+          "#5e3f00",
+          "#895e00",
+          "#b28000",
+          "#d0a93c",
+          "#ecce83",
+          "#ffedb7"
+        ]
+      },
+      "sign-deep": {
+        "role": "primary",
+        "displayName": "Deep Signal Yellow",
+        "canonical": "#f0b900",
+        "purpose": "Hover on yellow.",
+        "tonalRamp": [
+          "#130900",
+          "#362300",
+          "#5e3f00",
+          "#895e00",
+          "#b28000",
+          "#d0a845",
+          "#ecce88",
+          "#ffecba"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Sign Black",
+        "canonical": "#111111",
+        "purpose": "Text and borders; row 1, picked row, primary button.",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Board Brown",
+        "canonical": "#3d3100",
+        "purpose": "Secondary text on yellow.",
+        "tonalRamp": [
+          "#0d0b04",
+          "#2b2616",
+          "#4c452a",
+          "#706641",
+          "#95895e",
+          "#b8ae8b",
+          "#d9d1b6",
+          "#f4efdb"
+        ]
+      },
+      "plate": {
+        "role": "neutral",
+        "displayName": "Plate White",
+        "canonical": "#ffffff",
+        "purpose": "Recovery plate, evidence sheet, sign discs.",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      },
+      "plate-soft": {
+        "role": "neutral",
+        "displayName": "Plate Graphite",
+        "canonical": "#3f4349",
+        "purpose": "Secondary text on white.",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#252729",
+          "#434549",
+          "#63666c",
+          "#858990",
+          "#abaeb3",
+          "#ced1d5",
+          "#eceff2"
+        ]
+      },
+      "plate-mute": {
+        "role": "neutral",
+        "displayName": "Plate Slate",
+        "canonical": "#5b6068",
+        "purpose": "Captions on white.",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#25272a",
+          "#42454a",
+          "#62666d",
+          "#848992",
+          "#aaaeb5",
+          "#ced1d6",
+          "#eceff2"
+        ]
+      },
+      "plate-rule": {
+        "role": "neutral",
+        "displayName": "Plate Rule",
+        "canonical": "#d9dce1",
+        "purpose": "Thin rules between facts.",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252628",
+          "#434548",
+          "#64666a",
+          "#87898e",
+          "#acaeb2",
+          "#cfd1d4",
+          "#edeef1"
+        ]
+      },
+      "asphalt": {
+        "role": "neutral",
+        "displayName": "Asphalt",
+        "canonical": "#2b2f36",
+        "purpose": "Map ground.",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#25262a",
+          "#42454a",
+          "#62666d",
+          "#858991",
+          "#aaaeb5",
+          "#ced1d6",
+          "#eceef2"
+        ]
+      },
+      "asphalt-deep": {
+        "role": "neutral",
+        "displayName": "Deep Asphalt",
+        "canonical": "#1f2228",
+        "purpose": "Plates floating on the map.",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#252629",
+          "#434549",
+          "#63666c",
+          "#868990",
+          "#abaeb4",
+          "#cfd1d6",
+          "#edeef2"
+        ]
+      },
+      "on-asphalt-soft": {
+        "role": "neutral",
+        "displayName": "Pale Kerb",
+        "canonical": "#d9dce1",
+        "purpose": "Secondary text on asphalt.",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252628",
+          "#434548",
+          "#64666a",
+          "#87898e",
+          "#acaeb2",
+          "#cfd1d4",
+          "#edeef1"
+        ]
+      },
+      "closed": {
+        "role": "secondary",
+        "displayName": "Closure Red",
+        "canonical": "#d52b1e",
+        "purpose": "Closure ring and line, no-access disc, Rebuild first tag.",
+        "tonalRamp": [
+          "#1c0201",
+          "#4a0c07",
+          "#7d1b13",
+          "#b52c20",
+          "#e84a3a",
+          "#ff8472",
+          "#ffb3a4",
+          "#ffd9cd"
+        ]
+      },
+      "longer": {
+        "role": "tertiary",
+        "displayName": "Detour Orange",
+        "canonical": "#ff8a00",
+        "purpose": "A place with a longer drive.",
+        "tonalRamp": [
+          "#180500",
+          "#421900",
+          "#712f00",
+          "#a44800",
+          "#d36700",
+          "#ed9650",
+          "#ffc08e",
+          "#ffe3be"
+        ]
+      },
+      "provisional": {
+        "role": "secondary",
+        "displayName": "Provisional Yellow",
+        "canonical": "#ffc800",
+        "purpose": "Simulated rebuild lane, rings, Simulated pill.",
+        "tonalRamp": [
+          "#130900",
+          "#362300",
+          "#5e3f00",
+          "#895e00",
+          "#b28000",
+          "#d0a93c",
+          "#ecce83",
+          "#ffedb7"
+        ]
+      },
+      "map-road-major": {
+        "role": "neutral",
+        "displayName": "Main Road",
+        "canonical": "#dfe1e5",
+        "purpose": "Main road fill (legend sample).",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#262628",
+          "#444547",
+          "#656669",
+          "#87898d",
+          "#acaeb1",
+          "#d0d1d3",
+          "#eeeef0"
+        ]
+      },
+      "map-road-mid": {
+        "role": "neutral",
+        "displayName": "Local Road",
+        "canonical": "#a3a8b0",
+        "purpose": "Local road fill (legend sample).",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#252629",
+          "#42454a",
+          "#62666c",
+          "#858991",
+          "#aaaeb4",
+          "#ced1d6",
+          "#eceff2"
+        ]
+      },
+      "map-road-minor": {
+        "role": "neutral",
+        "displayName": "Track",
+        "canonical": "#8b919a",
+        "purpose": "Dashed track (legend sample).",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#24272a",
+          "#42454a",
+          "#62666e",
+          "#848a92",
+          "#aaaeb5",
+          "#ced1d7",
+          "#eceff3"
+        ]
+      },
+      "unobserved": {
+        "role": "neutral",
+        "displayName": "Unobserved Grey",
+        "canonical": "#c9cdd3",
+        "purpose": "Dashed road with no observation.",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252629",
+          "#434548",
+          "#63666b",
+          "#86898f",
+          "#abaeb2",
+          "#cfd1d4",
+          "#edeef1"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The hero flood number."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Row 1 name; medium figures."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "The h1 scenario title; plate and sheet titles."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Block headings (the h2/h3 itself), tags, legend groups; capitals."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Sentences."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Figure labels and captions; nothing below 0.75rem."
+      }
+    },
+    "shadows": [
+      {
+        "name": "ring-sign",
+        "value": "0 0 0 1.5px #111111",
+        "purpose": "Hard black outline around a sign on the map; zero blur."
+      },
+      {
+        "name": "ring-picked",
+        "value": "0 0 0 1.5px #111111, 0 0 0 3.5px #2b2f36, 0 0 0 6.5px #ffc800",
+        "purpose": "Yellow ring around the picked sign; zero blur."
+      },
+      {
+        "name": "frame-picked-row",
+        "value": "inset 0 0 0 4px #ffc800, inset 0 0 0 6px #111111",
+        "purpose": "Yellow frame inside a black one on the picked board row."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Arrivals: reveal, plate, sheet, switch thumb."
+      },
+      {
+        "name": "reveal",
+        "value": "260ms",
+        "purpose": "Fade and 6px rise of what the layer brings in."
+      },
+      {
+        "name": "map-reveal",
+        "value": "320ms",
+        "purpose": "Damage layers fade in on the map."
+      },
+      {
+        "name": "plate-in",
+        "value": "360ms",
+        "purpose": "Recovery plate arrives."
+      },
+      {
+        "name": "count-up",
+        "value": "700ms",
+        "purpose": "Numbers count up from 0."
+      },
+      {
+        "name": "lane-draw",
+        "value": "900ms after 350ms",
+        "purpose": "Provisional lane drawn along the picked section."
+      },
+      {
+        "name": "camera",
+        "value": "1100ms",
+        "purpose": "Camera eases to the picked section."
+      },
+      {
+        "name": "sentence",
+        "value": "420ms after 1300ms",
+        "purpose": "The plate sentence lands last."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "200ms linear fade",
+        "purpose": "Only fades remain; nothing moves, counts or draws."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "root-min",
+        "value": "1280px (root 16px)"
+      },
+      {
+        "name": "root-fullhd",
+        "value": "1920px (root 22px)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one strong action, on a white plate or a status screen.",
+      "html": "<button class=\"ds-btn-primary\">Open the evidence</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.125rem; border: 0; border-radius: 0.25rem; background: var(--color-ink, #111111); color: var(--color-sign, #ffc800); font-family: 'Barlow Condensed', 'Barlow', 'Segoe UI', sans-serif; font-size: 1.125rem; font-weight: 700; cursor: pointer; transition: background-color 140ms ease; } .ds-btn-primary:hover { background: #2a2a2a; } .ds-btn-primary:focus-visible { outline: 3px solid var(--color-ink, #111111); outline-offset: 2px; }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "A secondary action on a white plate.",
+      "html": "<button class=\"ds-btn-quiet\">Close</button>",
+      "css": ".ds-btn-quiet { min-height: 2.75rem; padding: 0 1rem; border: 2px solid var(--color-ink, #111111); border-radius: 0.25rem; background: var(--color-plate, #ffffff); color: var(--color-ink, #111111); font-family: 'Barlow Condensed', 'Barlow', 'Segoe UI', sans-serif; font-size: 1.0625rem; font-weight: 700; cursor: pointer; transition: background-color 140ms ease; } .ds-btn-quiet:hover { background: #eef0f2; } .ds-btn-quiet:focus-visible { outline: 3px solid var(--color-ink, #111111); outline-offset: 2px; }"
+    },
+    {
+      "name": "Layer Switch",
+      "kind": "input",
+      "refersTo": "layer-switch",
+      "description": "Switches the Copernicus damage layer; state by thumb position and On/Off.",
+      "html": "<button class=\"ds-switch\" role=\"switch\" aria-checked=\"true\"><span class=\"ds-switch__label\">Copernicus damage layer</span><span class=\"ds-switch__state\">On</span><span class=\"ds-switch__track\"><span class=\"ds-switch__thumb\"></span></span></button>",
+      "css": ".ds-switch { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 3.25rem; padding: 0.5rem 0.75rem 0.5rem 0.875rem; border: 2px solid var(--color-ink, #111111); border-radius: 0.25rem; background: var(--color-sign, #ffc800); color: var(--color-ink, #111111); text-align: left; cursor: pointer; } .ds-switch:hover { background: var(--color-sign-deep, #f0b900); } .ds-switch__label { flex-grow: 1; font-family: 'Barlow Condensed', 'Barlow', 'Segoe UI', sans-serif; font-size: 1.1875rem; font-weight: 700; } .ds-switch__state { font-family: 'Barlow Condensed', 'Barlow', 'Segoe UI', sans-serif; font-size: 0.9375rem; font-weight: 700; text-transform: uppercase; } .ds-switch__track { width: 3rem; height: 1.75rem; padding: 0.1875rem; box-sizing: border-box; border: 2px solid var(--color-ink, #111111); border-radius: 999px; background: var(--color-ink, #111111); } .ds-switch__thumb { display: block; width: 1.125rem; height: 1.125rem; border-radius: 50%; background: var(--color-sign, #ffc800); transform: translateX(1.25rem); transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-switch:focus-visible { outline: 3px solid var(--color-ink, #111111); outline-offset: 2px; }"
+    },
+    {
+      "name": "Board Row, first",
+      "kind": "custom",
+      "refersTo": "board-row-first",
+      "description": "Row 1 of the ranked board: inverted, closure disc, Rebuild first tag.",
+      "html": "<button class=\"ds-row\"><span class=\"ds-row__disc\">1</span><span class=\"ds-row__body\"><span class=\"ds-row__name\">Stronie Slaskie</span><span class=\"ds-row__gain\"><strong>14</strong> min shorter for 60 residents</span><span class=\"ds-row__tag\">Rebuild first</span></span></button>",
+      "css": ".ds-row { display: grid; grid-template-columns: auto 1fr; gap: 0 0.75rem; align-items: start; width: 100%; padding: 0.875rem 0.625rem; border: 0; background: var(--color-ink, #111111); color: var(--color-sign, #ffc800); text-align: left; cursor: pointer; transition: background-color 140ms ease; } .ds-row:hover { background: #262626; } .ds-row__disc { display: grid; place-items: center; width: 4rem; height: 4rem; box-sizing: border-box; border: 0.625rem solid var(--color-closed, #d52b1e); border-radius: 50%; background: #fff; color: #111; font-family: 'Barlow Condensed', 'Barlow', 'Segoe UI', sans-serif; font-size: 2.125rem; font-weight: 800; } .ds-row__body { display: grid; gap: 0.25rem; } .ds-row__name { font-family: 'Barlow Condensed', 'Barlow', 'Segoe UI', sans-serif; font-size: 2rem; font-weight: 700; line-height: 1; } .ds-row__gain { color: #fff; font-family: 'Barlow', 'Segoe UI', sans-serif; font-size: 0.875rem; } .ds-row__gain strong { color: var(--color-sign, #ffc800); font-family: 'Barlow Condensed', 'Barlow', 'Segoe UI', sans-serif; font-size: 1.5em; font-weight: 800; } .ds-row__tag { justify-self: start; margin-top: 0.5rem; padding: 0.125rem 0.5rem; border-radius: 0.1875rem; background: var(--color-closed, #d52b1e); color: #fff; font-family: 'Barlow Condensed', 'Barlow', 'Segoe UI', sans-serif; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; } .ds-row:focus-visible { outline: 3px solid var(--color-ink, #111111); outline-offset: 2px; }"
+    },
+    {
+      "name": "Recovery Plate",
+      "kind": "card",
+      "refersTo": "recovery-plate",
+      "description": "White sign plate over the map that says what the rebuild gives.",
+      "html": "<section class=\"ds-plate\"><h2 class=\"ds-plate__title\">Rebuild section 1</h2><p class=\"ds-plate__text\"><b>60</b> estimated residents get their road to the hospital back.</p></section>",
+      "css": ".ds-plate { display: grid; gap: 0.75rem; width: min(24.5rem, 100%); padding: 1rem 1.125rem 1.125rem; box-sizing: border-box; border: 3px solid var(--color-ink, #111111); border-radius: 0.375rem; background: var(--color-plate, #ffffff); color: #111; box-shadow: 0 0 0 2px var(--color-plate, #ffffff); } .ds-plate__title { margin: 0; font-family: 'Barlow Condensed', 'Barlow', 'Segoe UI', sans-serif; font-size: 1.625rem; font-weight: 800; line-height: 1.05; } .ds-plate__text { margin: 0; font-family: 'Barlow', 'Segoe UI', sans-serif; font-size: 1.1875rem; font-weight: 600; line-height: 1.35; } .ds-plate__text b { font-family: 'Barlow Condensed', 'Barlow', 'Segoe UI', sans-serif; font-size: 1.2em; font-weight: 800; }"
+    },
+    {
+      "name": "Map Mode Pill",
+      "kind": "chip",
+      "refersTo": "map-mode-simulated",
+      "description": "Top right of the map: which network is drawn; yellow plate when simulated.",
+      "html": "<p class=\"ds-mode\"><span class=\"ds-mode__mark\"></span>Rebuilt, simulated</p>",
+      "css": ".ds-mode { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0; padding: 0.375rem 0.75rem; border: 2px solid var(--color-ink, #111111); border-radius: 0.25rem; background: var(--color-provisional, #ffc800); color: var(--color-ink, #111111); font-family: 'Barlow Condensed', 'Barlow', 'Segoe UI', sans-serif; font-size: 0.9375rem; font-weight: 600; white-space: nowrap; } .ds-mode__mark { width: 0.75rem; height: 0.75rem; background: repeating-linear-gradient(90deg, #111 0 3px, transparent 3px 5px); }"
+    },
+    {
+      "name": "Closure Sign",
+      "kind": "custom",
+      "refersTo": "closed",
+      "description": "A destroyed section on the map: white disc, red ring, rank in sign lettering.",
+      "html": "<span class=\"ds-closure\">2</span>",
+      "css": ".ds-closure { display: inline-grid; place-items: center; width: 2rem; height: 2rem; box-sizing: border-box; border: 0.3125rem solid var(--color-closed, #d52b1e); border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px #111; color: #111; font-family: 'Barlow Condensed', 'Barlow', 'Segoe UI', sans-serif; font-size: 1.125rem; font-weight: 800; line-height: 1; }"
+    },
+    {
+      "name": "Sample Mark",
+      "kind": "chip",
+      "refersTo": "sign",
+      "description": "Barrier-striped plate that marks hand-written sample data on the map.",
+      "html": "<p class=\"ds-sample\">Sample data, written by hand</p>",
+      "css": ".ds-sample { display: inline-block; margin: 0; padding: 0.25rem 0.625rem 0.25rem 1.75rem; border: 2px solid var(--color-ink, #111111); border-radius: 0.1875rem; background: repeating-linear-gradient(-45deg, #111 0 5px, #ffc800 5px 10px) left / 1.125rem 100% no-repeat, var(--color-sign, #ffc800); color: #111; font-family: 'Barlow Condensed', 'Barlow', 'Segoe UI', sans-serif; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Detour Board",
+    "overview": "Every destroyed road is a roadworks closure; the panel is the detour board that says which closure lifts first. Yellow shell, black ink, a plain asphalt map where every mark is a road sign and a field of the scenario file. Refused: the dark GIS dashboard, neon, KPI cards.\n\nWow moment: closure signs appear with the layer; the board names section 1 in monumental type; picking it repaints the closure as a yellow provisional lane, its sign tagged \"Simulated · rebuilt\", and a white plate says what it gives in residents and minutes (a two-way control compares).",
+    "keyCharacteristics": [
+      "Yellow shell, asphalt stage (about 72 % of the width), white plates, black 2 to 3 px borders."
+    ],
+    "rules": [
+      {
+        "name": "The Yellow Shell Rule",
+        "body": "Yellow is the ground, not an accent. On the board the only black block is the line that answers \"which road first\", and the row you picked.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sign Lettering Rule",
+        "body": "What a road sign would letter (numbers, names, headings, buttons, tags) is condensed; what you read as a sentence is Barlow. Numbers are tabular.",
+        "section": "typography"
+      },
+      {
+        "name": "The No-Glow Rule",
+        "body": "No blur, glow, soft gradient or scrim; hard-edged stripes draw signs and the sample mark.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** draw every legend sample like the mark it explains."
+    ],
+    "donts": [
+      "**Don't** add drop shadows, glow, soft gradients or a dark dashboard look.",
+      "**Don't** put a label above a heading; a block heading is the h2 itself.",
+      "**Don't** give a colour a second meaning without its own shape."
+    ]
+  }
+}

@@ -1,0 +1,290 @@
+[
+  {
+    "id": "p-001",
+    "name": "Bielice",
+    "residents": 70,
+    "lon": 16.99753,
+    "lat": 50.26435,
+    "osm_node": 1860303393,
+    "type": "village"
+  },
+  {
+    "id": "p-002",
+    "name": "Boleslawow",
+    "residents": 480,
+    "lon": 16.88981,
+    "lat": 50.2591,
+    "osm_node": 1860303394,
+    "type": "village"
+  },
+  {
+    "id": "p-003",
+    "name": "Goszow",
+    "residents": 510,
+    "lon": 16.89256,
+    "lat": 50.29615,
+    "osm_node": 1860303397,
+    "type": "village"
+  },
+  {
+    "id": "p-004",
+    "name": "Gruszczyn",
+    "residents": 120,
+    "lon": 16.84778,
+    "lat": 50.36,
+    "osm_node": 2285987064,
+    "type": "hamlet"
+  },
+  {
+    "id": "p-005",
+    "name": "Janowa Gora",
+    "residents": 80,
+    "lon": 16.83704,
+    "lat": 50.25551,
+    "osm_node": 611080360,
+    "type": "village"
+  },
+  {
+    "id": "p-006",
+    "name": "Kamienica",
+    "residents": 100,
+    "lon": 16.88498,
+    "lat": 50.24149,
+    "osm_node": 1860303408,
+    "type": "village"
+  },
+  {
+    "id": "p-007",
+    "name": "Karpno",
+    "residents": 10,
+    "lon": 16.91783,
+    "lat": 50.32426,
+    "osm_node": 2285987068,
+    "type": "village"
+  },
+  {
+    "id": "p-008",
+    "name": "Katy Bystrzyckie",
+    "residents": 50,
+    "lon": 16.8328,
+    "lat": 50.31303,
+    "osm_node": 610847618,
+    "type": "village"
+  },
+  {
+    "id": "p-009",
+    "name": "Kletno",
+    "residents": 140,
+    "lon": 16.86373,
+    "lat": 50.26074,
+    "osm_node": 1860303411,
+    "type": "village"
+  },
+  {
+    "id": "p-010",
+    "name": "Konradow",
+    "residents": 360,
+    "lon": 16.79586,
+    "lat": 50.30856,
+    "osm_node": 350009881,
+    "type": "village"
+  },
+  {
+    "id": "p-011",
+    "name": "Ladek-Zdroj",
+    "residents": 4920,
+    "lon": 16.87259,
+    "lat": 50.34583,
+    "osm_node": 299177114,
+    "type": "town"
+  },
+  {
+    "id": "p-012",
+    "name": "Lutynia",
+    "residents": 50,
+    "lon": 16.90352,
+    "lat": 50.3629,
+    "osm_node": 1860303414,
+    "type": "village"
+  },
+  {
+    "id": "p-013",
+    "name": "Mlynowiec",
+    "residents": 70,
+    "lon": 16.90133,
+    "lat": 50.2767,
+    "osm_node": 1860303437,
+    "type": "village"
+  },
+  {
+    "id": "p-014",
+    "name": "Nowa Morawa",
+    "residents": 80,
+    "lon": 16.9038,
+    "lat": 50.24148,
+    "osm_node": 1860303439,
+    "type": "village"
+  },
+  {
+    "id": "p-015",
+    "name": "Nowy Gieraltow",
+    "residents": 340,
+    "lon": 16.96817,
+    "lat": 50.30283,
+    "osm_node": 1860303440,
+    "type": "village"
+  },
+  {
+    "id": "p-016",
+    "name": "Orlowiec",
+    "residents": 220,
+    "lon": 16.85738,
+    "lat": 50.38764,
+    "osm_node": 692605580,
+    "type": "village"
+  },
+  {
+    "id": "p-017",
+    "name": "Radochow",
+    "residents": 420,
+    "lon": 16.82949,
+    "lat": 50.34973,
+    "osm_node": 310479707,
+    "type": "village"
+  },
+  {
+    "id": "p-018",
+    "name": "Radochow (hamlet)",
+    "residents": 40,
+    "lon": 16.82472,
+    "lat": 50.32194,
+    "osm_node": 2285987084,
+    "type": "hamlet"
+  },
+  {
+    "id": "p-019",
+    "name": "Sienna",
+    "residents": 360,
+    "lon": 16.82566,
+    "lat": 50.26297,
+    "osm_node": 1860303466,
+    "type": "village"
+  },
+  {
+    "id": "p-020",
+    "name": "Skowronki",
+    "residents": 120,
+    "lon": 16.83377,
+    "lat": 50.33299,
+    "osm_node": 610848010,
+    "type": "hamlet"
+  },
+  {
+    "id": "p-021",
+    "name": "Skrzynka",
+    "residents": 400,
+    "lon": 16.7787,
+    "lat": 50.37017,
+    "osm_node": 1860303467,
+    "type": "village"
+  },
+  {
+    "id": "p-022",
+    "name": "Stara Morawa",
+    "residents": 250,
+    "lon": 16.8902,
+    "lat": 50.27156,
+    "osm_node": 31917041,
+    "type": "village"
+  },
+  {
+    "id": "p-023",
+    "name": "Stary Gieraltow",
+    "residents": 470,
+    "lon": 16.92644,
+    "lat": 50.30949,
+    "osm_node": 31917024,
+    "type": "village"
+  },
+  {
+    "id": "p-024",
+    "name": "Stojkow",
+    "residents": 370,
+    "lon": 16.88668,
+    "lat": 50.32445,
+    "osm_node": 31917003,
+    "type": "village"
+  },
+  {
+    "id": "p-025",
+    "name": "Strachocin",
+    "residents": 1340,
+    "lon": 16.86861,
+    "lat": 50.30348,
+    "osm_node": 1860303475,
+    "type": "village"
+  },
+  {
+    "id": "p-026",
+    "name": "Stronie Slaskie",
+    "residents": 2570,
+    "lon": 16.87369,
+    "lat": 50.29163,
+    "osm_node": 31916992,
+    "type": "town"
+  },
+  {
+    "id": "p-027",
+    "name": "Stronie Slaskie-Wies",
+    "residents": 500,
+    "lon": 16.85702,
+    "lat": 50.28511,
+    "osm_node": 350013640,
+    "type": "village"
+  },
+  {
+    "id": "p-028",
+    "name": "Trzebieszowice",
+    "residents": 1090,
+    "lon": 16.78638,
+    "lat": 50.34647,
+    "osm_node": 31916758,
+    "type": "village"
+  },
+  {
+    "id": "p-029",
+    "name": "Ugor",
+    "residents": 120,
+    "lon": 16.84083,
+    "lat": 50.34028,
+    "osm_node": 2285987113,
+    "type": "hamlet"
+  },
+  {
+    "id": "p-030",
+    "name": "Uleze",
+    "residents": 220,
+    "lon": 16.8898,
+    "lat": 50.35814,
+    "osm_node": 2285987115,
+    "type": "hamlet"
+  },
+  {
+    "id": "p-031",
+    "name": "Wojtowka",
+    "residents": 90,
+    "lon": 16.87961,
+    "lat": 50.37105,
+    "osm_node": 31916576,
+    "type": "village"
+  },
+  {
+    "id": "p-032",
+    "name": "Wrzosowka",
+    "residents": 10,
+    "lon": 16.90448,
+    "lat": 50.3799,
+    "osm_node": 1342149420,
+    "type": "village"
+  }
+]

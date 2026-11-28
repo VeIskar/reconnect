@@ -1,34 +1,111 @@
+---
+name: ReConnect
+description: The detour board that says which flood closure lifts first.
+colors: { sign: "#ffc800", sign-deep: "#f0b900", ink: "#111111", ink-soft: "#3d3100", plate: "#ffffff",
+  plate-soft: "#3f4349", plate-mute: "#5b6068", plate-rule: "#d9dce1", asphalt: "#2b2f36", asphalt-deep: "#1f2228",
+  on-asphalt-soft: "#d9dce1", closed: "#d52b1e", longer: "#ff8a00", provisional: "#ffc800",
+  map-road-major: "#dfe1e5", map-road-mid: "#a3a8b0", map-road-minor: "#8b919a", unobserved: "#c9cdd3" }
+typography:
+  display: { fontFamily: "Barlow Condensed, Barlow, Segoe UI, sans-serif", fontSize: "3.25rem", fontWeight: 800, lineHeight: 0.95, letterSpacing: "-0.01em", fontFeature: "tnum" }
+  headline: { fontFamily: "Barlow Condensed, Barlow, Segoe UI, sans-serif", fontSize: "2rem", fontWeight: 800, lineHeight: 1 }
+  title: { fontFamily: "Barlow Condensed, Barlow, Segoe UI, sans-serif", fontSize: "1.75rem", fontWeight: 700, lineHeight: 1.1 }
+  label: { fontFamily: "Barlow Condensed, Barlow, Segoe UI, sans-serif", fontSize: "1rem", fontWeight: 700, lineHeight: 1.2, letterSpacing: "0.06em" }
+  body: { fontFamily: "Barlow, Segoe UI, sans-serif", fontSize: "0.9375rem", fontWeight: 400, lineHeight: 1.5 }
+  small: { fontFamily: "Barlow, Segoe UI, sans-serif", fontSize: "0.8125rem", fontWeight: 500, lineHeight: 1.35 }
+rounded: { tag: "0.1875rem", plate: "0.25rem", sheet: "0.375rem", track: "999px" }
+spacing: { xs: "0.25rem", sm: "0.5rem", md: "0.75rem", lg: "1rem", xl: "1.25rem" }
+components:
+  button-primary: { backgroundColor: "{colors.ink}", textColor: "{colors.sign}", rounded: "{rounded.plate}", padding: "0 1.125rem", height: "2.75rem" }
+  button-primary-hover: { backgroundColor: "#2a2a2a" }
+  button-quiet: { backgroundColor: "{colors.plate}", textColor: "{colors.ink}", rounded: "{rounded.plate}", padding: "0 1rem", height: "2.75rem" }
+  layer-switch: { backgroundColor: "{colors.sign}", textColor: "{colors.ink}", rounded: "{rounded.plate}", padding: "0.5rem 0.75rem", height: "3.25rem" }
+  board-row: { backgroundColor: "{colors.sign}", textColor: "{colors.ink}", padding: "0.625rem 0.5rem", height: "2.75rem" }
+  board-row-first: { backgroundColor: "{colors.ink}", textColor: "{colors.sign}", padding: "0.875rem 0.625rem" }
+  recovery-plate: { backgroundColor: "{colors.plate}", textColor: "{colors.ink}", rounded: "{rounded.sheet}", padding: "1rem 1.125rem", width: "24.5rem" }
+  map-mode: { backgroundColor: "{colors.asphalt-deep}", textColor: "{colors.plate}", rounded: "{rounded.plate}", padding: "0.375rem 0.75rem" }
+  map-mode-simulated: { backgroundColor: "{colors.provisional}", textColor: "{colors.ink}" }
+  evidence-sheet: { backgroundColor: "{colors.plate}", textColor: "{colors.ink}", padding: "1rem 1.125rem", width: "24rem" }
+---
+
 # DESIGN (read before any UI work)
 
-Tokens live in frontend/src/index.css (`@theme`). Reference profiles: docs/design-profiles/.
+Tokens live in frontend/src/index.css (`@theme`); the canvas keeps a copy in
+frontend/src/map/mapStyle.ts, the map marks one in valleyMap.css. Change all three together.
 
-## Direction (chosen before the first screen; changing it later costs a rebuild)
+## Overview
 
-- Name: Quiet command.
-- Feeling the jury should have in the first 10 seconds: this is a working tool of a crisis
-  centre, one dark calm map, and the damage is the only thing on it that shouts.
-- Reference: no files in docs/inspiration/. Taken from control-room and "whole picture on one
-  map" interfaces: the map as the stage, few solid panels, one accent. Left out on purpose:
-  copied code, made-up sensor read-outs, coordinate tickers, scan lines, military ornament.
-  Every mark on the screen is a field of the scenario file or a label for one.
-- Palette: page `#070c14`, map ground `#0a111c`, surface `#0f1724`, text `#f2f6fb`; action
-  and focus `#7cc0ff`; the accent of the wow moment is the damage itself, closed `#ff5d55`,
-  warning `#ffb224`, no observation `#a5a9f2`; the picked section and what rebuilding it
-  gives use one more, `#2ee6c5`; sample data is marked `#ffcf5c`.
-- Type: the system UI family (Segoe UI on the demo laptop), no font file, so nothing to
-  licence and nothing to fetch. Numbers are set with tabular figures.
-- Motion: the damage fades in over about 0.3 s, the unobserved road first and the closed
-  sections last; the camera eases to the picked section in about 1 s; the evidence card
-  enters in 0.2 s. Nothing loops. With `prefers-reduced-motion` the map jumps and the fades
-  are instant.
+**Creative North Star: "The Detour Board"**
 
-## Wow moment
+Every destroyed road is a roadworks closure; the panel is the detour board that says which
+closure lifts first. Yellow shell, black ink, a plain asphalt map where every mark is a road
+sign and a field of the scenario file. Refused: the dark GIS dashboard, neon, KPI cards.
 
-The second click. The valley is grey and calm; "Copernicus damage layer" is switched on and,
-without the camera moving, numbered red closures, amber warnings and one long dashed road
-marked "no observation" appear on the same roads, while three numbers and the ranked list
-fill the panel beside the map. Under half a second. It feels real because the frame does not
-change: the only difference between before and after is what the satellite saw.
+Wow moment: closure signs appear with the layer; the board names section 1 in monumental
+type; picking it repaints the closure as a yellow provisional lane, its sign tagged "Simulated · rebuilt",
+and a white plate says what it gives in residents and minutes (a two-way control compares).
+
+**Key Characteristics:**
+- Yellow shell, asphalt stage (about 72 % of the width), white plates, black 2 to 3 px borders.
+
+## Colors
+
+- **Signal yellow** (sign, sign-deep on hover): the masthead and board ground.
+- **Sign black** (ink): text and borders; ground of row 1, the picked row, the primary button.
+- **Board brown** (ink-soft): secondary text on yellow, from the hue, never a grey.
+- **Plate white** (plate-*): recovery plate and sheet. **Asphalt** (asphalt-*): the map.
+- **Closure red** (closed): closure ring and line, no-access disc, "Rebuild first" tag.
+  **Detour orange** (longer): a place with a longer drive.
+- **Provisional yellow**: the rebuilt lane, rings of places behind the pick, the "Simulated"
+  pill. Warnings share the yellow, as triangles and short stretches.
+
+**The Yellow Shell Rule.** Yellow is the ground, not an accent. On the board the only black
+block is the line that answers "which road first", and the row you picked.
+
+## Typography
+
+**Display Font:** Barlow Condensed. **Body Font:** Barlow. Bundled from @fontsource, SIL OFL
+1.1 (DECISIONS.md), fallback Segoe UI; nothing is fetched.
+
+- **Display** (800, 3.25rem): the hero number. **Headline** (800, 2rem): row 1's name.
+  **Title** (700, 1.75rem): the h1; plate and sheet titles 1.625rem/800.
+- **Label** (700, 1rem, 0.06em, capitals): block headings (the h2/h3 itself), tags, legend.
+- **Body** (400 to 600, 0.9375rem, 1.5): sentences; the plate's sentence 1.1875rem/600.
+- **Small** (500, 0.8125rem): figure labels, captions; nothing below 0.75rem.
+
+**The Sign Lettering Rule.** What a road sign would letter (numbers, names, headings, buttons,
+tags) is condensed; what you read as a sentence is Barlow. Numbers are tabular.
+
+## Layout
+
+Under a 4.25rem masthead: the map stage, then the 24rem board (blocks 1.25rem apart); plates
+float 1rem from the map's edges. Scope: desktop and projector; a phone layout is not built.
+
+## Elevation & Depth
+
+Flat: depth is a black border or a hard zero-blur ring (1.5 to 6.5 px). **The No-Glow Rule.**
+No blur, glow, soft gradient or scrim; hard-edged stripes draw signs and the sample mark.
+
+## Shapes
+
+Square plates (radii 0.1875 to 0.375rem); circles only for signs, place dots and the switch.
+
+## Components
+
+- **Buttons:** primary black/yellow, quiet white with black border; 2.75rem, condensed 700.
+- **Board rows:** closure disc, name and gain, chevron, 2 px black rules. Row 1 inverts with a
+  4rem disc and a red "Rebuild first" tag; the picked row holds a yellow frame in a black one.
+- **Recovery plate:** plate (360 ms), numbers count from 0 (700 ms) while the lane draws
+  (900 ms), sentence last (1.3 s). Reduced motion: 200 ms fades, nothing counts or draws.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** draw every legend sample like the mark it explains.
+
+### Don't:
+- **Don't** add drop shadows, glow, soft gradients or a dark dashboard look.
+- **Don't** put a label above a heading; a block heading is the h2 itself.
+- **Don't** give a colour a second meaning without its own shape.
 
 ## Order of work
 
@@ -56,47 +133,26 @@ change: the only difference between before and after is what the satellite saw.
 
 ## Reasons (web track, 2026-11-28)
 
-- Dark, for a projector. A projector lifts black to grey and flattens small differences, so
-  the screen relies on large ones: every text pair measures 6:1 or more (most above 9:1), the
-  faintest road is 5:1 against the ground, and no line is thinner than 2 px. The damage
-  colours measure 6:1 to 10:1 on the ground. All colours are tokens in `index.css`
-  (`mapStyle.ts` holds the copy the canvas needs), so a light variant is a change of values.
-- Colour never carries the meaning alone, and one shape means one thing. A closed section is
-  a numbered badge, a warning is a triangle (filled for Damaged, an outline for Possibly
-  damaged), a dot is always a place (white, amber for a longer drive, a red disc with a bar
-  for no road access), an unobserved road is a dashed line with its label; the switch shows
-  its state by position and by the words On and Off. Every legend sample is drawn like the
-  mark it explains.
-- Labels are HTML, lines are WebGL. Names and numbers stay sharp at any projector
-  resolution, need no glyph files (nothing to fetch), and can be read by a screen reader.
-- The first frame is complete or absent. The screen stays hidden until the map has drawn
-  (4 s at most, then it shows itself anyway), so neither the jury nor a screenshot sees a
-  half-built map.
-- The map may fail alone. Without WebGL the map area says so and the numbers, the list and
-  the evidence keep working.
-- Sample data says so. A scenario whose title ends in "(sample data)" gets the mark in the
-  heading and a note in the evidence card; the screen credits OpenStreetMap and GHSL only as
-  the sources of the real files, never as the origin of the hand-written fixture.
-- The screen grows with the window. Everything is sized in rem and the root size goes from
-  16 px at 1280 px wide to 20 px at 1920 px, in whole pixels (a canvas on a fraction of a
-  pixel is resampled and soft). The map multiplies its line widths, signs and camera margins
-  by the same factor. Reason: on full HD the first version kept its sizes and only gained
-  empty space.
-- A badge stands beside its road, on a short lead to the left. Place names run to the right
-  of their dots, so the two do not meet, and the destroyed stretch itself stays visible.
-- The unobserved road keeps the width of a main road and only becomes dashed. It is assumed
-  open, so it must not be the loudest mark of the layer.
-- Sample data is marked where it stands: in the heading, on the map, on the summary, on the
-  list, on the rebuild strip, and in the evidence card on the part about the section. The
-  card lists what Copernicus published and what the file says about the section apart,
-  because in a fixture only the first is real.
-- The list states its rule ("Ranked by minutes saved; restored road access counts as
-  60 min."), since a row with fewer residents can stand above one with more.
-- Two strips lie over the map: what rebuilding gives across the top, the legend across the
-  bottom. The evidence sheet has the width of the side panel, so it covers the list and
-  leaves the map and the strip in view.
-- The dotted ties from the picked section to its places say which places it serves. They are
-  not routes: the file holds no route and no drive time after a rebuild for a single place,
-  and the legend says so.
-- Checked by two unprimed reviews of the screenshots (2026-11-28); what they found and what
-  was done about it is in PROGRESS.web.md.
+- For a projector, which flattens small differences: every text pair measures 5:1 or more
+  (black on yellow 12:1, white on closure red 5:1, muted map names 5.7:1), every road line
+  3:1 or more on asphalt, and no line is thinner than 2 px.
+- Colour never carries the meaning alone; one shape means one thing. Closed: white disc, red
+  ring, rank. Warning: triangle, red rim (yellow Damaged, white Possibly). A dot is a place
+  (white; orange, longer drive; red disc with white bar, no access). Rebuilt: the end-of-
+  restrictions disc, tagged "Simulated". Unobserved: a dashed line with its label. The switch:
+  thumb position and the words On and Off.
+- Labels are HTML, lines are WebGL: sharp at any resolution, no glyph files, screen-readable.
+- The first frame is complete or absent (hidden until the map draws, 4 s at most). The map
+  may fail alone: without WebGL it says so, the rest works.
+- Sample data is marked where it stands (heading, map stripes, summary, board, plate, sheet).
+  The sheet keeps Copernicus apart from the file; OSM and GHSL are credited for real files only.
+- The screen grows with the window: all in rem, root 16 px at 1280 px to 22 px at 1920 px, in
+  whole pixels. The map scales line widths, signs and camera margins by the same factor.
+- A closure sign stands left of its road on a short lead; place names run right of their dots.
+- The unobserved road is a local road's width, only dashed: assumed open, never the loudest.
+- The board states its rule (residents × minutes saved, +60 min per resident whose access is
+  restored): a row with fewer residents can stand above one with more.
+- Over the map float only the plate, mode pill, legend and sample mark, one per corner. The
+  evidence sheet starts under the masthead, as wide as the board: it covers the board only.
+- Places behind the picked section wear a yellow ring; no line runs to them, because the
+  file holds no route and no drive time after a rebuild for a single place.

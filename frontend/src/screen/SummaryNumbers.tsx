@@ -1,5 +1,4 @@
 import type { Summary } from '../data/contract.ts'
-import { whole } from '../view/format.ts'
 import { Figure } from './Figure.tsx'
 import { SampleTag } from './SampleTag.tsx'
 
@@ -8,34 +7,33 @@ type SummaryNumbersProps = {
   sample: boolean
 }
 
-/** The three numbers of M1. Each is `summary` of the scenario file, never a sum made here. */
+/**
+ * The three numbers of M1. Each is `summary` of the scenario file, never a sum made here.
+ * Three equal rows, number left and words right: what changed is context; the board below
+ * carries the answer.
+ */
 export function SummaryNumbers({ summary, sample }: SummaryNumbersProps) {
   return (
-    <section aria-labelledby="summary-heading" className="reveal">
-      <h2 id="summary-heading" className="panel-heading">
+    <section aria-labelledby="summary-heading" className="summary reveal">
+      <h2 id="summary-heading" className="eyebrow">
         What the flood changed <SampleTag show={sample} />
       </h2>
-      <dl className="mt-2 grid gap-1.5">
+      <dl className="summary__figures">
         <Figure
-          layout="row"
+          size="sm"
           testId="summary-residents-longer-drive"
-          value={whole(summary.residents_longer_drive)}
+          value={summary.residents_longer_drive}
           mark="longer"
         >
           estimated residents with a longer drive
         </Figure>
-        <Figure
-          layout="row"
-          testId="summary-extra-minutes"
-          value={whole(summary.extra_minutes_mean)}
-          unit="min"
-        >
+        <Figure size="sm" testId="summary-extra-minutes" value={summary.extra_minutes_mean} unit="min">
           longer on average, per resident
         </Figure>
         <Figure
-          layout="row"
+          size="sm"
           testId="summary-residents-no-road-access"
-          value={whole(summary.residents_no_road_access)}
+          value={summary.residents_no_road_access}
           mark="none"
         >
           estimated residents with no road access
