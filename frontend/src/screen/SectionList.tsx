@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { whole } from '../view/format.ts'
+import { helpsAlone } from '../view/plans.ts'
 import type { SectionView } from '../view/sections.ts'
 
 type SectionListProps = {
@@ -47,9 +48,9 @@ function plain(text: string): string {
 /**
  * M2 and demo click 3: every destroyed section, first the one whose rebuilding gives most.
  * The order and the numbers are the file's; nothing is sorted or added up here. The sections
- * that help are full rows; the ones that change nobody's drive on their own wait in a low
- * drawer under them, quiet, with a field that finds a village. Every section stays an item
- * of the one list, in rank order.
+ * that help are full rows with their rank; the ones that change nobody's drive on their own
+ * wait in a low drawer under them, quiet and unnumbered, with a field that finds a village.
+ * Every section stays an item of the one list, in rank order.
  */
 export function SectionList({ sections, pickedSectionId, planSectionIds = [], onPick }: SectionListProps) {
   const [query, setQuery] = useState('')
@@ -76,9 +77,6 @@ export function SectionList({ sections, pickedSectionId, planSectionIds = [], on
         <h2 id="sections-heading" className="eyebrow">
           Destroyed road sections
         </h2>
-        <p className="sections__why">
-          Ranked by people helped: getting someone's road back counts more than a shorter drive.
-        </p>
       </div>
       {drawer && (
         <div className="sections__find">
@@ -122,7 +120,7 @@ export function SectionList({ sections, pickedSectionId, planSectionIds = [], on
                   data-in-plan={inPlan}
                   data-match={matches(section.name)}
                 >
-                  <span className="section-quiet__rank">{section.rank}</span>
+                  <span className="section-quiet__mark" aria-hidden="true" />
                   <span className="section-quiet__name">
                     {' '}
                     <strong>
@@ -155,18 +153,18 @@ export function SectionList({ sections, pickedSectionId, planSectionIds = [], on
                 data-in-plan={inPlan}
               >
                 <span className="section-pick__rank" aria-hidden="true">
-                  {section.rank}
+                  {helpsAlone(gain) ? section.rank : ''}
                 </span>
                 <span className="section-pick__body">
                   <SectionName name={section.name} />
                   {gain.residents_access_restored > 0 && (
                     <span className="section-pick__restore">
-                      Road access restored for {whole(gain.residents_access_restored)} estimated
-                      residents
+                      Modelled road access restored for {whole(gain.residents_access_restored)}{' '}
+                      estimated residents
                     </span>
                   )}
                   <span className="section-pick__gain">
-                    <strong>{whole(gain.minutes_saved_mean)}</strong> min shorter for{' '}
+                    Modelled drive <strong>{whole(gain.minutes_saved_mean)}</strong> min shorter for{' '}
                     <strong>{whole(gain.residents_shorter_drive)}</strong> estimated residents
                   </span>
                 </span>

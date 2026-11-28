@@ -18,7 +18,8 @@ function splitName(name: string): [string, string] {
 
 /**
  * The repair-plan tab: which sections the plan rebuilds, how long they are, and which places
- * stand behind them. Every value is a field of the file; nothing is added up here.
+ * stand behind them. Every value is a field of the file; nothing is added up here. The rows
+ * carry no rank number: in a plan, a section ranked 11 or 14 alone is not the 11th repair.
  */
 export function PlanPanel({ scenario, sections, plan }: PlanPanelProps) {
   const inPlan = sections.filter((view) => plan.sectionIds.includes(view.section.id))
@@ -34,9 +35,6 @@ export function PlanPanel({ scenario, sections, plan }: PlanPanelProps) {
             const [place, via] = splitName(section.name)
             return (
               <li key={section.id} className="plan-panel__row">
-                <span className="plan-panel__rank" aria-hidden="true">
-                  {section.rank}
-                </span>
                 <span className="plan-panel__name">
                   <strong>{place}</strong>
                   {via !== '' && <span>{via}</span>}
@@ -68,8 +66,8 @@ export function PlanPanel({ scenario, sections, plan }: PlanPanelProps) {
                 <span>
                   {whole(place.residents)} estimated residents ·{' '}
                   {place.minutes_after === null
-                    ? 'cut off after the flood'
-                    : `${place.minutes_after} min right after the flood, ${place.minutes_before} before`}
+                    ? 'no modelled road to the hospital'
+                    : `modelled drive ${place.minutes_after} min right after the flood, ${place.minutes_before} before`}
                 </span>
               </li>
             ))}
