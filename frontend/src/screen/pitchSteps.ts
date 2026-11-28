@@ -1,11 +1,11 @@
-// The guided pitch: eight steps, each an absolute state of the app plus the line the room
-// reads. Pure: every word with a number in it is built from the scenario file.
-import type { Scenario } from '../data/contract.ts'
+// The guided pitch: six steps and an end card, each an absolute state of the app plus the line
+// the room reads. Pure: every word with a number in it is built from the scenario file.
+import type { IfRebuilt, Scenario, Source } from '../data/contract.ts'
 import { demoReducer, type DemoAction, type DemoState } from '../state/demoState.ts'
-import { acquiredDay, whole } from '../view/format.ts'
+import { whole } from '../view/format.ts'
 import { isSampleData, titleWithoutSampleMark, type SectionView } from '../view/sections.ts'
 import type { CompareMode } from './AnswerBar.tsx'
-import { planChoices, planView, type PlanChoice } from '../view/plans.ts'
+import { helpsAlone, planChoices, planView, type PlanChoice, type PlanView } from '../view/plans.ts'
 
 /** Which state of the picked section the map shows: after the flood or rebuilt. */
 export type { CompareMode }
@@ -13,20 +13,15 @@ export type { CompareMode }
 /** Where a step puts the app, whatever state the app is in when the step starts. */
 export type PitchTarget = Pick<DemoState, 'layerOn' | 'pickedSectionId' | 'evidenceOpen'>
 
+/** With plans in the file: the plan steps; without: the top section, closed then rebuilt. */
 export type PitchStepId =
   | 'cold-open'
-  | 'valley'
   | 'damage'
-  | 'ranking'
   | 'plan-1'
   | 'plan-2'
   | 'plan-3'
-  | 'plan-4'
-  | 'plan-5'
-  | 'compare'
-  | 'planner'
-  | 'rebuild'
   | 'closed'
+  | 'rebuild'
   | 'evidence'
   | 'end'
 
@@ -40,8 +35,6 @@ export type PitchStep = {
   caption: string
   /** The caption speaks about a modelled result, never an observed one. */
   simulated: boolean
-  /** The caption points at the board on the right. */
-  pointsAtBoard: boolean
   target: PitchTarget
   /** The mode the map takes once the target is reached; null leaves it alone. */
   mode: CompareMode | null
@@ -101,13 +94,13 @@ export function gainSentence(view: SectionView): string {
   const shorter = gain.residents_shorter_drive
   const minutes = gain.minutes_saved_mean
   if (restored > 0 && shorter > 0) {
-    return `${whole(restored)} estimated residents get their road to the hospital back, and ${whole(shorter)} more reach it ${whole(minutes)} min sooner.`
+    return `${whole(restored)} estimated residents regain a modelled road, and ${whole(shorter)} more have a modelled drive ${whole(minutes)} min shorter.`
   }
-  if (restored > 0) return `${whole(restored)} estimated residents get their road to the hospital back.`
+  if (restored > 0) return `${whole(restored)} estimated residents regain a modelled road.`
   if (shorter > 0) {
-    return `${whole(shorter)} estimated residents reach the hospital ${whole(minutes)} min sooner on average.`
+    return `${whole(shorter)} estimated residents have a modelled drive ${whole(minutes)} min shorter on average.`
   }
-  return 'rebuilding this section alone gives no resident a shorter drive.'
+  return 'rebuilding this section alone gives no resident a shorter modelled drive.'
 }
 
 /** The first part of a section name, before its comma: "Stronie Slaskie". */
@@ -132,6 +125,13 @@ export type ColdOpen = {
   question: string
 }
 
+/** "District hospital, Klodzko" as "the district hospital in Klodzko"; other names as they are. */
+function targetWords(name: string): string {
+  const [kind, town] = name.split(',').map((part) => part.trim())
+  if (!kind || !town) return name
+  return `the ${kind[0].toLowerCase()}${kind.slice(1)} in ${town}`
+}
+
 /** The opening frame: the scenario's own title and the two numbers of its summary, said as a model. */
 export function coldOpen(scenario: Scenario): ColdOpen {
   const { summary } = scenario
@@ -140,12 +140,12 @@ export function coldOpen(scenario: Scenario): ColdOpen {
     rows: [
       {
         value: whole(summary.residents_no_road_access),
-        text: 'estimated residents with no road to the district hospital in the model',
+        text: `estimated residents have no modelled road to ${targetWords(scenario.target.name)}`,
         mark: 'none',
       },
       {
         value: whole(summary.residents_longer_drive),
-        text: `estimated residents drive longer, ${whole(summary.extra_minutes_mean)} min on average`,
+        text: `estimated residents have a longer modelled drive, ${whole(summary.extra_minutes_mean)} min on average`,
         mark: 'longer',
       },
     ],
@@ -167,16 +167,85 @@ export const END_CARD = {
   ],
 } as const
 
-/** "Copernicus EMS, EMSR756, GeoEye-1, 25 September 2024": what one section traces to. */
-function traceOf(source: SectionView['source']): string {
-  return `Copernicus EMS, ${source.activation}, ${source.sensor}, ${acquiredDay(source.acquired)}`
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/**
+ * "2024-09-25T09:59:00" as "25 Sep 2024", short enough for a caption read from the back of
+ * the room. Read from the text of the value, like `acquiredDay`, so no time zone moves the day.
+ */
+function captionDay(acquired: string): string {
+  const [year, month, day] = acquired.slice(0, 10).split('-').map(Number)
+  const name = SHORT_MONTHS[month - 1]
+  if (name === undefined || !Number.isFinite(day) || !Number.isFinite(year)) return acquired.slice(0, 10)
+  return `${day} ${name} ${year}`
 }
 
 export const SAMPLE_MARK = 'Sample data, written by hand'
 
+function damageCaption(sample: boolean, sections: SectionView[]): string {
+  // A fixture was never observed: it must not say Copernicus graded it.
+  if (sample) return `The damage layer: ${sectionsWord(sections.length)} destroyed, in a sample written by hand.`
+  const source = sections.at(0)?.source
+  const seen = source === undefined ? '' : `: ${source.sensor}, ${captionDay(source.acquired)}`
+  return `Copernicus EMS graded ${sectionsWord(sections.length)} destroyed${seen}.`
+}
+
+function evidenceCaption(sample: boolean, source: Source): string {
+  if (sample) {
+    const trace = `${source.activation}, ${source.sensor}, ${source.acquired.slice(0, 10)}`
+    return `Each section names its Copernicus source: ${trace}. The numbers of this sample are written by hand.`
+  }
+  return `The damage traces back to Copernicus EMS: ${source.activation}, ${source.sensor}, ${captionDay(source.acquired)}.`
+}
+
+const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine']
+
+/** "410 estimated residents regain a modelled road, and 140 drive 3 min less". */
+function effectWords(effect: IfRebuilt): string {
+  const parts = [
+    effect.residents_access_restored > 0
+      ? `${whole(effect.residents_access_restored)} estimated residents regain a modelled road`
+      : '',
+    effect.residents_shorter_drive > 0
+      ? `${whole(effect.residents_shorter_drive)} drive ${whole(effect.minutes_saved_mean)} min less`
+      : '',
+  ].filter((part) => part !== '')
+  return parts.join(', and ') || 'no modelled change'
+}
+
 /**
- * The steps of the pitch for one scenario. Without a destroyed section there is nothing to
- * rebuild, compare or trace, and those three steps are left out rather than faked.
+ * One plan in one line. The single repair says how little one section does alone; a larger
+ * plan says what it gives, or, once it gives as much as all of them, that it does.
+ */
+function planCaption(plan: PlanView, sections: SectionView[], totalM: number): string {
+  const all = whole(sections.length)
+  if (plan.repairs === 1) {
+    const idle = sections.filter((view) => !helpsAlone(view.section.if_rebuilt)).length
+    if (idle > 0 && idle === sections.length) return `Alone, none of the ${all} repairs changes a modelled drive.`
+    const alone = idle > 0 ? `Alone, ${whole(idle)} of ${all} repairs change nothing. ` : ''
+    return `${alone}The best one: ${effectWords(plan.effect)}.`
+  }
+  const count = `${NUMBER_WORDS[plan.repairs] ?? whole(plan.repairs)} repairs`
+  if (plan.sameAsAll) return `${count}, ${whole(plan.lengthM)} of ${whole(totalM)} m: the effect of rebuilding all ${all}.`
+  return `${count}, ${whole(plan.lengthM)} m: ${effectWords(plan.effect)}.`
+}
+
+/** The longest section of the smallest plan that gives anyone their road back. */
+function evidenceSectionOf(scenario: Scenario, sections: SectionView[], fallback: PlanView): SectionView | undefined {
+  const restoring = (scenario.repair_plans?.plans ?? []).find((plan) => plan.effect.residents_access_restored > 0)
+  const ids = restoring?.section_ids ?? fallback.sectionIds
+  let longest: SectionView | undefined
+  for (const view of sections) {
+    if (!ids.includes(view.section.id)) continue
+    if (longest === undefined || view.section.length_m > longest.section.length_m) longest = view
+  }
+  return longest
+}
+
+/**
+ * The steps of the pitch for one scenario. A file with repair plans tells the plans; a file
+ * without them closes and rebuilds its top section. Without a destroyed section there is
+ * nothing to rebuild or trace, and those steps are left out rather than faked.
  */
 export function pitchSteps(scenario: Scenario, sections: SectionView[]): PitchStep[] {
   const sample = isSampleData(scenario)
@@ -184,27 +253,15 @@ export function pitchSteps(scenario: Scenario, sections: SectionView[]): PitchSt
   const off: PitchTarget = { layerOn: false, pickedSectionId: null, evidenceOpen: false }
   const on: PitchTarget = { layerOn: true, pickedSectionId: null, evidenceOpen: false }
   const onTop: PitchTarget = { ...on, pickedSectionId: top?.section.id ?? null }
-  const opening = coldOpen(scenario)
+  const [noRoad] = coldOpen(scenario).rows
 
   const steps: PitchStep[] = [
     {
       id: 'cold-open',
       name: 'Cold open',
       kind: 'frame',
-      caption: [opening.headline, ...opening.rows.map((row) => `${row.value} ${row.text}.`), opening.question].join(' '),
+      caption: `${noRoad.value} ${noRoad.text}.`,
       simulated: false,
-      pointsAtBoard: false,
-      target: off,
-      mode: null,
-      plan: null,
-    },
-    {
-      id: 'valley',
-      name: 'The valley',
-      kind: 'caption',
-      caption: `The roads to ${scenario.target.name}, before the flood.`,
-      simulated: false,
-      pointsAtBoard: false,
       target: off,
       mode: null,
       plan: null,
@@ -213,122 +270,65 @@ export function pitchSteps(scenario: Scenario, sections: SectionView[]): PitchSt
       id: 'damage',
       name: 'The damage',
       kind: 'caption',
-      // A fixture was never observed: it must not say Copernicus mapped it.
-      caption: sample
-        ? `The damage layer: ${sectionsWord(sections.length)} destroyed, in a sample written by hand.`
-        : `Copernicus EMS mapped the damage: ${sectionsWord(sections.length)} destroyed.`,
+      caption: damageCaption(sample, sections),
       simulated: false,
-      pointsAtBoard: false,
-      target: on,
-      mode: null,
-      plan: null,
-    },
-    {
-      id: 'ranking',
-      name: 'The ranking',
-      kind: 'caption',
-      caption: 'ReConnect ranks every destroyed section by residents and minutes regained.',
-      simulated: false,
-      pointsAtBoard: true,
       target: on,
       mode: null,
       plan: null,
     },
   ]
 
-  const choices = planChoices(scenario).filter((choice): choice is number => choice !== 'all')
-  if (choices.length > 0) {
-    // The real story: the order of 38 says little alone; the plans say which few repairs
-    // give everyone their road back. The ranking step makes way for them.
-    steps.pop()
-    const total = scenario.repair_plans?.all_sections.length_m ?? 0
-    let lastFull: number | null = null
-    for (const choice of choices.slice(0, 5)) {
-      const plan = planView(scenario, choice)
-      if (plan === null) continue
-      const effect = plan.effect
-      const parts = [
-        effect.residents_access_restored > 0
-          ? `${whole(effect.residents_access_restored)} estimated residents get their road to the hospital back`
-          : '',
-        effect.residents_shorter_drive > 0
-          ? `${whole(effect.residents_shorter_drive)} drive ${whole(effect.minutes_saved_mean)} min shorter`
-          : '',
-      ].filter((part) => part !== '')
-      const size = `${choice === 1 ? '1 repair' : `${choice} repairs`}, ${whole(plan.lengthM)} of ${whole(total)} m`
-      const same = plan.sameAsAll ? ` The same hospital access as rebuilding all ${whole(sections.length)}.` : ''
+  const plans = planChoices(scenario)
+    .filter((choice): choice is number => choice !== 'all' && choice <= 3)
+    .flatMap((choice) => planView(scenario, choice) ?? [])
+  if (plans.length > 0) {
+    // The real story: one repair alone does little, two give everyone their road back, three
+    // give as much as all of them. The plan tells it; the order of 38 would not.
+    const totalM = scenario.repair_plans?.all_sections.length_m ?? 0
+    let shown = plans[0]
+    for (const plan of plans) {
+      shown = plan
       steps.push({
-        id: `plan-${choice}` as PitchStepId,
-        name: size,
+        id: `plan-${plan.repairs}` as PitchStepId,
+        name: plan.repairs === 1 ? '1 repair' : `${plan.repairs} repairs`,
         kind: 'caption',
-        caption: `${size}: ${parts.join(', ') || 'no modelled change'}.${same}`,
+        caption: planCaption(plan, sections, totalM),
         simulated: true,
-        pointsAtBoard: false,
         target: on,
-        mode: 'rebuilt',
-        plan: choice,
+        // Two repairs are where the road comes back: the room sees before and after side by side.
+        mode: plan.repairs === 2 ? 'compare' : 'rebuilt',
+        plan: plan.choice,
       })
-      if (plan.sameAsAll && lastFull === null) {
-        lastFull = choice
-        break
-      }
+      if (plan.sameAsAll) break
     }
-    const full = lastFull ?? choices[choices.length - 1]
-    steps.push({
-      id: 'compare',
-      name: 'Compare',
-      kind: 'caption',
-      caption: 'Drag the line: after the flood on the left, the same valley with these repairs on the right (simulated).',
-      simulated: true,
-      pointsAtBoard: false,
-      target: on,
-      mode: 'compare',
-      plan: full,
-    })
-    const fullPlan = planView(scenario, full)
-    const evidenceSection = sections.find((view) => fullPlan?.sectionIds.includes(view.section.id)) ?? top
-    if (evidenceSection !== undefined) {
-      const { source } = evidenceSection
+    const evidence = evidenceSectionOf(scenario, sections, shown) ?? top
+    if (evidence !== undefined) {
       steps.push({
         id: 'evidence',
         name: 'The evidence',
         kind: 'caption',
-        caption: `Each section traces to ${traceOf(source)}.`,
+        caption: evidenceCaption(sample, evidence.source),
         simulated: false,
-        pointsAtBoard: false,
-        target: { layerOn: true, pickedSectionId: evidenceSection.section.id, evidenceOpen: true },
-        mode: 'rebuilt',
+        target: { layerOn: true, pickedSectionId: evidence.section.id, evidenceOpen: true },
+        // The evidence is about the observed damage: the network after the flood, not rebuilt.
+        mode: 'after',
         plan: null,
       })
     }
-    steps.push({
-      id: 'planner',
-      name: 'Next',
-      kind: 'caption',
-      caption: 'Next: the Civil Support Planner, an illustrative planning scenario for shelter and water.',
-      simulated: false,
-      pointsAtBoard: false,
-      target: on,
-      mode: 'rebuilt',
-      plan: full,
-    })
     steps.push({
       id: 'end',
       name: 'End card',
       kind: 'frame',
       caption: `ReConnect. ${END_CARD.headline}`,
       simulated: false,
-      pointsAtBoard: false,
       target: on,
       mode: 'rebuilt',
-      plan: full,
+      plan: shown.choice,
     })
     return steps
   }
 
   if (top !== undefined) {
-    const { source } = top
-    const trace = `${source.activation}, ${source.sensor}, ${source.acquired.slice(0, 10)}`
     steps.push(
       {
         id: 'closed',
@@ -336,7 +336,6 @@ export function pitchSteps(scenario: Scenario, sections: SectionView[]): PitchSt
         kind: 'caption',
         caption: `Section ${top.section.rank} is closed: ${top.places.map((place) => place.name).join(' and ') || 'the places behind it'} lose their shortest road.`,
         simulated: false,
-        pointsAtBoard: false,
         target: onTop,
         mode: 'after',
         plan: null,
@@ -347,7 +346,6 @@ export function pitchSteps(scenario: Scenario, sections: SectionView[]): PitchSt
         kind: 'caption',
         caption: rebuildCaption(top),
         simulated: true,
-        pointsAtBoard: false,
         target: onTop,
         mode: 'rebuilt',
         plan: null,
@@ -356,13 +354,10 @@ export function pitchSteps(scenario: Scenario, sections: SectionView[]): PitchSt
         id: 'evidence',
         name: 'The evidence',
         kind: 'caption',
-        caption: sample
-          ? `Each section names its Copernicus source: ${trace}. The numbers of this sample are written by hand.`
-          : `Each section traces to ${traceOf(source)}.`,
+        caption: evidenceCaption(sample, top.source),
         simulated: false,
-        pointsAtBoard: false,
         target: { ...onTop, evidenceOpen: true },
-        mode: 'rebuilt',
+        mode: 'after',
         plan: null,
       },
     )
@@ -374,7 +369,6 @@ export function pitchSteps(scenario: Scenario, sections: SectionView[]): PitchSt
     kind: 'frame',
     caption: `ReConnect. ${END_CARD.headline}`,
     simulated: false,
-    pointsAtBoard: false,
     target: onTop,
     mode: top === undefined ? null : 'rebuilt',
     plan: null,
