@@ -125,6 +125,7 @@ The pipeline runs offline before the demo; none of its packages ships in the pro
   no `sprite`, and every label is an HTML marker, so the map asks the network for nothing.
   Chosen over hand-drawn SVG because the real basemap is a whole road network (pan, zoom and
   camera moves come for free). BSD-3-Clause.
+- Civil support planner (2026-11-28): a static copy of the P1 concept preview in `public/planner/`, served as is at `/planner/index.html`; no new dependency, no React port.
 
 ## Event: api
 
