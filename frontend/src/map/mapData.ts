@@ -1,8 +1,11 @@
+import { whole } from '../view/format.ts'
 import type {
   DemoData,
   LineGeometry,
   LonLat,
+  Place,
   Scenario,
+  Section,
   SectionGeometry,
   UnobservedRoad,
 } from '../data/contract.ts'
@@ -35,26 +38,39 @@ export function boundsOf(points: LonLat[]): Bounds {
   return [west, south, east, north]
 }
 
-/** Everything the first screen has to hold: the whole road network, the target, the places. */
-export function overviewPoints({ scenario, basemap }: DemoData): LonLat[] {
-  const roads = basemap.features.flatMap((feature) => {
-    const geometry = feature.geometry
-    if (geometry === null) return []
-    return geometry.type === 'LineString' ? geometry.coordinates : geometry.coordinates.flat()
-  })
+/**
+ * What the first screen frames: where the damage is (the hospital, every place and every
+ * destroyed section), not the whole basemap. The roads around are still drawn; on a real
+ * file the network runs far beyond the valley, and framing all of it would shrink the story
+ * to a corner.
+ */
+export function overviewPoints({ scenario }: DemoData): LonLat[] {
   return [
-    ...roads,
     [scenario.target.lon, scenario.target.lat],
     ...scenario.places.map((place): LonLat => [place.lon, place.lat]),
+    ...scenario.sections.flatMap((section) => partsOf(section.geometry).flat()),
   ]
 }
 
-/** The picked section and the places behind it. */
-export function focusPoints({ section, places }: SectionView): LonLat[] {
+/**
+ * The story sections (every part of a branching one), the places behind them and the
+ * hospital they drive to: the view after a pick keeps the "access to where" in sight.
+ */
+export function storyPoints(
+  geometries: SectionGeometry[],
+  places: Place[],
+  target: LonLat,
+): LonLat[] {
   return [
-    ...partsOf(section.geometry).flat(),
+    ...geometries.flatMap((geometry) => partsOf(geometry).flat()),
     ...places.map((place): LonLat => [place.lon, place.lat]),
+    target,
   ]
+}
+
+/** The picked section, the places behind it and the hospital (see storyPoints). */
+export function focusPoints({ section, places }: SectionView, target: LonLat): LonLat[] {
+  return storyPoints([section.geometry], places, target)
 }
 
 function partsOf(geometry: SectionGeometry): LonLat[][] {
@@ -153,4 +169,56 @@ export function damageCollections(scenario: Scenario): DamageCollections {
     },
     unobserved: lines(scenario.unobserved),
   }
+}
+
+/** A source of these sections: the story, the rebuilt ones, or the one being drawn. */
+export function sectionCollection(sections: Section[]): Collection<LineFeature> {
+  return lines(sections)
+}
+
+/**
+ * What the line under a story place says while the story is shown rebuilt: which road it is
+ * reached through, and whether a place cut off gets its road back. That is claimed only when
+ * the residents of the story's cut-off places add up to the residents the rebuild gives
+ * road access back, so each of them is one the simulation reconnects.
+ */
+export type RebuiltNote = { via: string; roadBack: boolean }
+
+export function rebuiltNote(
+  storyPlaces: Place[],
+  residentsAccessRestored: number,
+  via: string,
+): RebuiltNote {
+  const cutOff = storyPlaces
+    .filter((place) => place.access === 'none')
+    .reduce((sum, place) => sum + place.residents, 0)
+  return { via, roadBack: cutOff > 0 && cutOff === residentsAccessRestored }
+}
+
+/**
+ * The one line under a place's name, or null for a place the flood did not touch. Behind
+ * the story shown rebuilt (`rebuilt`), a place cut off says it has its road back when the
+ * numbers say so (else it stays cut off), any other says the road it is reached through;
+ * the numbers of what that gives are on the callout.
+ */
+export function placeDetail(place: Place, rebuilt: RebuiltNote | null): string | null {
+  const residents = `${whole(place.residents)} residents`
+  if (rebuilt !== null) {
+    if (place.access !== 'none') return `Reached through ${rebuilt.via}`
+    if (rebuilt.roadBack) return `Road back · ${residents}`
+  }
+  if (place.access === 'none') return `Cut off · ${residents}`
+  if (place.access === 'longer' && place.minutes_after !== null) {
+    return `${place.minutes_after} min (was ${place.minutes_before}) · ${residents}`
+  }
+  return null
+}
+
+/**
+ * The tag beside the story section's sign, naming it as the list does: the section name up
+ * to its first comma ("Stronie Slaskie, junction of ..." gives "Stronie Slaskie").
+ */
+export function sectionTag(name: string): string {
+  const place = name.split(',')[0].trim()
+  return place === '' ? 'Road destroyed' : `${place} · road destroyed`
 }

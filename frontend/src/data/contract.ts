@@ -90,6 +90,22 @@ export type Target = {
   lat: number
 }
 
+/** "With k repairs, which sections together give the most" (SPEC.md "Data contract"). */
+export type RepairPlan = {
+  repairs: number
+  section_ids: string[]
+  length_m: number
+  place_ids: string[]
+  effect: IfRebuilt
+}
+
+export type RepairPlans = {
+  /** Every destroyed section reopened. */
+  all_sections: { repairs: number; length_m: number; effect: IfRebuilt }
+  /** k = 1, 2, … up to the first k whose effect equals reopening every section. */
+  plans: RepairPlan[]
+}
+
 export type Scenario = {
   scenario: { id: string; title: string }
   target: Target
@@ -99,6 +115,8 @@ export type Scenario = {
   sections: Section[]
   warnings: Warning[]
   unobserved: UnobservedRoad[]
+  /** Absent in files written before the repair plans; the screen then shows no plan control. */
+  repair_plans?: RepairPlans
 }
 
 export type BasemapFeature = {

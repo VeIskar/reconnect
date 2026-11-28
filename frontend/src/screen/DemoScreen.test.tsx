@@ -95,7 +95,9 @@ function sectionItems(html: string): string[] {
 
 function headings(html: string, level: 1 | 2): string[] {
   const pattern = new RegExp(`<h${level}[^>]*>(.*?)</h${level}>`, 'gs')
-  return [...html.matchAll(pattern)].map((match) => match[1].replace(/<[^>]+>/g, ' ').trim())
+  return [...html.matchAll(pattern)].map((match) =>
+    match[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+  )
 }
 
 test('the one h1 of the screen is the title of the scenario', () => {
@@ -104,11 +106,86 @@ test('the one h1 of the screen is the title of the scenario', () => {
   expect(headings(html, 1)).toEqual(['Flood, Klodzko valley, September 2024'])
 })
 
-test('the masthead names the target and the Copernicus activation', () => {
+/** The text of the masthead: title, subtitle and, for a fixture, its one disclosure line. */
+function mastheadOf(html: string): string {
+  return textOf(html.match(/<header[^>]*class="masthead"[^>]*>(.*?)<\/header>/s)?.[1] ?? '')
+}
+
+/** The markup of the band across the top of the map, named by its h2. */
+function answerBarOf(html: string): string {
+  return html.match(/<section[^>]*aria-labelledby="answer-heading"[^>]*>(.*?)<\/section>/s)?.[1] ?? ''
+}
+
+/** The markup of the panel on the right. */
+function panelOf(html: string): string {
+  return html.match(/<aside[^>]*aria-label="Damage and repair order"[^>]*>(.*?)<\/aside>/s)?.[1] ?? ''
+}
+
+function switchCount(html: string): number {
+  return html.match(/role="switch"/g)?.length ?? 0
+}
+
+type TabPanel = { hidden: boolean; markup: string }
+
+/**
+ * The tabpanels of the panel on the right, by id. The panel holds nothing but its tabpanels,
+ * side by side; an inactive one is still in the markup, with the `hidden` attribute.
+ */
+function tabpanelsOf(html: string): Record<string, TabPanel> {
+  const chunks = panelOf(html).split(/(?=<div role="tabpanel")/)
+  for (const chunk of chunks) expect(chunk).toMatch(/^<div role="tabpanel"/)
+  return Object.fromEntries(
+    chunks.map((chunk) => {
+      const [, attributes, inner] = chunk.match(/^<div([^>]*)>(.*)<\/div>$/s) ?? []
+      expect(attributes).toBeDefined()
+      const id = attributes.match(/\sid="([^"]+)"/)?.[1] ?? ''
+      return [id, { hidden: /\shidden(=""|\s|$)/.test(attributes), markup: inner }]
+    }),
+  )
+}
+
+function tabpanel(html: string, id: 'panel-damage' | 'panel-plan' | 'panel-sources'): TabPanel {
+  const panel = tabpanelsOf(html)[id]
+  expect(panel, `tabpanel ${id}`).toBeDefined()
+  return panel
+}
+
+/** The tabs under the masthead: label (without the hidden number), selected, controlled panel. */
+function tabsOf(html: string): { label: string; selected: boolean; controls: string }[] {
+  const list = html.match(/<div[^>]*role="tablist"[^>]*>(.*?)<\/div>/s)?.[1] ?? ''
+  return [...list.matchAll(/<button([^>]*role="tab"[^>]*)>(.*?)<\/button>/gs)].map(([, attributes, content]) => ({
+    label: textOf(content.replace(/<span[^>]*aria-hidden="true"[^>]*>.*?<\/span>/gs, ' ')),
+    selected: /aria-selected="true"/.test(attributes),
+    controls: attributes.match(/aria-controls="([^"]+)"/)?.[1] ?? '',
+  }))
+}
+
+/** The SPEC example with one repair plan: section s-01 alone gives as much as rebuilding all. */
+function withRepairPlan(): DemoData {
+  return specData((scenario) => {
+    const first = scenario.sections.find((section) => section.id === 's-01')
+    if (first === undefined) throw new Error('the SPEC example has no section s-01')
+    scenario.repair_plans = {
+      all_sections: { repairs: 1, length_m: first.length_m, effect: { ...first.if_rebuilt } },
+      plans: [
+        {
+          repairs: 1,
+          section_ids: ['s-01'],
+          length_m: first.length_m,
+          place_ids: [...first.place_ids],
+          effect: { ...first.if_rebuilt },
+        },
+      ],
+    }
+  })
+}
+
+test('the masthead stays short; the activation is named with the sources', () => {
   const html = renderToStaticMarkup(<DemoScreen data={specData()} />)
 
-  expect(html).toContain('Road access to District hospital, Klodzko')
-  expect(html).toContain('Copernicus EMS activation EMSR756')
+  expect(mastheadOf(html)).toContain('Flood, Klodzko valley, September 2024')
+  expect(mastheadOf(html)).not.toContain('EMSR756')
+  expect(textOf(html)).toContain('Graded road damage: Copernicus EMS EMSR756, GeoEye-1, 2024-09-25.')
 })
 
 test('a fixture is marked as sample data inside the heading', () => {
@@ -126,6 +203,7 @@ test('real files carry no sample mark', () => {
   const html = renderToStaticMarkup(<DemoScreen data={specData()} />)
 
   expect(html).not.toMatch(/sample data/i)
+  expect(html).not.toContain('sample-badge')
 })
 
 test('the screen stays out of sight until the map has drawn', () => {
@@ -152,6 +230,73 @@ test('the layer control is a switch named "Copernicus damage layer", off at firs
   expect(html).toMatch(/<button[^>]*role="switch"[^>]*aria-checked="false"/)
 })
 
+// Before the layer the switch sits with the question above the map; once on, it moves to
+// the top of the damage tab of the panel. Never two of them, never none.
+test('there is exactly one layer switch in every state: in the band while off, atop the damage tab while on', () => {
+  const off = screen(initialDemoState, threeSections())
+  expect(switchCount(off)).toBe(1)
+  expect(answerBarOf(off)).toContain('role="switch"')
+  expect(panelOf(off)).not.toContain('role="switch"')
+
+  for (const state of [LAYER_ON, picked('s-01'), evidenceOf('s-01')]) {
+    const html = screen(state, threeSections())
+    expect(switchCount(html)).toBe(1)
+    expect(switchName(html)).toBe('Copernicus damage layer')
+    expect(answerBarOf(html)).not.toContain('role="switch"')
+    const damage = tabpanel(html, 'panel-damage')
+    expect(damage.hidden).toBe(false)
+    expect(damage.markup).toMatch(/^<button[^>]*role="switch"[^>]*aria-checked="true"/)
+  }
+})
+
+test('with the layer off the band asks the question and the damage tab says what the switch does', () => {
+  const html = screen(initialDemoState, threeSections())
+  const damage = tabpanel(html, 'panel-damage')
+
+  expect(textOf(answerBarOf(html))).toContain('After the flood, which road do you rebuild first?')
+  expect(damage.hidden).toBe(false)
+  expect(textOf(damage.markup)).toBe(
+    'Switch on the Copernicus damage layer above the map to rank the roads the flood destroyed.',
+  )
+})
+
+test('the tabs open on "The damage"; "Repair plan" is offered only when the file has repair plans', () => {
+  for (const state of [initialDemoState, LAYER_ON]) {
+    const html = screen(state, threeSections())
+    const tabs = tabsOf(html)
+    expect(tabs.map(({ label, selected }) => [label, selected])).toEqual([
+      ['The damage', true],
+      ['Sources and method', false],
+    ])
+    expect(tabs.map((tab) => tab.controls)).toEqual(['panel-damage', 'panel-sources'])
+    expect(Object.keys(tabpanelsOf(html))).toEqual(['panel-damage', 'panel-sources'])
+    expect(tabpanel(html, 'panel-damage').hidden).toBe(false)
+    expect(tabpanel(html, 'panel-sources').hidden).toBe(true)
+  }
+
+  for (const state of [initialDemoState, LAYER_ON]) {
+    const html = screen(state, withRepairPlan())
+    const tabs = tabsOf(html)
+    expect(tabs.map(({ label, selected }) => [label, selected])).toEqual([
+      ['The damage', true],
+      ['Repair plan', false],
+      ['Sources and method', false],
+    ])
+    expect(tabs.map((tab) => tab.controls)).toEqual(['panel-damage', 'panel-plan', 'panel-sources'])
+    expect(tabpanel(html, 'panel-damage').hidden).toBe(false)
+    expect(tabpanel(html, 'panel-plan').hidden).toBe(true)
+    expect(tabpanel(html, 'panel-sources').hidden).toBe(true)
+  }
+})
+
+test('with the layer on and nothing picked the band names the top section and offers the rebuild', () => {
+  const band = answerBarOf(screen(LAYER_ON, threeSections()))
+
+  expect(headings(band, 2)).toEqual(['Rebuild Stronie Slaskie first'])
+  expect(textOf(band)).toContain('60 estimated residents get their road to District hospital, Klodzko back.')
+  expect(band).toMatch(/<button[^>]*>Simulate the rebuild<\/button>/)
+})
+
 test('with the layer off the screen shows no summary number and no damage legend', () => {
   const html = screen(initialDemoState)
 
@@ -176,8 +321,24 @@ test('both resident numbers are labelled as estimated residents', () => {
   const labels = [...html.matchAll(/<dt[^>]*>(.*?)<\/dt>/gs)].map((match) => textOf(match[1]))
 
   expect(labels.filter((label) => label.includes('residents'))).toEqual([
-    'estimated residents with a longer drive',
     'estimated residents with no road access',
+    'estimated residents with a longer drive',
+  ])
+})
+
+test('the summary numbers are the strong words of two lines, each named by its label', () => {
+  const html = screen(LAYER_ON)
+  const lines = [...html.matchAll(/<dt[^>]*>(.*?)<\/dt>\s*<dd[^>]*>(.*?)<\/dd>/gs)].map((pair) => ({
+    label: textOf(pair[1]),
+    testIds: [...pair[2].matchAll(/<strong[^>]*data-testid="([^"]+)"/g)].map((match) => match[1]),
+  }))
+
+  expect(lines).toEqual([
+    { label: 'estimated residents with no road access', testIds: ['summary-residents-no-road-access'] },
+    {
+      label: 'estimated residents with a longer drive',
+      testIds: ['summary-residents-longer-drive', 'summary-extra-minutes'],
+    },
   ])
 })
 
@@ -199,13 +360,15 @@ test('no state of the screen calls a road passable', () => {
   expect(screen(LAYER_ON)).not.toMatch(/passable/i)
 })
 
-test('a fixture says that nothing on the screen comes from a satellite', () => {
+test('a fixture says its sections are written by hand, modelled on satellite mapping', () => {
   const fixture = specData((scenario) => {
     scenario.scenario.title = 'Flood, Klodzko valley, September 2024 (sample data)'
   })
 
-  expect(textOf(screen(initialDemoState, fixture))).toContain('None of it comes from a satellite or a survey')
-  expect(textOf(screen(initialDemoState))).not.toContain('None of it comes from a satellite or a survey')
+  const disclosure = 'Road sections and numbers written by hand, modelled on Copernicus satellite damage mapping.'
+
+  expect(mastheadOf(screen(initialDemoState, fixture))).toContain(disclosure)
+  expect(textOf(screen(initialDemoState))).not.toContain(disclosure)
 })
 
 test('with the layer off the list of destroyed sections is empty', () => {
@@ -216,7 +379,7 @@ test('the list is named "Destroyed road sections" and holds every section in ran
   const html = screen(LAYER_ON, threeSections())
 
   expect(html).toMatch(/<h2 id="sections-heading"[^>]*>Destroyed road sections\s*<\/h2>/)
-  expect(sectionItems(html).map((item) => textOf(item).replace(/ \d+ min shorter.*$/, ''))).toEqual([
+  expect(sectionItems(html).map((item) => textOf(item).replace(/ ,/g, ',').replace(/ (Road access restored|\d+ min shorter).*$/, ''))).toEqual([
     '1 Stronie Slaskie, road to Stara Morawa',
     '2 Radochow, access road from the Klodzko road',
     '3 Ladek-Zdroj, road to Orlowiec',
@@ -276,14 +439,35 @@ test('only the button of the picked section is pressed', () => {
   ])
 })
 
-test('the rebuild numbers are called a model and the resident ones estimated', () => {
-  const html = screen(picked('s-01'), threeSections())
-  const panel = textOf(html.match(/<section[^>]*aria-labelledby="rebuild-heading"[^>]*>(.*?)<\/section>/s)?.[1] ?? '')
+test('the rebuild numbers are called a simulation and the resident ones estimated', () => {
+  const band = answerBarOf(screen(picked('s-01'), threeSections()))
+  const text = textOf(band)
 
-  expect(panel).toContain('If section 1 is rebuilt')
-  expect(panel).toContain('estimated residents with a shorter drive')
-  expect(panel).toContain('estimated residents with road access restored')
-  expect(panel).toMatch(/^.*Modelled from the road network and a population grid/)
+  expect(headings(band, 2)).toEqual(['If section 1 is rebuilt Stronie Slaskie'])
+  for (const testId of [
+    'rebuilt-residents-access-restored',
+    'rebuilt-residents-shorter-drive',
+    'rebuilt-minutes-saved',
+  ]) {
+    expect(band).toMatch(new RegExp(`<strong[^>]*data-testid="${testId}"`))
+  }
+  expect(text).toContain('60 estimated residents get road access back · 620 estimated residents reach the hospital 14 min sooner')
+  expect(text).toContain(
+    'Simulated: modelled from the road network and a population grid, every other destroyed section stays closed.',
+  )
+})
+
+test('a picked section can be shown after the flood or rebuilt, rebuilt first', () => {
+  const band = answerBarOf(screen(picked('s-01'), threeSections()))
+  const group = band.match(/<div[^>]*role="group"[^>]*aria-label="Show the road network"[^>]*>(.*?)<\/div>/s)?.[1] ?? ''
+  const options = [...group.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*>(.*?)<\/button>/gs)].map(
+    (match) => [textOf(match[2]), match[1]],
+  )
+
+  expect(options).toEqual([
+    ['After the flood', 'false'],
+    ['Rebuilt', 'true'],
+  ])
 })
 
 test('"Show evidence" is offered only for a picked section', () => {
@@ -361,23 +545,31 @@ function fixtureOfThree(): DemoData {
   return fixture
 }
 
-function sampleTags(html: string): number {
-  return html.match(/class="sample-tag"/g)?.length ?? 0
-}
-
-// One on the summary, one on the list, one on the rebuild panel, one in the evidence card.
-test('a fixture marks every block of numbers and the map itself as sample', () => {
-  expect(sampleTags(screen(LAYER_ON, fixtureOfThree()))).toBe(2)
-  expect(sampleTags(screen(picked('s-01'), fixtureOfThree()))).toBe(3)
-  expect(sampleTags(screen(evidenceOf('s-01'), fixtureOfThree()))).toBe(4)
-  expect(screen(initialDemoState, fixtureOfThree())).toContain('Sample data, written by hand')
+// Testers stopped trusting a screen that said "sample" on every block: a fixture is marked
+// once, explicitly, in the masthead, and the evidence card says which part is hand-written.
+test('a fixture is marked once, explicitly, and the evidence card says the section is hand-written', () => {
+  for (const state of [initialDemoState, LAYER_ON, picked('s-01')]) {
+    const html = screen(state, fixtureOfThree())
+    expect(textOf(html).match(/sample data/gi)).toHaveLength(1)
+    expect(headings(html, 1)).toEqual(['Flood, Klodzko valley, September 2024 Sample data'])
+    expect(mastheadOf(html)).toContain(
+      'Road sections and numbers written by hand, modelled on Copernicus satellite damage mapping.',
+    )
+    expect(html).not.toContain('sample-tag')
+  }
+  expect(byTestId(screen(evidenceOf('s-01'), fixtureOfThree()), 'evidence-card')).toContain(
+    'Sample data. The Copernicus product is real. This road section is written by hand.',
+  )
 })
 
-test('real files carry no sample mark on any block or on the map', () => {
-  const html = screen(evidenceOf('s-01'), threeSections())
-
-  expect(sampleTags(html)).toBe(0)
-  expect(html).not.toContain('map-sample-mark')
+test('real files carry no sample mark in any state', () => {
+  for (const state of [initialDemoState, LAYER_ON, picked('s-01'), evidenceOf('s-01')]) {
+    const html = screen(state, threeSections())
+    expect(html).not.toMatch(/sample data/i)
+    expect(textOf(html)).not.toMatch(/sample/i)
+    expect(html).not.toContain('sample-badge')
+    expect(html).not.toContain('sample-note')
+  }
 })
 
 test('the caption of the layer says when the layer itself is written by hand', () => {
@@ -389,10 +581,27 @@ test('the caption of the layer says when the layer itself is written by hand', (
   expect(textOf(screen(LAYER_ON, threeSections()))).toContain(`Graded road damage: ${product}`)
 })
 
-// In the list, a section with fewer residents can stand above one with more.
-test('the list states the rule of its ranking', () => {
-  expect(textOf(screen(LAYER_ON, threeSections()))).toContain(
-    'Order: residents × minutes saved, plus 60 min for each resident whose road access is restored.',
+// In the list, a section with fewer residents can stand above one with more: the sources tab
+// (always in the DOM, hidden until its tab is picked) holds the map key and states why.
+test('the map key states the rule of the ranking', () => {
+  for (const state of [initialDemoState, LAYER_ON]) {
+    const html = screen(state, threeSections())
+    const sources = tabpanel(html, 'panel-sources')
+    expect(sources.markup).toMatch(/^<div[^>]*class="sources-panel"/)
+    expect(headings(sources.markup, 2)).toEqual(['Map key', 'Sources and method'])
+    expect(textOf(sources.markup)).toContain(
+      'Order: residents × minutes saved, plus 60 min for each resident whose road access is restored.',
+    )
+    expect(textOf(sources.markup)).toContain(
+      'Roads from OpenStreetMap, residents estimated from the GHSL population grid.',
+    )
+    expect(html).not.toMatch(/<details[^>]*class="map-key"/)
+  }
+
+  const damageModel = 'Destroyed roads are closed. Damaged and Possibly damaged roads are routed as open.'
+  expect(textOf(tabpanel(screen(LAYER_ON, threeSections()), 'panel-sources').markup)).toContain(damageModel)
+  expect(textOf(tabpanel(screen(initialDemoState, threeSections()), 'panel-sources').markup)).not.toContain(
+    damageModel,
   )
 })
 
@@ -417,10 +626,30 @@ test('the card keeps what Copernicus published apart from what is said about the
   expect(at('This section')).toBeLessThan(at('Damage grade'))
 })
 
-// The fixture borrows the name of a real activation; its masthead must not claim to show it.
-test('the masthead of a fixture says it is modelled on the activation, not that it shows it', () => {
-  const html = textOf(screen(initialDemoState, fixtureOfThree()))
+test('the card opens with a plain sentence and folds the facts and sources into its details', () => {
+  const html = screen(evidenceOf('s-01'), threeSections())
+  const card = html.match(/<dialog[^>]*data-testid="evidence-card"[^>]*>(.*?)<\/dialog>/s)?.[1] ?? ''
+  const details = card.match(/<details[^>]*>(.*?)<\/details>/s)?.[1] ?? ''
+  const outside = card.replace(/<details[^>]*>.*?<\/details>/s, '')
 
-  expect(html).toContain('modelled on Copernicus EMS EMSR756')
-  expect(html).not.toContain('Copernicus EMS activation EMSR756')
+  // textOf puts a space where the <strong> around the grade closes.
+  expect(textOf(outside)).toMatch(
+    /The EU's satellite emergency mapping service graded this road destroyed ?, from a GeoEye-1 image of 2024-09-25\./,
+  )
+  expect(details).toMatch(/^\s*<summary[^>]*>Technical details and sources<\/summary>/)
+  for (const text of ['Copernicus product', 'Provider', 'Acquired', 'This section', 'Damage grade', '© OpenStreetMap contributors', 'GHS-POP R2023A']) {
+    expect(textOf(details)).toContain(text)
+  }
+  expect(textOf(outside)).toContain('"no observation"')
+  expect(details).not.toMatch(/no observation/i)
+})
+
+// The fixture borrows the name of a real activation; its masthead must not claim to show it,
+// and its map key names the activation only as the real layer the sample stands in for.
+test('a fixture never claims to show the activation it is modelled on', () => {
+  const html = screen(LAYER_ON, fixtureOfThree())
+
+  expect(mastheadOf(html)).not.toContain('EMSR756')
+  expect(textOf(html)).toContain('The real one: Copernicus EMS EMSR756')
+  expect(textOf(html)).not.toContain('Graded road damage')
 })
