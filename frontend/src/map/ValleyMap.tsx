@@ -1,7 +1,6 @@
 import {
   Map as MapLibreMap,
   Marker,
-  ScaleControl,
   type GeoJSONSource,
   setWorkerUrl,
   type LngLatBoundsLike,
@@ -19,8 +18,6 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type KeyboardEvent,
-  type PointerEvent,
   type ReactNode,
 } from 'react'
 import { createPortal } from 'react-dom'
@@ -35,12 +32,12 @@ import {
   midpoint,
   overviewPoints,
   pickedCollection,
-  roadLabels,
+  placeDetail,
+  sectionTag,
   type Bounds,
 } from './mapData.ts'
 import {
   DAMAGE_OPACITY,
-  LABELLED_ROADS,
   LANDING,
   MAP_COLORS,
   PICKED_LAYER,
@@ -60,6 +57,7 @@ import {
   roadLayers,
   roadOpacity,
   signLanding,
+  storyPaint,
   valleyStyle,
 } from './mapStyle.ts'
 
@@ -68,17 +66,6 @@ setWorkerUrl(workerUrl)
 const REVEAL_MS = LANDING.linesMs
 const CAMERA_MS = 1100
 const UNOBSERVED_LABELS = 3
-const ROAD_LABELS = 6
-// What a road name must not cover: other roads, and the damage once it is drawn. A name
-// may cross a dashed track, as on a printed map. The unobserved road is not listed: it lies
-// on a basemap road, which is.
-const ROAD_FILL_LAYERS = ['roads-mid', 'roads-tertiary', 'roads-major']
-const DAMAGE_MARK_LAYERS = [
-  'warnings-line',
-  'warnings-line-possible',
-  'warning-marks',
-  'sections-line',
-]
 
 // The rebuild of the picked section: it starts once the camera is well on its way, so the
 // line is drawn while the view settles, and takes a little under a second. Going back to
@@ -89,98 +76,20 @@ const UNDO_MS = 200
 // The yellow centre dash of the provisional road is painted once the road is drawn.
 const DASH_MS = 220
 
-// Room for what lies over the map. The overview: the mode pill top right, the legend along
-// the bottom left, the sample mark and the scale bar bottom right, place names running to
-// the right of their dots. The focus: the recovery card covers the top left, so the picked
-// section and its places are kept to the right of it, with room for their names.
+// Room for what lies over the map: the answer bar along the top, the sample mark in the
+// bottom right corner, and place names with their one line of detail running to the right
+// of their dots. After a pick the view holds the section, its places and the hospital.
 type Margins = Required<PaddingOptions>
 
-const OVERVIEW_PADDING: Margins = { top: 70, bottom: 170, left: 60, right: 170 }
-const FOCUS_PADDING: Margins = { top: 90, bottom: 230, left: 440, right: 270 }
-// Close enough that the provisional road on the picked section reads as a road (a section
-// of a few hundred metres is about 45 px here), far enough to keep the roads around it.
+const OVERVIEW_PADDING: Margins = { top: 110, bottom: 80, left: 60, right: 230 }
+const FOCUS_PADDING: Margins = { top: 110, bottom: 80, left: 60, right: 260 }
 const FOCUS_MAX_ZOOM = 13
-// The recovery card covers the left of the map while a section is picked; no road name or
-// callout is shown under it. The mode pill sits along the top right.
-const CARD_WIDTH = 430
-const PILL_HEIGHT = 70
-// Road names and the callout are placed again this long after the camera stops.
+// What lies over the top of the map (the answer bar) marks itself `data-map-cover="top"`
+// next to the map; the camera and the callout keep clear of its bottom edge, plus this gap.
+// Without such an element the top padding above stands.
+const COVER_GAP = 24
+// The callout is placed again this long after the camera stops.
 const SETTLE_MS = 80
-
-// The compare slider: the divider comes to rest through the picked section (kept within
-// these bounds), sweeping in once from near the right edge.
-const SPLIT_REST_MIN = 25
-const SPLIT_REST_MAX = 75
-const SPLIT_SWEEP_FROM = 90
-const SPLIT_SWEEP_MS = 700
-const SPLIT_STEP = 5
-
-function overlaps(a: DOMRect, b: DOMRect): boolean {
-  return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
-}
-
-/**
- * Road names give way to everything else. Each road offers a few spots along it, best
- * first; its name is shown at the first spot where it touches no place, sign, label, earlier
- * name or the recovery card, and nowhere if there is none. A rotated name is tested as a row
- * of small squares along its line, not as its whole bounding box.
- */
-function declutterRoadNames(
-  map: MapLibreMap,
-  container: HTMLElement,
-  reservedLeft: number,
-  drawn: string[],
-) {
-  const canvas = map.getContainer().getBoundingClientRect()
-  // A name lies beside its road, never over a road (its own included, where it bends) or a
-  // drawn mark of damage.
-  const onCanvas = (square: DOMRect) =>
-    map.queryRenderedFeatures(
-      [
-        [square.left - canvas.left, square.top - canvas.top],
-        [square.right - canvas.left, square.bottom - canvas.top],
-      ],
-      { layers: drawn },
-    ).length > 0
-  const marks = container.querySelectorAll(
-    '.map-place, .map-section, .map-section__state, .map-target, .map-unobserved, .map-callout__plate',
-  )
-  const taken = [...marks].map((mark) => mark.getBoundingClientRect())
-  const frame = container.getBoundingClientRect()
-  const placed = new Set<string>()
-  for (const label of container.querySelectorAll<HTMLElement>('.map-road')) {
-    const road = label.dataset.road ?? ''
-    if (placed.has(road)) {
-      label.dataset.shown = 'false'
-      continue
-    }
-    const text = label.querySelector<HTMLElement>('.map-road__name')
-    if (text === null) continue
-    const box = text.getBoundingClientRect()
-    const angle = (Number(label.dataset.angle) * Math.PI) / 180
-    const [width, height] = [text.offsetWidth, text.offsetHeight]
-    const [cx, cy] = [(box.left + box.right) / 2, (box.top + box.bottom) / 2]
-    const count = Math.max(Math.ceil(width / height), 1)
-    const squares = Array.from({ length: count }, (_, index) => {
-      const along = (index + 0.5) * (width / count) - width / 2
-      const x = cx + along * Math.cos(angle) - height / 2
-      const y = cy + along * Math.sin(angle) - height / 2
-      return new DOMRect(x, y, height, height)
-    })
-    const clear =
-      box.left >= frame.left + reservedLeft &&
-      box.right <= frame.right &&
-      box.top >= frame.top &&
-      box.bottom <= frame.bottom &&
-      !squares.some((square) => taken.some((mark) => overlaps(square, mark))) &&
-      !squares.some(onCanvas)
-    label.dataset.shown = String(clear)
-    if (clear) {
-      taken.push(...squares)
-      placed.add(road)
-    }
-  }
-}
 
 // Where the callout's plate may stand, in rem from the section, best first. The sign stands
 // left of the section, so the plate goes right of it (`west`: the plate's left middle sits
@@ -200,11 +109,20 @@ const CALLOUT_SPOTS: CalloutSpot[] = [
   eastOf(4, 60),
   eastOf(6.5, -20),
   eastOf(6.5, 20),
+  eastOf(9, -40),
+  eastOf(9, 40),
+  eastOf(12, -50),
+  eastOf(12, -25),
+  eastOf(12, 0),
+  eastOf(14, -40),
   { x: 0, y: -2.75, edge: 'south' },
   { x: 0, y: 2.75, edge: 'north' },
+  { x: 0, y: -5, edge: 'south' },
+  { x: 0, y: 5, edge: 'north' },
 ]
 // The lead starts this far from the section, clear of the provisional road.
 const LEAD_GAP = 0.875
+const LEAD_SAMPLES = 8
 const PLATE_SHIFT = { west: ['0', '-50%'], north: ['-50%', '0'], south: ['-50%', '-100%'] }
 
 function setCalloutSpot(callout: HTMLElement, { x, y, edge }: CalloutSpot) {
@@ -225,34 +143,58 @@ function overlapArea(a: DOMRect, b: DOMRect): number {
 
 /**
  * The callout takes the first spot where its plate stays on the free part of the map (not
- * under the recovery card or the mode pill) and covers no place, sign or label. If no spot
- * is clear, the one that covers least, counting what lies off the free part twice.
+ * under the answer bar) and covers no place, the hospital, a sign or a label. If no spot is
+ * clear, the one that covers least, counting what lies off the free part twice.
  */
-function placeCallout(container: HTMLElement, reservedLeft: number, reservedTop: number) {
+function placeCallout(container: HTMLElement, reservedTop: number) {
   const callout = container.querySelector<HTMLElement>('.map-callout')
   const plate = callout?.querySelector<HTMLElement>('.map-callout__plate')
   if (callout === null || callout === undefined || plate === null || plate === undefined) return
   const frame = container.getBoundingClientRect()
-  const free = new DOMRect(
-    frame.left + reservedLeft,
-    frame.top + reservedTop,
-    frame.width - reservedLeft,
-    frame.height - reservedTop,
-  )
+  const free = new DOMRect(frame.left, frame.top + reservedTop, frame.width, frame.height - reservedTop)
   const marks = container.querySelectorAll(
-    '.map-place, .map-section, .map-section__state, .map-target, .map-unobserved',
+    '.map-place, .map-section, .map-section__tag, .map-section__state, .map-target, .map-unobserved',
   )
   const taken = [...marks].map((mark) => mark.getBoundingClientRect())
+  // The lead must not cross a mark either: it is tested at points along its length.
+  const anchor = callout.getBoundingClientRect()
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+  const leadCost = ({ x, y }: CalloutSpot) => {
+    const length = Math.hypot(x, y)
+    let hits = 0
+    for (let step = 0; step <= LEAD_SAMPLES; step += 1) {
+      const along = LEAD_GAP + ((length - LEAD_GAP) * step) / LEAD_SAMPLES
+      const px = anchor.left + (x / length) * along * rem
+      const py = anchor.top + (y / length) * along * rem
+      hits += taken.filter((m) => px > m.left && px < m.right && py > m.top && py < m.bottom).length
+    }
+    return hits * rem * rem * 4
+  }
   let best = { spot: CALLOUT_SPOTS[0], cost: Infinity }
   for (const spot of CALLOUT_SPOTS) {
     setCalloutSpot(callout, spot)
     const box = plate.getBoundingClientRect()
     const outside = box.width * box.height - overlapArea(box, free)
-    const cost = 2 * outside + taken.reduce((sum, mark) => sum + overlapArea(box, mark), 0)
+    const covered = taken.reduce((sum, mark) => sum + overlapArea(box, mark), 0)
+    const cost = 2 * outside + covered + leadCost(spot)
     if (cost === 0) return
     if (cost < best.cost) best = { spot, cost }
   }
   setCalloutSpot(callout, best.spot)
+}
+
+/** How far down the map is covered by elements marked `data-map-cover="top"`, or 0. */
+function coveredTop(mapElement: HTMLElement): number {
+  const covers = mapElement.parentElement?.querySelectorAll('[data-map-cover="top"]') ?? []
+  const top = mapElement.getBoundingClientRect().top
+  return Math.max(0, ...[...covers].map((cover) => cover.getBoundingClientRect().bottom - top))
+}
+
+/** The camera padding, pushed below whatever covers the top of the map. */
+function paddingFor(padding: Margins, scale: number, mapElement: HTMLElement | null): Margins {
+  const room = scaled(padding, scale)
+  const covered = mapElement === null ? 0 : coveredTop(mapElement)
+  return covered > 0 ? { ...room, top: Math.max(room.top, covered + COVER_GAP * scale) } : room
 }
 
 // The size of the interface text against its 16 px base (index.css lets it grow with the
@@ -307,11 +249,6 @@ export type ValleyMapProps = {
   pickedSectionId: string | null
   /** True while the picked section is shown rebuilt (simulated), false for after the flood. */
   restored: boolean
-  /**
-   * Before and after side by side: after the flood on the left of a divider, rebuilt
-   * (simulated) on the right. Only with a section picked; while on, `restored` is ignored.
-   */
-  compare?: boolean
   /** Called once, when the first frame with every road is on screen or the map gave up. */
   onSettled: () => void
 }
@@ -372,13 +309,17 @@ function MapMarker({ map, at, anchor, level, children }: MapMarkerProps) {
 
 type PlaceLabelProps = {
   place: Place
+  layerOn: boolean
   behindPicked: boolean
+  /** The rank of the picked section while it is shown rebuilt and this place lies behind it. */
+  rebuiltBehind: number | null
   /** Shown reached again by the simulated rebuild; `order` staggers the rings. */
   rebuilt: boolean
   order: number
 }
 
-function PlaceLabel({ place, behindPicked, rebuilt, order }: PlaceLabelProps) {
+function PlaceLabel({ place, layerOn, behindPicked, rebuiltBehind, rebuilt, order }: PlaceLabelProps) {
+  const detail = layerOn ? placeDetail(place, rebuiltBehind) : null
   return (
     <div
       className="map-place"
@@ -390,39 +331,8 @@ function PlaceLabel({ place, behindPicked, rebuilt, order }: PlaceLabelProps) {
       <span className="map-place__dot" />
       <span className="map-place__text">
         <span className="map-place__name">{place.name}</span>
-        {behindPicked && (
-          <span className="map-place__detail">
-            {whole(place.residents)} estimated residents
-            <br />
-            {place.minutes_after === null
-              ? `No road access now, ${place.minutes_before} min before the flood`
-              : `${place.minutes_after} min now, ${place.minutes_before} min before the flood`}
-          </span>
-        )}
+        {detail !== null && <span className="map-place__detail">{detail}</span>}
       </span>
-    </div>
-  )
-}
-
-type RoadNameProps = {
-  road: string
-  name: string
-  angle: number
-  /** 1 above the road (as the text reads), -1 below it. */
-  side: 1 | -1
-}
-
-// A road's own name from the basemap at one spot along it, turned along the road. Hidden
-// until declutterRoadNames has chosen this spot for it.
-function RoadName({ road, name, angle, side }: RoadNameProps) {
-  return (
-    <div
-      className="map-road"
-      data-road={road}
-      data-angle={angle}
-      style={{ '--angle': `${angle}deg`, '--side': side } as CSSProperties}
-    >
-      <span className="map-road__name">{name}</span>
     </div>
   )
 }
@@ -463,37 +373,14 @@ function hasGain(gain: IfRebuilt): boolean {
   return gain.residents_access_restored > 0 || gain.residents_shorter_drive > 0
 }
 
-type MapViewProps = {
-  data: DemoData
-  sections: SectionView[]
-  layerOn: boolean
-  pickedSectionId: string | null
-  restored: boolean
-  /**
-   * The base map this one lies over and follows, or null for the base map itself. A map
-   * that follows is still: no camera of its own, no pointer, no animation, end states only.
-   */
-  follow: MapLibreMap | null
-  onMap?: (map: MapLibreMap | null) => void
-  onSettled?: () => void
-  /** Called when a map that follows could not be made (no second WebGL context). */
-  onFailed?: () => void
-}
-
-// One MapLibre map with its markers. The screen has one; the compare slider lays a second,
-// still one over it.
-function MapView({
+export default function ValleyMap({
   data,
   sections,
   layerOn,
   pickedSectionId,
   restored,
-  follow,
-  onMap,
   onSettled,
-  onFailed,
-}: MapViewProps) {
-  const still = follow !== null
+}: ValleyMapProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<MapLibreMap | null>(null)
   const cameraOnSection = useRef<string | null>(null)
@@ -503,20 +390,17 @@ function MapView({
   // has rendered without it, so a pending animation frame never touches a removed map.
   const liveMap = useRef<MapLibreMap | null>(null)
   const scale = useRef(1)
-  const settled = useEffectEvent(() => onSettled?.())
-  const reportMap = useEffectEvent((created: MapLibreMap | null) => onMap?.(created))
-  const failed = useEffectEvent(() => onFailed?.())
-  // The camera and settings of the base map when this one was made: a map that follows
-  // starts where the base map is.
-  const startFrom = useRef(follow)
+  const settled = useEffectEvent(onSettled)
 
   const picked = layerOn ? sections.find((view) => view.section.id === pickedSectionId) : undefined
+  // One closure carries the screen: the picked section, else the top of the ranking.
+  const storyId = picked?.section.id ?? sections[0]?.section.id ?? null
   // The section being shown rebuilt, and the one whose rebuild has finished drawing. A new
   // pick, or a step back to "after the flood", starts the drawing over.
   const rebuilding = picked !== undefined && restored ? picked.section.id : null
   const [drawnFor, setDrawnFor] = useState<string | null>(null)
   if (drawnFor !== null && drawnFor !== rebuilding) setDrawnFor(null)
-  const instant = still || reducedMotion()
+  const instant = reducedMotion()
   const rebuilt = rebuilding !== null && (drawnFor === rebuilding || instant)
 
   useEffect(() => {
@@ -526,44 +410,23 @@ function MapView({
     const overview = boundsOf(overviewPoints(data))
     const size = interfaceScale()
     scale.current = size
-    const base = startFrom.current
-    const shared = {
+    // Without a WebGL context this constructor throws; MapBoundary shows what is left.
+    const created = new MapLibreMap({
       container,
       style: valleyStyle(),
+      bounds: overview,
+      fitBoundsOptions: { padding: paddingFor(OVERVIEW_PADDING, size, container.parentElement) },
+      maxBounds: roamingBounds(overview),
       maxZoom: 16,
-      attributionControl: false as const,
+      attributionControl: false,
+      dragRotate: false,
+      pitchWithRotate: false,
+      touchPitch: false,
       renderWorldCopies: false,
       fadeDuration: 0,
-    }
-    let created: MapLibreMap
-    if (base === null) {
-      // Without a WebGL context this constructor throws; MapBoundary shows what is left.
-      created = new MapLibreMap({
-        ...shared,
-        bounds: overview,
-        fitBoundsOptions: { padding: scaled(OVERVIEW_PADDING, size) },
-        maxBounds: roamingBounds(overview),
-        dragRotate: false,
-        pitchWithRotate: false,
-        touchPitch: false,
-        locale: { 'Map.Title': 'Map of the valley roads' },
-      })
-      created.touchZoomRotate.disableRotation()
-    } else {
-      // A second map that cannot start takes only the compare view with it, not the map.
-      try {
-        created = new MapLibreMap({
-          ...shared,
-          interactive: false,
-          center: base.getCenter(),
-          zoom: base.getZoom(),
-        })
-      } catch {
-        failed()
-        return
-      }
-    }
-    created.addControl(new ScaleControl({ maxWidth: 110 * size, unit: 'metric' }), 'bottom-right')
+      locale: { 'Map.Title': 'Map of the valley roads' },
+    })
+    created.touchZoomRotate.disableRotation()
     cameraOnSection.current = null
 
     created.once('load', () => {
@@ -580,7 +443,7 @@ function MapView({
       })
       created.addImage(WARNING_IMAGE.damaged, warningSign(true), { pixelRatio: 2 })
       created.addImage(WARNING_IMAGE.possible, warningSign(false), { pixelRatio: 2 })
-      const reveal = base !== null || reducedMotion() ? 0 : REVEAL_MS
+      const reveal = reducedMotion() ? 0 : REVEAL_MS
       const layers = [
         ...roadLayers(size),
         ...damageLayers(reveal, size),
@@ -591,36 +454,15 @@ function MapView({
       for (const layer of layers) created.addLayer(layer)
       liveMap.current = created
       setMap(created)
-      reportMap(created)
-      if (base === null) created.once('idle', settled)
+      created.once('idle', settled)
     })
 
     return () => {
       liveMap.current = null
       setMap(null)
-      reportMap(null)
       created.remove()
     }
   }, [data])
-
-  // A map that follows takes the base map's camera on every frame it moves.
-  useEffect(() => {
-    if (map === null || follow === null) return
-    const sync = () => {
-      map.jumpTo({
-        center: follow.getCenter(),
-        zoom: follow.getZoom(),
-        bearing: follow.getBearing(),
-        pitch: follow.getPitch(),
-        padding: follow.getPadding(),
-      })
-    }
-    sync()
-    follow.on('move', sync)
-    return () => {
-      follow.off('move', sync)
-    }
-  }, [map, follow])
 
   // While a section is picked the rest steps back: the roads, the other damage, and (in
   // valleyMap.css) the markers of everything that is not the section or behind it.
@@ -635,6 +477,14 @@ function MapView({
       map.setPaintProperty(layer, 'line-opacity', opacity)
     }
   }, [map, layerOn, focused])
+
+  // Only the story section is drawn as a red closure; the others are grey.
+  useEffect(() => {
+    if (map === null) return
+    for (const [layer, color] of Object.entries(storyPaint(storyId))) {
+      map.setPaintProperty(layer, 'line-color', color)
+    }
+  }, [map, storyId])
 
   const pickedId = picked?.section.id ?? null
   useEffect(() => {
@@ -718,46 +568,43 @@ function MapView({
   }, [map, pickedSectionId])
 
   useEffect(() => {
-    if (map === null || still) return
+    if (map === null) return
     // The camera moves only when the pick changes, never on the first frame: the view the
     // map opened with is already the overview.
     if (cameraOnSection.current === pickedSectionId) return
     cameraOnSection.current = pickedSectionId
     const target = sections.find((view) => view.section.id === pickedSectionId)
+    const mapElement = containerRef.current?.parentElement ?? null
     if (target === undefined) {
       map.fitBounds(boundsOf(overviewPoints(data)), {
-        padding: scaled(OVERVIEW_PADDING, scale.current),
+        padding: paddingFor(OVERVIEW_PADDING, scale.current, mapElement),
         duration: CAMERA_MS,
       })
     } else {
-      map.fitBounds(boundsOf(focusPoints(target)), {
-        padding: scaled(FOCUS_PADDING, scale.current),
+      const hospital: LonLat = [data.scenario.target.lon, data.scenario.target.lat]
+      map.fitBounds(boundsOf(focusPoints(target, hospital)), {
+        padding: paddingFor(FOCUS_PADDING, scale.current, mapElement),
         maxZoom: FOCUS_MAX_ZOOM,
         duration: CAMERA_MS,
       })
     }
-  }, [map, data, sections, pickedSectionId, still])
+  }, [map, data, sections, pickedSectionId])
 
-  // The callout and the road names are placed once the markers have their size, a moment
-  // after every camera move and whenever the marks on the map change.
-  const declutter = useEffectEvent(() => {
+  // The callout is placed once the markers have their size, a moment after every camera
+  // move and whenever the marks on the map change.
+  const place = useEffectEvent(() => {
     const container = containerRef.current?.parentElement
-    if (map === null || !(container instanceof HTMLElement)) return
-    const reservedLeft = focused ? CARD_WIDTH * scale.current : 0
-    placeCallout(container, reservedLeft, PILL_HEIGHT * scale.current)
-    const drawn = [
-      ...ROAD_FILL_LAYERS,
-      ...(layerOn ? DAMAGE_MARK_LAYERS : []),
-      ...(focused ? [PICKED_LAYER, 'picked-rebuilt-casing'] : []),
-    ]
-    declutterRoadNames(map, container, reservedLeft, drawn)
+    if (container instanceof HTMLElement) {
+      const top = scaled(FOCUS_PADDING, scale.current).top
+      placeCallout(container, Math.max(coveredTop(container), top - COVER_GAP * scale.current))
+    }
   })
   useEffect(() => {
     if (map === null) return
     let timer = 0
     const run = () => {
       clearTimeout(timer)
-      timer = window.setTimeout(() => declutter(), SETTLE_MS)
+      timer = window.setTimeout(() => place(), SETTLE_MS)
     }
     map.on('moveend', run)
     map.on('resize', run)
@@ -770,56 +617,48 @@ function MapView({
   useEffect(() => {
     if (map === null) return
     let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => declutter())
+      frame = requestAnimationFrame(() => place())
     })
     return () => cancelAnimationFrame(frame)
   }, [map, layerOn, pickedSectionId, restored, rebuilt])
 
   const { scenario } = data
   const landing = signLanding(sections.length)
+  const behind = picked?.places.map((one) => one.id) ?? []
   const gain = picked?.section.if_rebuilt
   // The callout says SIMULATED itself, so while it shows the sign carries no tag of its own.
-  const callout = !still && rebuilt && gain !== undefined && hasGain(gain) ? gain : null
-  const behind = picked?.places.map((place) => place.id) ?? []
-  const roads = roadLabels(
-    data.basemap,
-    [...(focused ? LABELLED_ROADS.focus : LABELLED_ROADS.overview)],
-    ROAD_LABELS,
-  )
+  const callout = rebuilt && gain !== undefined && hasGain(gain) ? gain : null
 
   return (
-    <div className="valley-map__view" data-still={still} data-ready={map !== null}>
+    <div
+      className="valley-map"
+      data-layer={layerOn ? 'on' : 'off'}
+      data-picked={focused}
+      data-restored={rebuilding !== null}
+      style={{ '--land-end': `${landing.endMs}ms` } as CSSProperties}
+    >
       <div ref={containerRef} className="valley-map__canvas" />
       {map !== null && (
         <>
-          {roads.flatMap((road) =>
-            road.spots.flatMap((spot, index) =>
-              ([1, -1] as const).map((side) => (
-                <MapMarker
-                  key={`${road.id}-${index}-${side}`}
-                  map={map}
-                  at={spot.at}
-                  anchor="center"
-                  level={1}
-                >
-                  <RoadName road={road.id} name={road.name} angle={spot.angle} side={side} />
-                </MapMarker>
-              )),
-            ),
-          )}
-          {scenario.places.map((place) => (
+          {scenario.places.map((one) => (
             <MapMarker
-              key={place.id}
+              key={one.id}
               map={map}
-              at={[place.lon, place.lat]}
+              at={[one.lon, one.lat]}
               anchor="top-left"
-              level={behind.includes(place.id) ? 4 : 1}
+              level={behind.includes(one.id) ? 4 : 1}
             >
               <PlaceLabel
-                place={place}
-                behindPicked={behind.includes(place.id)}
-                rebuilt={rebuilt && behind.includes(place.id)}
-                order={Math.max(behind.indexOf(place.id), 0)}
+                place={one}
+                layerOn={layerOn}
+                behindPicked={behind.includes(one.id)}
+                rebuiltBehind={
+                  rebuilt && picked !== undefined && behind.includes(one.id)
+                    ? picked.section.rank
+                    : null
+                }
+                rebuilt={rebuilt && behind.includes(one.id)}
+                order={Math.max(behind.indexOf(one.id), 0)}
               />
             </MapMarker>
           ))}
@@ -832,34 +671,48 @@ function MapView({
                 anchor="bottom"
                 level={2}
               >
-                <div className="map-unobserved">{road.label}, assumed open</div>
+                <div className="map-unobserved">{road.label}</div>
               </MapMarker>
             ))}
           {layerOn &&
-            sections.map(({ section }, position) => (
-              <MapMarker
-                key={section.id}
-                map={map}
-                at={midpoint(section.geometry)}
-                anchor="right"
-                level={section.id === pickedSectionId ? 6 : 3}
-              >
-                <div
-                  className="map-section"
-                  data-picked={section.id === pickedSectionId}
-                  data-rebuilt={rebuilt && section.id === pickedSectionId}
-                  style={{ '--land': `${landing.delays[position]}ms` } as CSSProperties}
+            sections.map(({ section }, position) => {
+              const isPicked = section.id === pickedSectionId
+              const isStory = section.id === storyId
+              const isRebuilt = rebuilt && isPicked
+              return (
+                <MapMarker
+                  key={section.id}
+                  map={map}
+                  at={midpoint(section.geometry)}
+                  anchor="right"
+                  level={isPicked ? 6 : isStory ? 5 : 3}
                 >
-                  <span className="map-section__badge">
-                    <span className="map-section__rank">{section.rank}</span>
-                  </span>
-                  <span className="map-section__lead" />
-                  {rebuilt && section.id === pickedSectionId && callout === null && (
-                    <span className="map-section__state">Simulated · rebuilt</span>
-                  )}
-                </div>
-              </MapMarker>
-            ))}
+                  <div
+                    className="map-section"
+                    data-story={isStory}
+                    data-picked={isPicked}
+                    data-rebuilt={isRebuilt}
+                    style={{ '--land': `${landing.delays[position]}ms` } as CSSProperties}
+                  >
+                    <span className="map-section__badge">
+                      {isRebuilt && (
+                        <svg className="map-section__check" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M5 12.5l4.5 4.5L19 7.5" />
+                        </svg>
+                      )}
+                      <span className="map-section__rank">{section.rank}</span>
+                    </span>
+                    <span className="map-section__lead" />
+                    {isStory && !isRebuilt && (
+                      <span className="map-section__tag">{sectionTag(section.name)}</span>
+                    )}
+                    {isRebuilt && callout === null && (
+                      <span className="map-section__state">Simulated · rebuilt</span>
+                    )}
+                  </div>
+                </MapMarker>
+              )
+            })}
           {picked !== undefined && callout !== null && (
             <MapMarker map={map} at={midpoint(picked.section.geometry)} anchor="center" level={6}>
               <Callout gain={callout} />
@@ -880,159 +733,6 @@ function MapView({
           </MapMarker>
         </>
       )}
-    </div>
-  )
-}
-
-type CompareProps = Omit<ValleyMapProps, 'compare' | 'onSettled' | 'restored'> & {
-  base: MapLibreMap
-}
-
-function clampSplit(value: number, low = 0, high = 100): number {
-  return Math.min(Math.max(value, low), high)
-}
-
-// The rebuilt (simulated) map over the base map, cut at a divider the user drags: after the
-// flood on the left, rebuilt on the right. On entering, once the camera has settled, the
-// divider sweeps in from the right and comes to rest through the picked section, so the
-// section shows both of its states. It is measured once, not on every move.
-function Compare({ base, ...view }: CompareProps) {
-  const [split, setSplit] = useState(SPLIT_SWEEP_FROM)
-  const [failed, setFailed] = useState(false)
-  const frameRef = useRef<HTMLDivElement>(null)
-  const dragging = useRef(false)
-  const pickedView = view.sections.find((one) => one.section.id === view.pickedSectionId)
-  const [lon, lat] = pickedView === undefined ? [0, 0] : midpoint(pickedView.section.geometry)
-
-  useEffect(() => {
-    let frame = 0
-    let cancelled = false
-    const sweep = () => {
-      if (cancelled || dragging.current) return
-      const width = base.getContainer().clientWidth
-      const rest =
-        width > 0
-          ? clampSplit((base.project([lon, lat]).x / width) * 100, SPLIT_REST_MIN, SPLIT_REST_MAX)
-          : 50
-      if (reducedMotion()) {
-        setSplit(rest)
-        return
-      }
-      const start = clock()
-      const tick = (now: number) => {
-        if (cancelled || dragging.current) return
-        const progress = drawProgress(now - start, SPLIT_SWEEP_MS)
-        setSplit(SPLIT_SWEEP_FROM + (rest - SPLIT_SWEEP_FROM) * progress)
-        if (progress < 1) frame = requestAnimationFrame(tick)
-      }
-      frame = requestAnimationFrame(tick)
-    }
-    if (base.isMoving()) base.once('moveend', sweep)
-    else sweep()
-    return () => {
-      cancelled = true
-      cancelAnimationFrame(frame)
-      base.off('moveend', sweep)
-    }
-  }, [base, lon, lat])
-
-  const moveTo = (clientX: number) => {
-    const box = frameRef.current?.getBoundingClientRect()
-    if (box === undefined || box.width === 0) return
-    setSplit(clampSplit(((clientX - box.left) / box.width) * 100))
-  }
-
-  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    dragging.current = true
-    event.currentTarget.setPointerCapture(event.pointerId)
-    moveTo(event.clientX)
-  }
-  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (dragging.current) moveTo(event.clientX)
-  }
-  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
-    dragging.current = false
-    event.currentTarget.releasePointerCapture(event.pointerId)
-  }
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const next: Record<string, number> = {
-      ArrowLeft: split - SPLIT_STEP,
-      ArrowDown: split - SPLIT_STEP,
-      ArrowRight: split + SPLIT_STEP,
-      ArrowUp: split + SPLIT_STEP,
-      Home: 0,
-      End: 100,
-    }
-    if (!(event.key in next)) return
-    event.preventDefault()
-    dragging.current = true
-    setSplit(clampSplit(Math.round(next[event.key])))
-  }
-
-  if (failed) return null
-  return (
-    <>
-      <div className="valley-map__compare" style={{ clipPath: `inset(0 0 0 ${split}%)` }}>
-        <MapView {...view} restored follow={base} onFailed={() => setFailed(true)} />
-      </div>
-      <div
-        ref={frameRef}
-        className="map-compare"
-        style={{ '--split': `${split}%` } as CSSProperties}
-      >
-        <div className="map-compare__side map-compare__side--before">
-          <p className="map-compare__label">After the flood</p>
-        </div>
-        <div className="map-compare__side map-compare__side--after">
-          <p className="map-compare__label map-compare__label--after">Rebuilt · simulated</p>
-        </div>
-        <div className="map-compare__divider" />
-        <div
-          className="map-compare__handle"
-          role="slider"
-          tabIndex={0}
-          aria-label="Compare after the flood and rebuilt"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(split)}
-          aria-valuetext={`${Math.round(100 - split)} % of the map shows the rebuilt section`}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-          onKeyDown={onKeyDown}
-        />
-      </div>
-    </>
-  )
-}
-
-export default function ValleyMap({
-  data,
-  sections,
-  layerOn,
-  pickedSectionId,
-  restored,
-  compare = false,
-  onSettled,
-}: ValleyMapProps) {
-  const [base, setBase] = useState<MapLibreMap | null>(null)
-  const picked = layerOn ? sections.find((view) => view.section.id === pickedSectionId) : undefined
-  const comparing = compare && picked !== undefined
-  const shownRestored = restored && !comparing
-  const view = { data, sections, layerOn, pickedSectionId }
-
-  return (
-    <div
-      className="valley-map"
-      data-layer={layerOn ? 'on' : 'off'}
-      data-picked={picked !== undefined}
-      data-restored={picked !== undefined && shownRestored}
-      data-compare={comparing}
-      style={{ '--land-end': `${signLanding(sections.length).endMs}ms` } as CSSProperties}
-    >
-      <MapView {...view} restored={shownRestored} follow={null} onMap={setBase} onSettled={onSettled} />
-      {comparing && base !== null && <Compare key={picked.section.id} base={base} {...view} />}
     </div>
   )
 }

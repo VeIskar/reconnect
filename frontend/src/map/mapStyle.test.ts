@@ -10,6 +10,7 @@ import {
   REBUILT_LAYERS,
   SOURCE,
   WARNING_IMAGE,
+  WARNING_OPACITY,
   damageLayers,
   damageOpacity,
   drawProgress,
@@ -22,6 +23,7 @@ import {
   roadLayers,
   roadOpacity,
   signLanding,
+  storyPaint,
   valleyStyle,
 } from './mapStyle.ts'
 
@@ -148,8 +150,8 @@ test('the roads are pale grey on asphalt, the closure red, warnings and the rebu
   const colour = (id: string) =>
     paintOf(allLayers().find((layer) => layer.id === id) ?? {})['line-color']
   expect(colour('roads-major')).toBe('#dfe1e5')
-  expect(colour('sections-line')).toBe(MAP_COLORS.destroyed)
-  expect(colour('sections-edge')).toBe(MAP_COLORS.white)
+  expect(colour('sections-line')).toEqual(storyPaint(null)['sections-line'])
+  expect(colour('sections-edge')).toEqual(storyPaint(null)['sections-edge'])
   expect(colour('warnings-line')).toBe(MAP_COLORS.warning)
   expect(colour(PICKED_LAYER)).toBe(MAP_COLORS.signal)
 })
@@ -246,7 +248,12 @@ test('the damage is hidden with the layer off, full with it on, dimmed around a 
 
   expect(Object.values(damageOpacity(false, false))).toEqual(layers.map(() => 0))
   expect(Object.values(damageOpacity(false, true))).toEqual(layers.map(() => 0))
-  expect(Object.values(damageOpacity(true, false))).toEqual(layers.map(() => 1))
+  // Warnings are context: muted even with nothing picked; the rest at full strength.
+  const on = damageOpacity(true, false)
+  for (const layer of layers) {
+    const muted = layer.startsWith('warning') && layer !== 'warnings-casing'
+    expect(on[layer], layer).toBe(muted ? WARNING_OPACITY : 1)
+  }
 
   const focused = damageOpacity(true, true)
   expect(Object.keys(focused).toSorted()).toEqual(layers.toSorted())
@@ -305,4 +312,29 @@ test('the closure signs land in reverse rank order, the top one last, within 1.4
   expect(many.delays[0]).toBeGreaterThan(many.delays[11])
   expect(signLanding(1)).toEqual({ delays: [LANDING.firstSignMs], endMs: LANDING.firstSignMs + LANDING.stampMs })
   expect(signLanding(0).delays).toEqual([])
+})
+
+// One closure carries the screen: the story section red with a white edge, the others grey.
+test('only the story section is a red closure; every other section is grey', () => {
+  const paint = storyPaint('s-02')
+  expect(paint['sections-line']).toEqual([
+    'case',
+    ['==', ['get', 'id'], 's-02'],
+    MAP_COLORS.destroyed,
+    MAP_COLORS.muted,
+  ])
+  expect(paint['sections-edge']).toEqual([
+    'case',
+    ['==', ['get', 'id'], 's-02'],
+    MAP_COLORS.white,
+    MAP_COLORS.ground,
+  ])
+  // With no story every section is grey.
+  expect(storyPaint(null)['sections-line'][1]).toEqual(['==', ['get', 'id'], ''])
+})
+
+test('warnings are small and muted', () => {
+  const marks = damageLayers(320, 1).find((layer) => layer.id === 'warning-marks')
+  expect((marks as { layout: Record<string, unknown> }).layout['icon-size']).toBeLessThan(1)
+  expect(WARNING_OPACITY).toBeLessThan(1)
 })

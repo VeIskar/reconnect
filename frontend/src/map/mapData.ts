@@ -1,8 +1,9 @@
+import { whole } from '../view/format.ts'
 import type {
-  Basemap,
   DemoData,
   LineGeometry,
   LonLat,
+  Place,
   Scenario,
   UnobservedRoad,
 } from '../data/contract.ts'
@@ -42,9 +43,16 @@ export function overviewPoints({ scenario, basemap }: DemoData): LonLat[] {
   ]
 }
 
-/** The picked section and the places behind it. */
-export function focusPoints({ section, places }: SectionView): LonLat[] {
-  return [...section.geometry.coordinates, ...places.map((place): LonLat => [place.lon, place.lat])]
+/**
+ * The picked section, the places behind it and the hospital they drive to: the view after a
+ * pick keeps the "access to where" in sight.
+ */
+export function focusPoints({ section, places }: SectionView, target: LonLat): LonLat[] {
+  return [
+    ...section.geometry.coordinates,
+    ...places.map((place): LonLat => [place.lon, place.lat]),
+    target,
+  ]
 }
 
 // Degrees of longitude shrink with latitude; without this a line running east-west would
@@ -140,80 +148,26 @@ export function pickedCollection(view: SectionView | undefined): Collection<Line
   return lines(view === undefined ? [] : [view.section])
 }
 
-/** Where a road name may stand: a point on the road and the angle of the road there. */
-export type RoadSpot = {
-  at: LonLat
-  /** Degrees clockwise on screen, kept upright: between -90 and 90. */
-  angle: number
-}
-
-/** A road name from the basemap with the spots along its road where it may stand, best first. */
-export type RoadLabel = {
-  id: string
-  name: string
-  roadClass: string
-  spots: RoadSpot[]
-}
-
-// The middle of a straight stretch first, then further towards either end.
-const SPOT_SHARES = [0.5, 0.35, 0.65, 0.2, 0.8]
-const SPOTS_PER_ROAD = 8
-
-// Web Mercator, the projection of the map: north-south distances stretch with latitude.
-function mercatorY(lat: number): number {
-  const radians = (lat * Math.PI) / 180
-  return (Math.log(Math.tan(Math.PI / 4 + radians / 2)) * 180) / Math.PI
-}
-
-/** The on-screen angle of the step from `a` to `b`, turned so the text never reads upside down. */
-export function uprightAngle([lonA, latA]: LonLat, [lonB, latB]: LonLat): number {
-  const degrees = (Math.atan2(-(mercatorY(latB) - mercatorY(latA)), lonB - lonA) * 180) / Math.PI
-  if (degrees > 90) return degrees - 180
-  if (degrees <= -90) return degrees + 180
-  return degrees
+/**
+ * The one line under a place's name, or null for a place the flood did not touch. Behind
+ * the picked section shown rebuilt (`behindRank`), the line says the place is reached
+ * through it; the numbers of what that gives are on the callout.
+ */
+export function placeDetail(place: Place, behindRank: number | null): string | null {
+  if (behindRank !== null) return `Reached through section ${behindRank}`
+  const residents = `${whole(place.residents)} residents`
+  if (place.access === 'none') return `Cut off · ${residents}`
+  if (place.access === 'longer' && place.minutes_after !== null) {
+    return `${place.minutes_after} min (was ${place.minutes_before}) · ${residents}`
+  }
+  return null
 }
 
 /**
- * The names of the roads in `classes`, one label per name, in the order of `classes` and
- * then longest road first, at most `limit`. The spots run along the straight stretches of
- * the road, longest stretch first; the map shows the name at the first spot with room.
- * Every name is the `name` field of the basemap; a road without one gets no label.
+ * The tag beside the story section's sign, naming it as the list does: the section name up
+ * to its first comma ("Stronie Slaskie, junction of ..." gives "Stronie Slaskie").
  */
-export function roadLabels(basemap: Basemap, classes: string[], limit: number): RoadLabel[] {
-  type Stretch = { from: LonLat; to: LonLat; length: number }
-  type Road = { id: string; name: string; roadClass: string; rank: number; stretches: Stretch[] }
-  const roads = new Map<string, Road>()
-  basemap.features.forEach((feature, index) => {
-    const name = feature.properties?.name?.trim()
-    const roadClass = feature.properties?.road_class ?? ''
-    const rank = classes.indexOf(roadClass)
-    if (!name || rank < 0 || feature.geometry === null) return
-    const parts =
-      feature.geometry.type === 'LineString'
-        ? [feature.geometry.coordinates]
-        : feature.geometry.coordinates
-    const road = roads.get(name) ?? { id: `road-${index}`, name, roadClass, rank, stretches: [] }
-    for (const part of parts) {
-      for (let step = 1; step < part.length; step += 1) {
-        const length = stepLength(part[step - 1], part[step])
-        if (length > 0) road.stretches.push({ from: part[step - 1], to: part[step], length })
-      }
-    }
-    roads.set(name, road)
-  })
-  const total = (road: Road) => road.stretches.reduce((sum, stretch) => sum + stretch.length, 0)
-  return [...roads.values()]
-    .filter((road) => road.stretches.length > 0)
-    .toSorted((a, b) => a.rank - b.rank || total(b) - total(a))
-    .slice(0, limit)
-    .map(({ id, name, roadClass, stretches }) => {
-      const longest = stretches.toSorted((a, b) => b.length - a.length)
-      const spots = SPOT_SHARES.flatMap((share) =>
-        longest.map(({ from, to }): RoadSpot => ({
-          at: [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share],
-          angle: uprightAngle(from, to),
-        })),
-      )
-      return { id, name, roadClass, spots: spots.slice(0, SPOTS_PER_ROAD) }
-    })
+export function sectionTag(name: string): string {
+  const place = name.split(',')[0].trim()
+  return place === '' ? 'Road destroyed' : `${place} · road destroyed`
 }

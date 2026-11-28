@@ -22,7 +22,9 @@ export const MAP_COLORS = {
   signal: '#ffc800',
   destroyed: '#d52b1e',
   warning: '#ffc800',
-  unobserved: '#c9cdd3',
+  unobserved: '#a3a8b0',
+  /** A destroyed section that is not the story: grey, so one closure carries the screen. */
+  muted: '#8b919a',
   /** The simulated rebuild: temporary road markings are yellow. */
   rebuilt: '#ffc800',
   /** The body of the provisional road, a fresh dark asphalt between its yellow edges. */
@@ -73,12 +75,6 @@ const MAJOR_ROADS = [
 const TERTIARY_ROADS = ['tertiary', 'tertiary_link']
 const MINOR_ROADS = ['track', 'service', 'path', 'footway', 'cycleway', 'bridleway']
 const POSSIBLY_DAMAGED = 'Possibly damaged'
-
-/** The road classes whose names label the map: the main roads always, local ones close up. */
-export const LABELLED_ROADS = {
-  overview: [...MAJOR_ROADS, ...TERTIARY_ROADS],
-  focus: [...MAJOR_ROADS, ...TERTIARY_ROADS, 'unclassified'],
-} as const
 
 // Widths of the fill of each kind of basemap road on the valley view, the mid view and close
 // up; every road but a track also has a casing, CASING wider than its fill.
@@ -202,7 +198,7 @@ export function damageLayers(revealMs: number, scale: number): LayerSpecificatio
   })
   return [
     // The unobserved road is assumed open, so it must not look like the worst thing on the
-    // map: the solid road turns into a thinner dashed one, "no observation". A dash drawn
+    // map: the solid road turns into a thin, muted dashed one, "no observation". A dash drawn
     // straight on the solid basemap line would not read as a dash, so a gap in the asphalt
     // colour goes under it first.
     {
@@ -225,7 +221,7 @@ export function damageLayers(revealMs: number, scale: number): LayerSpecificatio
         'line-color': MAP_COLORS.unobserved,
         'line-dasharray': [2, 1.6],
         ...hiddenLine(0),
-        ...widthByZoom(scale, MID_WIDTH),
+        ...widthByZoom(scale, [2.5, 3, 5]),
       },
     },
     {
@@ -264,16 +260,17 @@ export function damageLayers(revealMs: number, scale: number): LayerSpecificatio
         ...widthByZoom(scale, [6, 8, 13]),
       },
     },
-    // A damaged stretch is too short to see on the valley view, so each one carries a
+    // A damaged stretch is too short to see on the valley view, so each one carries a small
     // warning sign: a triangle with a red rim, yellow for Damaged, white for Possibly
-    // damaged. A triangle and not a dot, because dots on this map are places.
+    // damaged. A triangle and not a dot, because dots on this map are places. Warnings are
+    // context, not the story: small and muted (WARNING_OPACITY).
     {
       id: 'warning-marks',
       type: 'symbol',
       source: SOURCE.warningPoints,
       layout: {
         'icon-image': ['case', possiblyDamaged, WARNING_IMAGE.possible, WARNING_IMAGE.damaged],
-        'icon-size': scale,
+        'icon-size': 0.75 * scale,
         'icon-allow-overlap': true,
         'icon-ignore-placement': true,
       },
@@ -299,7 +296,7 @@ export function damageLayers(revealMs: number, scale: number): LayerSpecificatio
       source: SOURCE.sections,
       layout: ROUND,
       paint: {
-        'line-color': MAP_COLORS.white,
+        'line-color': storyPaint(null)['sections-edge'],
         ...hiddenLine(2),
         ...widthByZoom(scale, CLOSURE_EDGE),
       },
@@ -310,12 +307,26 @@ export function damageLayers(revealMs: number, scale: number): LayerSpecificatio
       source: SOURCE.sections,
       layout: ROUND,
       paint: {
-        'line-color': MAP_COLORS.destroyed,
+        'line-color': storyPaint(null)['sections-line'],
         ...hiddenLine(2),
         ...widthByZoom(scale, CLOSURE_LINE),
       },
     },
   ] as LayerSpecification[]
+}
+
+/**
+ * The colours of the destroyed sections: the story section (the picked one, else rank 1) is
+ * a red closure with a white edge; every other one a grey line in its asphalt gap.
+ */
+export function storyPaint(
+  storyId: string | null,
+): Record<'sections-edge' | 'sections-line', ExpressionSpecification> {
+  const isStory: ExpressionSpecification = ['==', ['get', 'id'], storyId ?? '']
+  return {
+    'sections-edge': ['case', isStory, MAP_COLORS.white, MAP_COLORS.ground],
+    'sections-line': ['case', isStory, MAP_COLORS.destroyed, MAP_COLORS.muted],
+  }
 }
 
 export const PICKED_LAYER = 'section-picked'
@@ -471,6 +482,10 @@ export function rebuiltDashLayer(scale: number): LayerSpecification {
 /** How far the context steps back while a section is picked. */
 export const FOCUS_DIM = { roads: 0.75, damage: 0.45 } as const
 
+/** Warnings are context: muted even with nothing picked. */
+export const WARNING_OPACITY = 0.6
+const WARNING_LAYERS = new Set(['warnings-line', 'warnings-line-possible', 'warning-marks'])
+
 // Layers in the asphalt colour only cut a gap in the road under them (a dash, a casing).
 // Dimmed they would let that road show through, so they keep their strength.
 const CUT_LAYERS = new Set(['unobserved-gap', 'warnings-casing', 'sections-casing'])
@@ -483,7 +498,8 @@ export function damageOpacity(layerOn: boolean, focused: boolean): Record<string
   return Object.fromEntries(
     Object.keys(DAMAGE_OPACITY).map((layer) => {
       if (!layerOn) return [layer, 0]
-      return [layer, focused && !CUT_LAYERS.has(layer) ? FOCUS_DIM.damage : 1]
+      if (focused && !CUT_LAYERS.has(layer)) return [layer, FOCUS_DIM.damage]
+      return [layer, WARNING_LAYERS.has(layer) ? WARNING_OPACITY : 1]
     }),
   )
 }

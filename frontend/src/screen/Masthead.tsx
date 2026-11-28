@@ -1,5 +1,5 @@
 import type { Scenario } from '../data/contract.ts'
-import { isSampleData, observation, titleWithoutSampleMark } from '../view/sections.ts'
+import { isSampleData, titleWithoutSampleMark } from '../view/sections.ts'
 import { Wordmark } from './StatusScreens.tsx'
 
 type MastheadProps = {
@@ -8,30 +8,25 @@ type MastheadProps = {
   onPresent?: () => void
 }
 
+/**
+ * The scenario's title, what it is about, and, for the hand-written fixture, the one place
+ * that says so: a single explicit mark instead of a tag on every block (testers stopped
+ * trusting a screen that said "sample" seven times).
+ */
 export function Masthead({ scenario, onPresent }: MastheadProps) {
-  const { activations } = observation(scenario)
   const sample = isSampleData(scenario)
   return (
     <header className="masthead">
       <Wordmark />
-      <span className="masthead__divider" aria-hidden="true" />
       <div className="masthead__title">
         <h1 className="masthead__h1">
           {titleWithoutSampleMark(scenario)}
-          {sample && <span className="sample-badge">Sample data</span>}
+          {sample && <> <span className="sample-badge">Sample data</span></>}
         </h1>
-        <p className="masthead__sub">
-          Road access to {scenario.target.name}
-          {activations.length > 0 &&
-            (sample
-              ? ` · modelled on Copernicus EMS ${activations.join(', ')}`
-              : ` · Copernicus EMS activation ${activations.join(', ')}`)}
-        </p>
       </div>
       {sample && (
         <p className="masthead__disclosure">
-          Roads, sections and numbers are written by hand to test this screen. None of it comes
-          from a satellite or a survey.
+          Road sections and numbers written by hand, modelled on Copernicus satellite damage mapping.
         </p>
       )}
       {onPresent !== undefined && (

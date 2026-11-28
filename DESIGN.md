@@ -21,9 +21,7 @@ components:
   layer-switch: { backgroundColor: "{colors.sign}", textColor: "{colors.ink}", rounded: "{rounded.plate}", padding: "0.5rem 0.75rem", height: "3.25rem" }
   board-row: { backgroundColor: "{colors.sign}", textColor: "{colors.ink}", padding: "0.625rem 0.5rem", height: "2.75rem" }
   board-row-first: { backgroundColor: "{colors.ink}", textColor: "{colors.sign}", padding: "0.875rem 0.625rem" }
-  recovery-plate: { backgroundColor: "{colors.plate}", textColor: "{colors.ink}", rounded: "{rounded.sheet}", padding: "1rem 1.125rem", width: "24.5rem" }
-  map-mode: { backgroundColor: "{colors.asphalt-deep}", textColor: "{colors.plate}", rounded: "{rounded.plate}", padding: "0.375rem 0.75rem" }
-  map-mode-simulated: { backgroundColor: "{colors.provisional}", textColor: "{colors.ink}" }
+  answer-band: { backgroundColor: "{colors.ink}", textColor: "{colors.plate}", padding: "0.875rem 1.25rem", height: "5rem" }
   evidence-sheet: { backgroundColor: "{colors.plate}", textColor: "{colors.ink}", padding: "1rem 1.125rem", width: "24rem" }
 ---
 
@@ -40,9 +38,12 @@ Every destroyed road is a roadworks closure; the panel is the detour board that 
 closure lifts first. Yellow shell, black ink, a plain asphalt map where every mark is a road
 sign and a field of the scenario file. Refused: the dark GIS dashboard, neon, KPI cards.
 
-Wow moment: closure signs appear with the layer; the board names section 1 in monumental
-type; picking it repaints the closure as a yellow provisional lane, its sign tagged "Simulated · rebuilt",
-and a white plate says what it gives in residents and minutes (a two-way control compares).
+One screen, one answer (2026-11-28, after 5-second tests with fresh viewers): a black answer
+band across the top of the map asks the question, then gives the answer ("Rebuild Stronie
+Slaskie first"), then says what the simulated rebuild gives. The map shows only the story;
+everything else is one click deeper. Wow moment: closure signs land with the layer; "Simulate
+the rebuild" repaints the closure as a yellow provisional road and a "+60" callout appears; an
+After the flood / Rebuilt toggle compares.
 
 **Key Characteristics:**
 - Yellow shell, asphalt stage (about 72 % of the width), white plates, black 2 to 3 px borders.
@@ -93,9 +94,14 @@ Square plates (radii 0.1875 to 0.375rem); circles only for signs, place dots and
 
 - **Buttons:** primary black/yellow, quiet white with black border; 2.75rem, condensed 700.
 - **Board rows:** closure disc, name and gain, chevron, 2 px black rules. Row 1 inverts with a
-  4rem disc and a red "Rebuild first" tag; the picked row holds a yellow frame in a black one.
-- **Recovery plate:** plate (360 ms), numbers count from 0 (700 ms) while the lane draws
-  (900 ms), sentence last (1.3 s). Reduced motion: 200 ms fades, nothing counts or draws.
+  4rem disc; the picked row holds a yellow frame in a black one.
+- **Answer band** (AnswerBar.tsx): black, across the top of the map, marked
+  `data-map-cover="top"` so the camera keeps clear of it. Three states: the question with the
+  layer switch; the answer with "Simulate the rebuild"; the simulated gain in one sentence with
+  After the flood / Rebuilt and "Show evidence". Numbers count from 0 (700 ms) while the lane
+  draws (900 ms). Reduced motion: 200 ms fades, nothing counts or draws.
+- **Map key** (Legend.tsx): one "Map key and sources" control at the bottom left; the legend,
+  the data sources and the ranking rule open above it. The map labels its own story.
 
 ## Do's and Don'ts
 
@@ -144,15 +150,18 @@ Square plates (radii 0.1875 to 0.375rem); circles only for signs, place dots and
 - Labels are HTML, lines are WebGL: sharp at any resolution, no glyph files, screen-readable.
 - The first frame is complete or absent (hidden until the map draws, 4 s at most). The map
   may fail alone: without WebGL it says so, the rest works.
-- Sample data is marked where it stands (heading, map stripes, summary, board, plate, sheet).
-  The sheet keeps Copernicus apart from the file; OSM and GHSL are credited for real files only.
+- Sample data is marked once, explicitly: the "Sample data" badge in the h1 and one line in the
+  masthead ("Written by hand to test this screen, not from a satellite or a survey."). Testers
+  stopped trusting a screen that said "sample" seven times. The evidence sheet says the section
+  is hand-written and keeps Copernicus apart from the file.
 - The screen grows with the window: all in rem, root 16 px at 1280 px to 22 px at 1920 px, in
   whole pixels. The map scales line widths, signs and camera margins by the same factor.
 - A closure sign stands left of its road on a short lead; place names run right of their dots.
 - The unobserved road is a local road's width, only dashed: assumed open, never the loudest.
-- The board states its rule (residents × minutes saved, +60 min per resident whose access is
-  restored): a row with fewer residents can stand above one with more.
-- Over the map float only the plate, mode pill, legend and sample mark, one per corner. The
-  evidence sheet starts under the masthead, as wide as the board: it covers the board only.
+- The map key states the ranking rule (residents × minutes saved, +60 min per resident whose
+  access is restored): a row with fewer residents can stand above one with more.
+- Over the map lie only the answer band (top) and the map key (bottom left). Only the story
+  section is saturated; other sections, warnings and untouched places are muted. The evidence
+  sheet starts under the masthead, as wide as the board: it covers the board only.
 - Places behind the picked section wear a yellow ring; no line runs to them, because the
   file holds no route and no drive time after a rebuild for a single place.

@@ -15,7 +15,10 @@
   /* Names that step back while a section is picked: 5.6:1 on asphalt. */
   --map-ink-mute: #a3a9b2;
   --map-unobserved: #c9cdd3;
-  --map-unobserved-ink: #e6e8eb;
+  --map-unobserved-ink: #c9cdd3;
+  /* A closure that is not the story, and its number (6.3:1 on asphalt). */
+  --map-muted: #8b919a;
+  --map-muted-ink: #b3b8c0;
   --map-sign: var(--font-sign, 'Barlow Condensed', 'Arial Narrow', sans-serif);
   --map-text: var(--font-sans, 'Barlow', system-ui, sans-serif);
   --map-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -26,52 +29,6 @@
    wins over the plain colour in index.css. */
 .valley-map[data-layer] {
   background: var(--map-asphalt);
-}
-
-/* One map with its markers. Each is its own stacking context, so the markers of the base
-   map stay under the map laid over it to compare. */
-.valley-map__view {
-  position: absolute;
-  inset: 0;
-  isolation: isolate;
-}
-
-/* The rebuilt map of the compare view, cut at the divider by a clip-path set inline. It
-   takes no pointer: dragging pans the base map under it, which it follows. Clear until its
-   first frame, so the base map shows instead of an empty ground. */
-.valley-map__compare {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.valley-map__compare .valley-map__view[data-ready='true'] {
-  background: var(--map-asphalt);
-}
-
-/* The scale bar of MapLibre: a black plate with white sign lettering, its white edge the
-   length it measures. The sample mark sits just above it. */
-.valley-map .maplibregl-ctrl-bottom-right {
-  right: 1rem;
-  bottom: 1rem;
-}
-
-.valley-map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-scale {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0.125rem 0.5rem 0.0625rem;
-  border: 2px solid var(--map-white);
-  border-top: 0;
-  border-radius: 0 0 2px 2px;
-  background-color: var(--map-black);
-  color: var(--map-white);
-  font-family: var(--map-sign);
-  font-size: 0.875rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
-  line-height: 1.125rem;
-  text-align: center;
 }
 
 /* Markers only label the map. They never take the pointer, so dragging the map works the
@@ -139,7 +96,7 @@
   translate: round(-0.5rem, 1px) round(-0.65625rem, 1px);
 }
 
-/* Names in sign lettering, for a projector; the detail lines below stay in Barlow. */
+/* Names in sign lettering, for a projector; the one line of detail below stays in Barlow. */
 .map-place__name {
   font-family: var(--map-sign);
   letter-spacing: 0.01em;
@@ -197,6 +154,16 @@
   border-width: 1.5px;
   background: var(--map-closure) linear-gradient(var(--map-white), var(--map-white)) center / 62%
     22% no-repeat;
+}
+
+/* A place the flood did not touch is not part of the story: with the layer on it keeps
+   only its name, muted (5.6:1 on asphalt), and a grey dot. */
+.valley-map[data-layer='on'] .map-place[data-access='unchanged'] .map-place__text {
+  color: var(--map-ink-mute);
+}
+
+.valley-map[data-layer='on'] .map-place[data-access='unchanged'] .map-place__dot {
+  background-color: var(--map-muted);
 }
 
 /* Once the signs have landed (`--land-end`), what the flood did to the places flashes once:
@@ -258,34 +225,6 @@
       0 0 0 2px var(--map-signal);
     scale: 0.8;
   }
-}
-
-/* A road's own name from the basemap, beside its longest straight stretch and turned along
-   it, never upside down. Quiet grey sign lettering with an asphalt halo (8.3:1 on asphalt).
-   Hidden until the map has found room for it, away from every other mark. */
-.map-road {
-  white-space: nowrap;
-  opacity: 0;
-  transition: opacity 200ms var(--map-ease-out);
-}
-
-.map-road[data-shown='true'] {
-  opacity: 1;
-}
-
-.map-road__name {
-  display: block;
-  color: var(--map-unobserved);
-  font-family: var(--map-sign);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  line-height: 1;
-  paint-order: stroke fill;
-  -webkit-text-stroke: 0.25rem var(--map-asphalt);
-  /* Beside the road, not on it: a name over a road would cut it, and a cut road means
-     damage. */
-  transform: rotate(var(--angle, 0deg)) translateY(calc(var(--side, 1) * -1.125rem));
 }
 
 /* A destroyed section is a closure sign: a white disc in a red ring, the section's rank in
@@ -355,6 +294,48 @@
   transition: background-color 220ms var(--map-ease-out);
 }
 
+/* One closure carries the screen: the picked section, else rank 1. Every other one is a
+   smaller grey sign on asphalt, until it is picked. */
+.map-section[data-story='false'] .map-section__badge {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-width: 0.1875rem;
+  border-color: var(--map-muted);
+  background-color: var(--map-asphalt);
+  box-shadow: none;
+  color: var(--map-muted-ink);
+  font-size: 0.875rem;
+}
+
+.map-section[data-story='false'] .map-section__lead {
+  height: 0.125rem;
+  background-color: var(--map-muted);
+  box-shadow: none;
+}
+
+/* The story section says what it is, in words, under its sign: the legend is on the map. */
+.map-section__tag {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 2rem;
+  padding: 0.125rem 0.4375rem 0.0625rem;
+  border-radius: 2px;
+  background-color: var(--map-black);
+  color: var(--map-white);
+  font-family: var(--map-sign);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.125rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.map-section[data-picked='true'] .map-section__tag {
+  scale: calc(1 / 1.12);
+  transform-origin: 100% 0;
+}
+
 /* The picked section steps forward: a little larger, and a signal-yellow ring outside its
    sign, the same ring its places wear. */
 .map-section[data-picked='true'] {
@@ -371,30 +352,40 @@
     0 0 0 6.5px var(--map-signal);
 }
 
-/* Shown rebuilt (simulated): the closure lifts. The sign becomes the end-of-restrictions
-   sign, the mark of the identity: a white disc in a thin black ring crossed by three black
-   diagonal bars, the rank on a small white plate over them. One ring pulse when the road
-   arrives, and a tag in words that says it is a simulation. The lead turns white. */
+/* Shown rebuilt (simulated): the closure lifts. The sign becomes a yellow disc in a 2px
+   black ring with a bold black check mark: open, done. The rank moves to a small black chip
+   on the rim; the callout says what the rebuild gives. One ring pulse when the road
+   arrives. The lead turns white. */
 .map-section[data-rebuilt='true'] .map-section__badge {
-  border-width: 1.5px;
+  border-width: 2px;
   border-color: var(--map-black);
-  background: linear-gradient(
-      135deg,
-      transparent 39%,
-      var(--map-black) 39% 44.5%,
-      transparent 44.5% 49.5%,
-      var(--map-black) 49.5% 55%,
-      transparent 55% 60%,
-      var(--map-black) 60% 65.5%,
-      transparent 65.5%
-    )
-    var(--map-white);
+  background-color: var(--map-signal);
+}
+
+.map-section__check {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: var(--map-black);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3.5;
 }
 
 .map-section[data-rebuilt='true'] .map-section__rank {
-  padding: 0.0625rem 0.1875rem 0;
-  border-radius: 2px;
-  background-color: var(--map-white);
+  position: absolute;
+  top: -0.4375rem;
+  right: -0.5rem;
+  display: grid;
+  place-items: center;
+  min-width: 1.0625rem;
+  height: 1.0625rem;
+  padding: 0 0.1875rem;
+  border-radius: 999px;
+  background-color: var(--map-black);
+  color: var(--map-signal);
+  font-size: 0.75rem;
+  line-height: 1;
 }
 
 .map-section[data-rebuilt='true'] .map-section__lead {
@@ -452,19 +443,21 @@
   }
 }
 
-/* An unobserved road: an asphalt plate with a dashed edge, the same dash as the road. */
+/* An unobserved road: a small asphalt plate with a dashed edge, the same dash as the road,
+   saying "no observation" in small sign capitals. Context, not the story. */
 .map-unobserved {
-  margin-bottom: 0.625rem;
-  padding: 0.0625rem 0.5rem;
-  border: 1.5px dashed var(--map-unobserved);
+  margin-bottom: 0.375rem;
+  padding: 0 0.375rem;
+  border: 1px dashed var(--map-unobserved);
   border-radius: 2px;
   background-color: var(--map-asphalt);
   color: var(--map-unobserved-ink);
   font-family: var(--map-sign);
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.01em;
-  line-height: 1.25rem;
+  letter-spacing: 0.06em;
+  line-height: 1.125rem;
+  text-transform: uppercase;
   white-space: nowrap;
   transition:
     opacity 260ms var(--map-ease-out),
@@ -610,124 +603,6 @@
     opacity: 0;
     scale: 0.92;
   }
-}
-
-/* The compare slider: a yellow divider with a black and yellow handle, and a black plate
-   naming each side at the top of the divider. */
-.map-compare {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.map-compare__divider {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: var(--split);
-  width: 4px;
-  margin-left: -2px;
-  background-color: var(--map-signal);
-  box-shadow: 0 0 0 1.5px var(--map-black);
-}
-
-.map-compare__handle {
-  position: absolute;
-  top: 50%;
-  left: var(--split);
-  display: grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  border: 3px solid var(--map-signal);
-  border-radius: 3px;
-  background-color: var(--map-black);
-  cursor: ew-resize;
-  pointer-events: auto;
-  touch-action: none;
-  translate: -50% -50%;
-}
-
-/* Two chevrons, left and right: the handle moves sideways. */
-.map-compare__handle::before {
-  width: 1.5rem;
-  height: 0.875rem;
-  background-color: var(--map-signal);
-  clip-path: polygon(0 50%, 40% 0, 40% 100%, 0 50%, 100% 50%, 60% 0, 60% 100%, 100% 50%);
-  content: '';
-}
-
-.map-compare__handle:focus-visible {
-  outline: 3px solid var(--map-white);
-  outline-offset: 3px;
-}
-
-.map-compare__label {
-  flex: none;
-  margin: 0;
-  padding: 0.25rem 0.625rem 0.1875rem;
-  border-radius: 2px;
-  background-color: var(--map-black);
-  color: var(--map-white);
-  font-family: var(--map-sign);
-  font-size: 0.9375rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  line-height: 1.25rem;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.map-compare__label--after {
-  color: var(--map-signal);
-}
-
-/* Each label sits at the top of its side, against the divider. When its side is narrower
-   than the label it stays inside the map and slides over the divider (`safe` alignment
-   falls back to the inline start: the left edge, and the right edge on the right-to-left
-   after side). When its side is all but gone it is not shown: there is nothing to name. */
-.map-compare__side {
-  position: absolute;
-  top: 1rem;
-  display: flex;
-  container-type: inline-size;
-}
-
-.map-compare__side--before {
-  left: 0.75rem;
-  right: calc(100% - var(--split) + 0.75rem);
-  justify-content: safe flex-end;
-}
-
-.map-compare__side--after {
-  left: calc(var(--split) + 0.75rem);
-  right: 0.75rem;
-  direction: rtl;
-  justify-content: safe flex-end;
-}
-
-.map-compare__label {
-  direction: ltr;
-}
-
-@container (max-width: 3rem) {
-  .map-compare__label {
-    visibility: hidden;
-  }
-}
-
-/* A still map (the rebuilt side of the compare view) shows end states only. The selectors
-   outweigh the ones that start each animation. */
-.valley-map[data-layer] .valley-map__view[data-still='true'] .map-section,
-.valley-map[data-layer] .valley-map__view[data-still='true'] .map-section__badge,
-.valley-map[data-layer] .valley-map__view[data-still='true'] .map-section__badge::after,
-.valley-map[data-layer] .valley-map__view[data-still='true'] .map-section__state,
-.valley-map[data-layer] .valley-map__view[data-still='true'] .map-place[data-access] .map-place__dot,
-.valley-map[data-layer] .valley-map__view[data-still='true'] .map-place[data-access] .map-place__dot::before,
-.valley-map[data-layer] .valley-map__view[data-still='true'] .map-place[data-access] .map-place__dot::after {
-  animation: none;
-  transition: none;
 }
 
 /* Without motion the states still change, but nothing moves or pulses: they fade. */

@@ -1,7 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { acquiredAt, whole } from '../view/format.ts'
 import type { SectionView } from '../view/sections.ts'
-import { SampleTag } from './SampleTag.tsx'
 
 // The sources behind every scenario of the pipeline, as docs/DATA.md records them. They are
 // not fields of the scenario file: the Field contract names only the damage sources.
@@ -68,6 +67,20 @@ export function EvidenceCard({ view, sample, onClose }: EvidenceCardProps) {
           </button>
         </div>
 
+        {sample ? (
+          <p className="evidence__lead">
+            This section is written by hand to test the screen. It is modelled on a real
+            Copernicus product: the EU's satellite emergency mapping of {source.area}, from a{' '}
+            {source.sensor} image of {acquiredAt(source.acquired).slice(0, 10)}.
+          </p>
+        ) : (
+          <p className="evidence__lead">
+            The EU's satellite emergency mapping service graded this road{' '}
+            <strong>{section.grade.toLowerCase()}</strong>, from a {source.sensor} image of{' '}
+            {acquiredAt(source.acquired).slice(0, 10)}.
+          </p>
+        )}
+
         {sample && (
           <p className="sample-note">
             <strong className="sample-note__lead">Sample data.</strong> The Copernicus
@@ -75,6 +88,8 @@ export function EvidenceCard({ view, sample, onClose }: EvidenceCardProps) {
           </p>
         )}
 
+        <details className="evidence__details">
+          <summary className="evidence__more">Technical details and sources</summary>
         <section aria-labelledby="evidence-product" className="evidence__block">
           <h3 id="evidence-product" className="eyebrow">
             Copernicus product
@@ -95,7 +110,7 @@ export function EvidenceCard({ view, sample, onClose }: EvidenceCardProps) {
 
         <section aria-labelledby="evidence-section" className="evidence__block">
           <h3 id="evidence-section" className="eyebrow">
-            This section <SampleTag show={sample} />
+            This section
           </h3>
           <dl className="facts">
             <Fact label="Damage grade">{section.grade}</Fact>
@@ -114,6 +129,8 @@ export function EvidenceCard({ view, sample, onClose }: EvidenceCardProps) {
             <span className="font-semibold text-ink">Population.</span> {POPULATION}
           </p>
         </section>
+
+        </details>
 
         <p className="evidence__note">
           <span className="font-semibold text-ink">Roads without an assessment</span> are counted as

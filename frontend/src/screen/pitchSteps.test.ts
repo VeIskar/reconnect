@@ -94,8 +94,8 @@ describe('pitchSteps', () => {
       'valley',
       'damage',
       'ranking',
+      'closed',
       'rebuild',
-      'compare',
       'evidence',
       'end',
     ])
@@ -120,10 +120,10 @@ describe('pitchSteps', () => {
     expect(byId.valley.target).toEqual(off)
     expect(byId.damage.target).toEqual(on)
     expect(byId.ranking.target).toEqual(on)
+    expect(byId.closed.target).toEqual(top)
+    expect(byId.closed.mode).toBe('after')
     expect(byId.rebuild.target).toEqual(top)
     expect(byId.rebuild.mode).toBe('rebuilt')
-    expect(byId.compare.target).toEqual(top)
-    expect(byId.compare.mode).toBe('compare')
     expect(byId.evidence.target).toEqual({ ...top, evidenceOpen: true })
     expect(byId.evidence.mode).toBe('rebuilt')
     expect(byId.end.target).toEqual(top)
@@ -140,15 +140,16 @@ describe('pitchSteps', () => {
     expect(captions.rebuild).toBe(
       'Rebuild Stronie Slaskie first: 60 estimated residents get their road to the hospital back, and 620 more reach it 14 min sooner.',
     )
-    expect(captions.compare).toContain('(simulated)')
+    expect(captions.closed).toBe('Section 1 is closed: Stara Morawa and Kletno lose their shortest road.')
     expect(captions.evidence).toBe(
       'Every number traces back to its Copernicus source: EMSR756, GeoEye-1, 2024-09-25.',
     )
     expect(captions.end).toContain(END_CARD.headline)
   })
 
-  test('only the modelled steps are marked simulated', () => {
-    expect(steps.filter((step) => step.simulated).map((step) => step.id)).toEqual(['rebuild', 'compare'])
+  // The closed section is what Copernicus graded; only the rebuild is a model.
+  test('only the modelled step is marked simulated', () => {
+    expect(steps.filter((step) => step.simulated).map((step) => step.id)).toEqual(['rebuild'])
   })
 
   test('a hand-written sample never says Copernicus observed it', () => {
@@ -165,7 +166,7 @@ describe('pitchSteps', () => {
     expect(captions.evidence).toContain('written by hand')
   })
 
-  test('without a destroyed section there is nothing to rebuild, compare or trace', () => {
+  test('without a destroyed section there is nothing to close, rebuild or trace', () => {
     const empty = scenario((s) => {
       s.sections = []
     })

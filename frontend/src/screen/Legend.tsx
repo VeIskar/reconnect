@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import type { Scenario } from '../data/contract.ts'
+import { observation } from '../view/sections.ts'
 
 function Entry({ sample, children }: { sample: ReactNode; children: ReactNode }) {
   return (
@@ -15,38 +17,40 @@ function Line({ kind }: { kind: string }) {
   return <span className={`legend-line legend-line--${kind}`} />
 }
 
-function Group({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="legend__group reveal">
-      <p className="legend__label">{label}</p>
-      <ul role="list" className="legend__entries">
-        {children}
-      </ul>
-    </div>
-  )
-}
-
 type LegendProps = {
+  scenario: Scenario
+  sample: boolean
   layerOn: boolean
-  /** True while a section is picked: its marks join the legend. */
+  /** True while a section is picked: its marks join the key. */
   picked: boolean
-  /** True while the picked section is drawn rebuilt (the legend shows the rebuilt sign). */
+  /** True while the picked section is drawn rebuilt (the key shows the rebuilt sign). */
   restored: boolean
 }
 
 /**
- * What the marks on the map mean, in a quiet panel at its bottom left. Each sample is drawn
- * like the mark itself. The damage rows come and go with the layer.
+ * The map key, the data sources and the rule of the ranking, folded behind one control at
+ * the bottom left of the map. The map labels its own story; this is for whoever asks.
  */
-export function Legend({ layerOn, picked, restored }: LegendProps) {
+export function Legend({ scenario, sample, layerOn, picked, restored }: LegendProps) {
+  const { activations, sensors, dates } = observation(scenario)
+  const product = `Copernicus EMS ${activations.join(', ')}, ${sensors.join(', ')}, ${dates.join(', ')}`
   return (
-    <section aria-label="Map legend" className="legend" data-picked={picked} data-layer={layerOn ? 'on' : 'off'}>
-      {layerOn && (
-        <>
-          <Group label="Damage">
+    <details className="map-key">
+      <summary className="map-key__toggle">Map key and sources</summary>
+      <section aria-label="Map legend" className="legend">
+        {layerOn && (
+          <ul role="list" className="legend__entries">
             <Entry sample={<span className="legend-section">1</span>}>Destroyed: closed</Entry>
             {restored && (
-              <Entry sample={<span className="legend-section legend-section--rebuilt">1</span>}>
+              <Entry
+                sample={
+                  <span className="legend-section legend-section--rebuilt">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#111" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                }
+              >
                 Rebuilt: simulated
               </Entry>
             )}
@@ -57,8 +61,6 @@ export function Legend({ layerOn, picked, restored }: LegendProps) {
               Possibly damaged: open
             </Entry>
             <Entry sample={<Line kind="unobserved" />}>No observation: assumed open</Entry>
-          </Group>
-          <Group label="Places">
             <Entry sample={<span className="legend-dot legend-dot--longer" />}>
               Place with a longer drive
             </Entry>
@@ -70,11 +72,8 @@ export function Legend({ layerOn, picked, restored }: LegendProps) {
                 Place behind the picked section
               </Entry>
             )}
-          </Group>
-        </>
-      )}
-      <div className="legend__group legend__group--base">
-        <p className="legend__label">Map</p>
+          </ul>
+        )}
         <ul role="list" className="legend__entries">
           <Entry sample={<span className="legend-sign">H</span>}>Hospital, the destination</Entry>
           <Entry sample={<span className="legend-dot" />}>Place</Entry>
@@ -82,7 +81,18 @@ export function Legend({ layerOn, picked, restored }: LegendProps) {
           <Entry sample={<Line kind="mid" />}>Local road</Entry>
           <Entry sample={<Line kind="minor" />}>Track</Entry>
         </ul>
-      </div>
-    </section>
+        <div className="map-key__notes">
+          <p>
+            {sample ? 'Sample layer, written by hand. The real one: ' : 'Graded road damage: '}
+            {product}.
+          </p>
+          <p>Roads from OpenStreetMap, residents estimated from the GHSL population grid.</p>
+          <p>
+            Order: residents × minutes saved, plus 60 min for each resident whose road access is
+            restored.
+          </p>
+        </div>
+      </section>
+    </details>
   )
 }

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import type { Basemap, DemoData } from '../data/contract.ts'
+import type { DemoData, LonLat, Place } from '../data/contract.ts'
 import { parseBasemap, parseScenario } from '../data/parse.ts'
 import { specBasemap, specScenario } from '../testing/specExample.ts'
 import { sectionViews } from '../view/sections.ts'
@@ -11,8 +11,8 @@ import {
   midpoint,
   overviewPoints,
   pickedCollection,
-  roadLabels,
-  uprightAngle,
+  placeDetail,
+  sectionTag,
 } from './mapData.ts'
 
 function specData(): DemoData {
@@ -160,11 +160,14 @@ test('each warning gets a dot at the middle of its line', () => {
 })
 
 // Section s-01 of the SPEC example lies at about [16.874, 50.272]; behind it are Stara
-// Morawa at [16.87, 50.26] and Kletno at [16.85, 50.25].
-test('the camera holds the picked section and the places behind it', () => {
-  const [view] = sectionViews(specData().scenario)
+// Morawa at [16.87, 50.26] and Kletno at [16.85, 50.25]. The hospital is the westernmost
+// and northernmost point, so it sets those two edges.
+test('the camera holds the picked section, the places behind it and the hospital', () => {
+  const { scenario } = specData()
+  const [view] = sectionViews(scenario)
+  const target: LonLat = [scenario.target.lon, scenario.target.lat]
 
-  expect(boundsOf(focusPoints(view))).toEqual([16.85, 50.25, 16.874, 50.272])
+  expect(boundsOf(focusPoints(view, target))).toEqual([target[0], 50.25, 16.874, target[1]])
 })
 
 test('the picked source holds the picked section alone, or nothing', () => {
@@ -177,62 +180,34 @@ test('the picked source holds the picked section alone, or nothing', () => {
   expect(pickedCollection(undefined).features).toEqual([])
 })
 
-const namedRoads: Basemap = {
-  type: 'FeatureCollection',
-  features: [
-    {
-      type: 'Feature',
-      properties: { road_class: 'tertiary', name: 'Short tertiary' },
-      geometry: { type: 'LineString', coordinates: [[16.8, 50.3], [16.81, 50.3]] },
-    },
-    {
-      type: 'Feature',
-      properties: { road_class: 'secondary', name: 'Main road' },
-      geometry: {
-        type: 'LineString',
-        coordinates: [[16.7, 50.3], [16.71, 50.3], [16.71, 50.4]],
-      },
-    },
-    {
-      type: 'Feature',
-      properties: { road_class: 'track', name: 'Forest track' },
-      geometry: { type: 'LineString', coordinates: [[16.6, 50.3], [16.9, 50.3]] },
-    },
-    {
-      type: 'Feature',
-      properties: { road_class: 'secondary', name: null },
-      geometry: { type: 'LineString', coordinates: [[16.6, 50.2], [16.9, 50.2]] },
-    },
-  ],
-}
-
-// The names are the basemap's own: a road without a name, or of a class not asked for,
-// gets no label; the label goes on the longest straight stretch of the road.
-test('road names come from the basemap, main roads first, on their longest stretch', () => {
-  const labels = roadLabels(namedRoads, ['secondary', 'tertiary'], 6)
-
-  expect(labels.map((label) => label.name)).toEqual(['Main road', 'Short tertiary'])
-  const [best] = labels[0].spots
-  expect(best.at[0]).toBeCloseTo(16.71)
-  expect(best.at[1]).toBeCloseTo(50.35)
-  expect(Math.abs(best.angle)).toBe(90)
-  // Then the other stretch, then further along each.
-  expect(labels[0].spots[1].angle).toBeCloseTo(0)
-  expect(labels[0].spots).toHaveLength(8)
-  expect(labels[1].spots[0].angle).toBeCloseTo(0)
-  expect(roadLabels(namedRoads, ['secondary', 'tertiary'], 1)).toHaveLength(1)
+const place = (access: Place['access'], minutesAfter: number | null): Place => ({
+  id: 'p',
+  name: 'Kletno',
+  residents: 1240,
+  lon: 16.85,
+  lat: 50.25,
+  minutes_before: 41,
+  minutes_after: minutesAfter,
+  access,
 })
 
-test('a road name is never upside down', () => {
-  expect(uprightAngle([16.8, 50.3], [16.7, 50.3])).toBeCloseTo(0)
-  // Running up and to the right on screen: a negative (anticlockwise) angle.
-  expect(uprightAngle([16.7, 50.3], [16.8, 50.4])).toBeLessThan(0)
-  expect(uprightAngle([16.8, 50.4], [16.7, 50.3])).toBeLessThan(0)
-  for (const angle of [
-    uprightAngle([16.7, 50.4], [16.8, 50.3]),
-    uprightAngle([16.8, 50.3], [16.7, 50.4]),
-  ]) {
-    expect(angle).toBeGreaterThan(-90)
-    expect(angle).toBeLessThanOrEqual(90)
-  }
+// One short line under a place, straight from its fields; none for a place left as it was.
+test('a place says in one line what the flood did to its drive', () => {
+  expect(placeDetail(place('none', null), null)).toBe('Cut off · 1,240 residents')
+  expect(placeDetail(place('longer', 58), null)).toBe('58 min (was 41) · 1,240 residents')
+  expect(placeDetail(place('unchanged', 41), null)).toBeNull()
+})
+
+// Shown rebuilt, a place behind the section says it is reached through it.
+test('behind the section shown rebuilt, a place says it is reached through it', () => {
+  expect(placeDetail(place('none', null), 1)).toBe('Reached through section 1')
+})
+
+// The tag names the section as the list does, by the place before the first comma.
+test('the story tag names the section by the place before its first comma', () => {
+  expect(sectionTag('Stronie Slaskie, junction of the roads to Stara Morawa and Kletno')).toBe(
+    'Stronie Slaskie · road destroyed',
+  )
+  expect(sectionTag('Radochow')).toBe('Radochow · road destroyed')
+  expect(sectionTag('')).toBe('Road destroyed')
 })

@@ -1,12 +1,10 @@
 import { whole } from '../view/format.ts'
 import type { SectionView } from '../view/sections.ts'
-import { SampleTag } from './SampleTag.tsx'
 
 type SectionListProps = {
   /** In `rank` order. */
   sections: SectionView[]
   pickedSectionId: string | null
-  sample: boolean
   onPick: (sectionId: string) => void
 }
 
@@ -29,7 +27,10 @@ function SectionName({ name }: { name: string }) {
   if (comma < 0) return <span className="section-pick__name">{name}</span>
   return (
     <span className="section-pick__name">
-      <span className="section-pick__destination">{name.slice(0, comma + 1)} </span>
+      <span className="section-pick__destination">
+        {name.slice(0, comma)}
+        <span className="sr-only">,</span>{' '}
+      </span>
       <span className="section-pick__via">{name.slice(comma + 1).trimStart()}</span>
     </span>
   )
@@ -38,21 +39,18 @@ function SectionName({ name }: { name: string }) {
 /**
  * M2 and demo click 3: every destroyed section, first the one whose rebuilding gives most.
  * The order and the numbers are the file's; nothing is sorted or added up here. The first
- * row is drawn larger, since it is the answer to "which road first". The line under the
- * heading states the rule of the ranking (SPEC.md "Data contract"), because a row with
- * fewer residents can stand above one with more.
+ * row is drawn larger, since it is the answer to "which road first". The rule of the ranking
+ * (SPEC.md "Data contract") is stated in the map key, one click away.
  */
-export function SectionList({ sections, pickedSectionId, sample, onPick }: SectionListProps) {
+export function SectionList({ sections, pickedSectionId, onPick }: SectionListProps) {
   return (
     <section aria-labelledby="sections-heading" className="sections reveal">
       <div className="sections__head">
         <h2 id="sections-heading" className="eyebrow">
-          Destroyed road sections <SampleTag show={sample} />
+          Destroyed road sections
         </h2>
-        <p className="sections__cue">
-          {pickedSectionId === null
-            ? 'Pick a section to simulate its rebuild.'
-            : 'Pick another section to compare.'}
+        <p className="sections__why">
+          Ranked by people helped: getting someone's road back counts more than a shorter drive.
         </p>
       </div>
       <ol role="list" aria-labelledby="sections-heading" className="sections__list">
@@ -73,29 +71,23 @@ export function SectionList({ sections, pickedSectionId, sample, onPick }: Secti
                 </span>
                 <span className="section-pick__body">
                   <SectionName name={section.name} />
-                  <span className="section-pick__gain">
-                    <strong>{whole(gain.minutes_saved_mean)}</strong> min shorter for{' '}
-                    <strong>{whole(gain.residents_shorter_drive)}</strong> estimated residents
-                  </span>
                   {gain.residents_access_restored > 0 && (
                     <span className="section-pick__restore">
                       Road access restored for {whole(gain.residents_access_restored)} estimated
                       residents
                     </span>
                   )}
+                  <span className="section-pick__gain">
+                    <strong>{whole(gain.minutes_saved_mean)}</strong> min shorter for{' '}
+                    <strong>{whole(gain.residents_shorter_drive)}</strong> estimated residents
+                  </span>
                 </span>
-                {/* Last in the text, so the row still reads rank, name, gain; drawn on top. */}
-                {first && <span className="section-pick__first">Rebuild first</span>}
                 <Chevron />
               </button>
             </li>
           )
         })}
       </ol>
-      <p className="sections__rule">
-        Order: residents × minutes saved, plus 60 min for each resident whose road access is
-        restored.
-      </p>
     </section>
   )
 }

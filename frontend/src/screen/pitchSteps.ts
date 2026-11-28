@@ -4,9 +4,9 @@ import type { Scenario } from '../data/contract.ts'
 import { demoReducer, type DemoAction, type DemoState } from '../state/demoState.ts'
 import { whole } from '../view/format.ts'
 import { isSampleData, titleWithoutSampleMark, type SectionView } from '../view/sections.ts'
-import type { CompareMode } from './RebuildEffect.tsx'
+import type { CompareMode } from './AnswerBar.tsx'
 
-/** Which state of the picked section the map shows; 'compare' is the two-sided view. */
+/** Which state of the picked section the map shows: after the flood or rebuilt. */
 export type { CompareMode }
 
 /** Where a step puts the app, whatever state the app is in when the step starts. */
@@ -18,7 +18,7 @@ export type PitchStepId =
   | 'damage'
   | 'ranking'
   | 'rebuild'
-  | 'compare'
+  | 'closed'
   | 'evidence'
   | 'end'
 
@@ -221,6 +221,16 @@ export function pitchSteps(scenario: Scenario, sections: SectionView[]): PitchSt
     const trace = `${source.activation}, ${source.sensor}, ${source.acquired.slice(0, 10)}`
     steps.push(
       {
+        id: 'closed',
+        name: 'After the flood',
+        kind: 'caption',
+        caption: `Section ${top.section.rank} is closed: ${top.places.map((place) => place.name).join(' and ') || 'the places behind it'} lose their shortest road.`,
+        simulated: false,
+        pointsAtBoard: false,
+        target: onTop,
+        mode: 'after',
+      },
+      {
         id: 'rebuild',
         name: 'The rebuild',
         kind: 'caption',
@@ -229,16 +239,6 @@ export function pitchSteps(scenario: Scenario, sections: SectionView[]): PitchSt
         pointsAtBoard: false,
         target: onTop,
         mode: 'rebuilt',
-      },
-      {
-        id: 'compare',
-        name: 'Compare',
-        kind: 'caption',
-        caption: 'Drag the line: after the flood on the left, rebuilt on the right (simulated).',
-        simulated: true,
-        pointsAtBoard: false,
-        target: onTop,
-        mode: 'compare',
       },
       {
         id: 'evidence',
