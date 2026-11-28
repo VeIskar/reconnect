@@ -22,4 +22,6 @@
   stopped at the stop condition on branch `data-track`: code, tests (rules on hand-made graphs)
   and scenario.json exist, gate data green, but 37 of 38 sections give zero benefit when rebuilt
   alone (chains and off-network tracks) / next: the humans choose a rule (PROGRESS.data.md "Stop
-  condition T-07", options A to C) / blocker: rule decision.
+  condition T-07", options A to D) / blocker: rule decision. PR #3 merged on 2026-11-28 with
+  the SPEC rules as written; until the integrator picks a rule, the pitch uses "first repair"
+  (N10 = 1).

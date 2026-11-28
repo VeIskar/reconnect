@@ -15,7 +15,15 @@ acceptance.spec.ts stops at the first screen step (no "Copernicus damage layer" 
 the same state as after T-01; this branch changes no file in frontend/ or backend/.
 The whole pipeline reruns from data/raw to identical outputs (sha256 checked).
 
-## Morning: what to commit, in this order
+2026-11-28 12:55, after PR #3 was merged (team plan of 28 November, role B, backend and data):
+branch data-track at main d93b74a plus the changes below, not committed. Real files checked
+behind the API; Czech border checked and pinned by tests; two empty warning lines fixed; slot
+values for the pitch below ("Report for the team"). The T-07 rule question stays with the
+integrator; scenario.json follows the SPEC rules as written. `bash scripts/gate.sh all`: GATE
+PASS (data 56 tests). `npm run test:e2e`: 2 passed, 1 failed, unchanged: main has no damage
+layer control until PR #2 is merged.
+
+## Night run commits (done: committed by hand, merged to main in PR #3)
 
 Each commit passes `bash scripts/gate.sh data` on its own (later tasks only read earlier files).
 The file lists in "Log" below are superseded by this table.
@@ -50,6 +58,56 @@ Three numbers from the real scenario.json (valid only after the rule decision):
 - 140 estimated residents (Kletno) drive 3 minutes longer, 49 instead of 46:
   `summary.residents_longer_drive`, `summary.extra_minutes_mean`, and `minutes_before`,
   `minutes_after` of place p-009.
+
+## Report for the team (2026-11-28 12:55)
+
+What was asked of the data track, and the answer:
+
+| Check | Result | Evidence |
+| ----- | ------ | -------- |
+| T-03 to T-07 complete, one pipeline | yes; no second implementation. T-07 rule question open (options A to D) | PR #3, "Stop condition T-07" |
+| real files behind the API | `RECONNECT_DATA_DIR=data/processed`: `/api/scenario` 200 `application/json`, `/api/basemap` 200 `application/geo+json`, both byte for byte the files (sha256 8663f0acea54, f51e58a6b5a6) | run on port 8231, 2026-11-28 |
+| roads through Czechia | the graph holds 40.5 km of Czech-side road in 9 fragments, cut where the extract ends; one fragment (Bila Voda, 4.0 km, 7 km from the valley) joins Polish roads at 3 gates. Without any Czech road, and with straight 70 km/h links between all 7 gates, no drive minute changes; a link would need more than 90 km/h in a straight line to change one. Nowy Gieraltow and Bielice sit on an 11 km road island with no road to the border | `python -m pipeline.border`, data/interim/border.json, tests/test_t06_border.py |
+| geometry and names on real data | sections: 29 LineString, 9 MultiLineString (branching runs, cannot be one line without changing the SPEC section rule); warnings and the unobserved road: LineString; every name non-empty. The web-track parser stops at `sections[5].geometry` (s-005, MultiLineString). Two warnings had empty coordinates (3 mm EMS lines): fixed, 714 warnings now | sample records below; tests in test_t04 and test_t07 |
+| model assumptions of SPEC | Destroyed closed; Damaged and Possibly damaged open and shown as warnings; unassessed roads open and labelled "no observation"; residents are GHSL estimates | DECISIONS.md "Event: data" |
+| ranking formula | score = `residents_shorter_drive` x `minutes_saved_mean` + `residents_access_restored` x 60, as in SPEC (the team plan calls the last field `residents_regained_access`; SPEC and the file say `residents_access_restored`). The 60 is a weight, not a travel time. 1 of 38 sections scores above 0 (s-037, 140 x 3 = 420); the other 37 tie at 0 and are ordered by id. s-010 and s-013 are a double cut: each alone restores nobody, both together restore 410 | tests/test_t07_scenario.py |
+
+Sections with a benefit when rebuilt alone (N10): 1. So the pitch says "first repair", not
+"repair queue", and does not promise that every repair helps.
+
+Slot values for PITCH.md (PR #1), all from data/processed/scenario.json unless said otherwise:
+
+| Slot | Value | Field | How to say it |
+| ---- | ----- | ----- | ------------- |
+| N1 | 140 | `summary.residents_longer_drive` | "an estimated 140 residents" (Kletno) |
+| N2 | 3 | `summary.extra_minutes_mean` | "3 minutes longer" (46 to 49); small, so lead with N3 |
+| N3 | 410 | `summary.residents_no_road_access` | "an estimated 410 residents had no road route to the hospital" (Nowy Gieraltow 340, Bielice 70); a model result: only Destroyed sections are closed. The Czech roads near the valley are in the graph and change nothing, so "on the Polish side" is not needed |
+| N4 | 52 | `sections[0].length_m` (s-037 "Stara Morawa, bridge") | "52 metres of road" |
+| N5 | 140 | `sections[0].if_rebuilt.residents_shorter_drive` | |
+| N6 | 0 | `sections[0].if_rebuilt.residents_access_restored` | 0, so say minutes: "140 residents drive 3 minutes less" (`minutes_saved_mean` 3) |
+| N7 | 22 | rank of s-021 (1,512 m, the longest) | do not say it: rank 22 only reflects the id order among 37 sections tied at 0. True sentence instead: "the longest destroyed section, 1.5 km in Stronie Slaskie, gives no shorter drive when rebuilt alone" |
+| N8 | GeoEye-1, 25 September 2024, 09:59 | `sources[ems-aoi19-gra-monit01].sensor`, `.acquired` | both products use the same image date |
+| N9 | 38 | length of `sections` | 4,818 m in total |
+| N10 | 1 | sections with a non-zero `if_rebuilt` | below 3: "first repair" wording |
+| V1 | 5 to 16% shorter than the OSRM demo router on 3 held-out places | data/fixtures/reference_drive_times.json | Skrzynka 26 vs 27.3, Orlowiec 37 vs 43.2, Konradow 31 vs 37.0 min |
+
+Not in the file, so not a slot: "rebuilding s-010 and s-013 together gives 410 residents their
+road back" comes from the pair check of "Stop condition T-07" and needs rule A to be on screen.
+
+Limits to say when asked: OSM network of 1 January 2024; tracks, service roads and forest roads
+are not routed; one-way streets ignored; average speeds per road class; GHSL 2020 is a model;
+Copernicus grading covers AOI18 and AOI19 only; the target hospital's state on 23 to 26
+September is not confirmed (Requests).
+
+Sample records for web (real, from scenario.json):
+
+```json
+{"id": "s-037", "rank": 1, "name": "Stara Morawa, bridge", "grade": "Destroyed", "length_m": 52, "source_id": "ems-aoi19-gra-monit01", "place_ids": ["p-009"], "if_rebuilt": {"residents_shorter_drive": 140, "minutes_saved_mean": 3, "residents_access_restored": 0}, "geometry": {"type": "LineString", "coordinates": [[16.890149, 50.271623], [16.890142, 50.271607], [16.890108, 50.271574], [16.890068, 50.271553], [16.890028, 50.27154], [16.889991, 50.271531], [16.88994, 50.271526], [16.8899, 50.271528], [16.889803, 50.271541], [16.889512, 50.271616]]}}
+{"id": "s-009", "rank": 10, "name": "Stary Gieraltow, local road 0.7 km south-east", "grade": "Destroyed", "length_m": 56, "source_id": "ems-aoi19-gra-monit01", "place_ids": [], "if_rebuilt": {"residents_shorter_drive": 0, "minutes_saved_mean": 0, "residents_access_restored": 0}, "geometry": {"type": "MultiLineString", "coordinates": [[[16.935644, 50.307142], [16.935548, 50.307258], [16.935524, 50.307298]], [[16.935644, 50.307142], [16.935597, 50.30713]], [[16.935936, 50.306908], [16.935837, 50.306983], [16.935644, 50.307142]]]}}
+```
+
+MultiLineString sections: s-005, s-009, s-010, s-013, s-017, s-021 (89 parts), s-028, s-030,
+s-032. The overview of the real files has 60,227 points (basemap 60,194 plus scenario places).
 
 ## Stop condition T-07 (2026-11-28 01:20)
 
@@ -135,6 +193,18 @@ named in the task files). Goal: real data/processed/scenario.json and basemap.ge
   tool, not shipped; ask a mentor whether the rules care.
 - data -> web (map): 9 of 38 section geometries are MultiLineString (a run of Destroyed
   segments that branches); the sample fixture has only LineString. Draw both types.
+- data -> web, lead (frontend/src/data/parse.ts on web-track, 2026-11-28): the parser rejects the
+  real scenario at `sections[5].geometry` (s-005, MultiLineString). Proposal: accept LineString
+  and MultiLineString for sections (GeoJSON allows both; contract.ts already types basemap
+  MultiLineString), draw every part, and take the map focus from all parts. The data side cannot
+  give one LineString for a branching run without changing the SPEC section rule. Needs the
+  integrator's yes; the data test that pins the format is in tests/test_t07_scenario.py. Sample
+  records: "Report for the team".
+- data -> web (frontend/src/map/mapData.ts boundsOf, 2026-11-28): the overview of the real files
+  has 60,227 points; boundsOf spreads them into Math.min and Math.max. It ran in Node 24, but
+  that is close to the argument limit of some browsers; the planned fix stands.
+- data -> lead, business (PITCH.md slots, 2026-11-28): values and wording in "Report for the
+  team". N10 = 1, so "first repair"; do not say N7 (an artefact of the tie order).
 
 ## Evidence
 
@@ -146,8 +216,11 @@ named in the task files). Goal: real data/processed/scenario.json and basemap.ge
 - 2026-11-28 T-06: drive minutes before the flood, ours vs OSRM demo router on places not used
   to choose the speeds: Skrzynka 26 vs 27.3, Orlowiec 37 vs 43.2, Konradow 31 vs 37.0
   (data/fixtures/reference_drive_times.json).
-- 2026-11-28 T-04: 38 destroyed sections (4.8 km), 234 Damaged and 482 Possibly damaged
+- 2026-11-28 T-04: 38 destroyed sections (4.8 km), 233 Damaged and 481 Possibly damaged
   warning lines, Copernicus EMS EMSR756, GeoEye-1, 25 September 2024.
+- 2026-11-28 border check: the road graph includes 40.5 km of Czech road near the valley; with
+  no Czech road and with straight 70 km/h links between all 7 border gates, no drive minute
+  changes (data/interim/border.json).
 
 ## Log
 
@@ -194,3 +267,8 @@ named in the task files). Goal: real data/processed/scenario.json and basemap.ge
   close one edge, tests now pin each rule (9 injected faults, all caught), section names
   (bridge from OSM, road type by importance, distance and direction instead of "(11)"). The
   stop condition stands (37 of 38 zero alone) / next: humans choose A to D / blocker: rule.
+- 2026-11-28 12:55 after the PR #3 merge (team plan, role B): API checked on the real files;
+  Czech border check added (pipeline/border.py, interim/border.json, 3 tests, seen red first);
+  two empty warning lines dropped (3 tests, seen red first; 714 warnings, sections and summary
+  unchanged); slot values and sample records written / next: the integrator decides the
+  section geometry contract and the T-07 rule; T-11 with web / blocker: none for data.
