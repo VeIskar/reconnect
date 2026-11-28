@@ -1,17 +1,715 @@
 @import 'tailwindcss';
 
+/* Direction and reasons: DESIGN.md. The map canvas keeps a copy of the `map-*` values in
+   src/map/mapStyle.ts, because WebGL cannot read custom properties. */
 @theme {
-  --color-page: #ffffff;
-  --color-ink: #111827;
-  --color-action: #1d4ed8;
+  --color-page: #070c14;
+  --color-surface: #0f1724;
+  --color-raised: #162132;
+  --color-rule: #26344a;
+  --color-ink: #f2f6fb;
+  --color-ink-soft: #b9c5d6;
+  --color-ink-mute: #93a2b8;
+  --color-action: #7cc0ff;
+  --color-action-ink: #06182b;
+  --color-sample: #ff8fd0;
+  --color-sample-ink: #2b0a1e;
+  --color-map-ground: #0a111c;
+  --color-map-road-major: #c3cfde;
+  --color-map-road-mid: #8796ab;
+  --color-map-road-minor: #7384a0;
+  --color-destroyed: #ff5d55;
+  --color-destroyed-ink: #1a0605;
+  --color-warning: #ffb224;
+  --color-unobserved: #a5a9f2;
+  --color-picked: #2ee6c5;
+  --color-picked-ink: #04211c;
+
+  --font-sans: ui-sans-serif, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* The whole interface is sized in rem, so one number scales it: 16 px on a 1280 px window,
+   22 px on a full HD projector. Whole pixels only, so the masthead and with it the map
+   canvas never start on a fraction of a pixel. The map reads this size for its own lines. */
+html {
+  color-scheme: dark;
+  font-size: clamp(16px, round(down, calc(4px + 0.9375vw), 1px), 24px);
 }
 
 body {
   background-color: var(--color-page);
   color: var(--color-ink);
+  font-family: var(--font-sans);
 }
 
 :focus-visible {
   outline: 3px solid var(--color-action);
   outline-offset: 2px;
+}
+
+/* A fixed height in whole pixels. The map canvas starts right under it; on a fraction of a
+   pixel the browser has to resample the canvas, which softens every line of the map (and in
+   headless Chromium dropped part of a dashed one). */
+.masthead {
+  box-sizing: content-box;
+  height: 5rem;
+}
+
+/* The screen is shown complete or not at all: until the map has drawn its first frame the
+   layout keeps its size (the map needs it to measure itself) but stays out of sight. */
+.screen[data-settled='false'] {
+  visibility: hidden;
+}
+
+/* --- Map ------------------------------------------------------------------------------ */
+
+.valley-map,
+.valley-map__canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.valley-map {
+  position: relative;
+  /* The markers carry a z-index among themselves. Without a stacking context of its own the
+     map would let them climb over the panels that lie on top of it. */
+  isolation: isolate;
+  background-color: var(--color-map-ground);
+}
+
+.valley-map .maplibregl-canvas:focus-visible {
+  outline: 3px solid var(--color-action);
+  outline-offset: -3px;
+}
+
+.valley-map__failure {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  max-width: 34rem;
+  margin: auto;
+  padding: 2rem;
+  text-align: center;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  color: var(--color-ink-soft);
+}
+
+/* The scale bar of MapLibre, restyled for the dark map and lifted clear of the legend. */
+.valley-map .maplibregl-ctrl-bottom-right {
+  right: 0.375rem;
+  bottom: 6.25rem;
+}
+
+.valley-map .maplibregl-ctrl-scale {
+  border-color: var(--color-ink-soft);
+  background-color: var(--color-map-ground);
+  color: var(--color-ink-soft);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+}
+
+/* Markers only label the map. They never take the pointer, so dragging the map works the
+   same over a name as over empty ground. */
+.valley-map .maplibregl-marker {
+  pointer-events: none;
+  font-family: var(--font-sans);
+}
+
+/* Which marker lies over which: places at the bottom, the hospital on top. */
+.map-level-1 {
+  z-index: 1;
+}
+
+.map-level-2 {
+  z-index: 2;
+}
+
+.map-level-3 {
+  z-index: 3;
+}
+
+.map-level-4 {
+  z-index: 4;
+}
+
+.map-level-6 {
+  z-index: 6;
+}
+
+.map-level-5 {
+  z-index: 5;
+}
+
+/* Names sit on the canvas, over roads of any brightness. Each letter has an outline in the
+   ground colour, the halo of a printed map: a road behind a name stays one unbroken line
+   and the letters stay clear of it. A plate behind the name would cut the road, and on
+   this map a cut road means damage. */
+.map-place,
+.map-target {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--color-ink);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.3125rem var(--color-map-ground);
+}
+
+.map-place__text,
+.map-target__name {
+  padding: 0 0.3125rem;
+}
+
+/* The marker is anchored by its top left corner. The label is pulled back by half a dot and
+   half a line, so the centre of the dot sits on the coordinate and the name beside it,
+   however many lines of detail hang below. */
+.map-place {
+  align-items: flex-start;
+  gap: 0.1875rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.1875rem;
+  /* Whole pixels: on half a pixel the browser draws the name sharp at first and soft after
+     the marker has been moved in the document, which happens whenever a section is picked. */
+  translate: round(-0.4375rem, 1px) round(-0.59375rem, 1px);
+}
+
+.map-place__text {
+  display: grid;
+}
+
+.map-place__detail {
+  margin-top: 0.125rem;
+  color: var(--color-ink-soft);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.map-place[data-behind-picked='true'] .map-place__name {
+  font-weight: 700;
+}
+
+.map-place__dot {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-top: 0.15625rem;
+  border: 3px solid var(--color-map-ground);
+  border-radius: 50%;
+  background-color: var(--color-ink);
+  box-shadow: 0 0 0 1.5px var(--color-ink-mute);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+/* With the layer on, a place shows what the flood did to its drive. The two states differ
+   in shape as well as in colour: a filled dot against a ring. The summary numbers in the
+   panel carry the same two marks. */
+.valley-map[data-layer='on'] .map-place[data-access='longer'] .map-place__dot {
+  border-color: var(--color-warning);
+  background-color: var(--color-warning);
+  box-shadow: 0 0 0 2px var(--color-map-ground);
+}
+
+.valley-map[data-layer='on'] .map-place[data-access='none'] .map-place__dot,
+.figure-mark[data-mark='none'],
+.legend-dot.legend-dot--none {
+  border-color: var(--color-destroyed);
+  background: var(--color-destroyed) linear-gradient(var(--color-ink), var(--color-ink)) center / 58%
+    22% no-repeat;
+  box-shadow: 0 0 0 2px var(--color-map-ground);
+}
+
+.valley-map[data-layer='on'] .map-place[data-access='none'] .map-place__dot {
+  width: 1.0625rem;
+  height: 1.0625rem;
+  margin-top: 0.0625rem;
+  margin-left: -0.09375rem;
+}
+
+/* A destroyed section is a few hundred metres: on the valley view its line is a few pixels,
+   so the badge is what the eye finds. The number is the section's rank. The badge stands
+   beside the road, at the end of a short lead: the destroyed line and whatever lies next to
+   it stay in view, and place names, which run to the right of their dots, are left alone. */
+.map-section {
+  display: flex;
+  align-items: center;
+  transition:
+    opacity 260ms var(--ease-out) 200ms,
+    transform 260ms var(--ease-out) 200ms;
+  transform-origin: 100% 50%;
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+.map-section__badge {
+  display: grid;
+  place-items: center;
+  min-width: 1.875rem;
+  height: 1.875rem;
+  padding: 0 0.4375rem;
+  border-radius: 999px;
+  background-color: var(--color-destroyed);
+  box-shadow: 0 0 0 3px var(--color-map-ground);
+  color: var(--color-destroyed-ink);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.map-section__lead {
+  width: 1rem;
+  height: 0.1875rem;
+  background-color: var(--color-destroyed);
+  box-shadow: 0 0 0 1.5px var(--color-map-ground);
+}
+
+/* The picked section and the places behind it wear the colour of the rebuild panel. */
+.map-section[data-picked='true'] {
+  transform: scale(1.15);
+  transition: transform 200ms var(--ease-out);
+}
+
+.map-section[data-picked='true'] .map-section__badge {
+  box-shadow:
+    0 0 0 3px var(--color-map-ground),
+    0 0 0 6px var(--color-picked);
+}
+
+.valley-map[data-layer='on'] .map-place[data-behind-picked='true'] .map-place__dot {
+  box-shadow:
+    0 0 0 2px var(--color-map-ground),
+    0 0 0 4.5px var(--color-picked);
+}
+
+.map-unobserved {
+  margin-bottom: 0.625rem;
+  padding: 0.1875rem 0.625rem;
+  border: 1.5px dashed var(--color-unobserved);
+  border-radius: 999px;
+  background-color: var(--color-map-ground);
+  color: var(--color-unobserved);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  transition: opacity 260ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.map-target {
+  gap: 0.3125rem;
+  margin-left: -1rem;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.map-target__sign {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  background-color: var(--color-ink);
+  box-shadow:
+    0 0 0 3px var(--color-map-ground),
+    0 0 0 4.5px var(--color-ink-mute);
+  color: #0b2a55;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1;
+  -webkit-text-stroke: 0;
+}
+
+/* --- Legend: each sample is drawn like the thing it stands for on the map --------------- */
+
+.legend-sign {
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 0.3125rem;
+  background-color: var(--color-ink);
+  color: #0b2a55;
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.legend-dot {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 3px solid var(--color-surface);
+  border-radius: 50%;
+  background-color: var(--color-ink);
+  box-shadow: 0 0 0 1.5px var(--color-ink-mute);
+}
+
+.legend-dot--longer {
+  border-color: var(--color-warning);
+  background-color: var(--color-warning);
+  box-shadow: none;
+}
+
+.legend-dot--none {
+  box-shadow: none;
+}
+
+.legend-dot--behind {
+  border-color: var(--color-surface);
+  background-color: var(--color-surface);
+  box-shadow: 0 0 0 2.5px var(--color-picked);
+}
+
+/* The warning sign of the map: filled for Damaged, an outline for Possibly damaged. */
+.legend-warning {
+  position: relative;
+  width: 1.0625rem;
+  height: 0.9375rem;
+  background-color: var(--color-warning);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.legend-warning--possible::after {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-surface);
+  clip-path: polygon(50% 38%, 76% 84%, 24% 84%);
+  content: '';
+}
+
+.legend-line {
+  width: 1.75rem;
+  border-top-style: solid;
+}
+
+.legend-line--major {
+  border-top-width: 4px;
+  border-top-color: var(--color-map-road-major);
+}
+
+.legend-line--mid {
+  border-top-width: 3px;
+  border-top-color: var(--color-map-road-mid);
+}
+
+.legend-line--minor {
+  border-top-width: 2px;
+  border-top-style: dashed;
+  border-top-color: var(--color-map-road-minor);
+}
+
+.legend-section {
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  background-color: var(--color-destroyed);
+  color: var(--color-destroyed-ink);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.legend-line--unobserved {
+  border-top-width: 4px;
+  border-top-style: dashed;
+  border-top-color: var(--color-unobserved);
+}
+
+/* --- Sample data ----------------------------------------------------------------------
+   Every block of numbers and the map itself carry the mark while the scenario is the
+   hand-written fixture, so no part of the screen can pass for real data on its own. */
+
+.sample-tag,
+.map-sample-mark {
+  border: 1.5px solid var(--color-sample);
+  border-radius: 999px;
+  color: var(--color-sample);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sample-tag {
+  display: inline-block;
+  margin-left: 0.375rem;
+  padding: 0 0.4375rem;
+  font-size: 0.75rem;
+  vertical-align: 0.0625rem;
+}
+
+/* Level with the scale bar and clear of both strips, so it is on the map in every state. */
+.map-sample-mark {
+  position: absolute;
+  bottom: 6.25rem;
+  left: 1rem;
+  padding: 0.125rem 0.625rem;
+  background-color: var(--color-map-ground);
+  font-size: 0.875rem;
+}
+
+/* --- Panel ---------------------------------------------------------------------------- */
+
+.panel-heading {
+  color: var(--color-ink-mute);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.layer-switch {
+  transition:
+    border-color 160ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.layer-switch:active {
+  transform: scale(0.985);
+}
+
+.layer-switch[aria-checked='true'] {
+  border-color: var(--color-action);
+}
+
+/* The state is the position of the thumb and the word beside it; the colour only agrees. */
+.layer-switch__track {
+  flex: none;
+  width: 3.5rem;
+  height: 2rem;
+  padding: 0.1875rem;
+  border: 1.5px solid var(--color-ink-mute);
+  border-radius: 999px;
+  background-color: var(--color-surface);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.layer-switch__thumb {
+  display: block;
+  width: 1.4375rem;
+  height: 1.4375rem;
+  border-radius: 50%;
+  background-color: var(--color-ink-soft);
+  transition:
+    transform 200ms var(--ease-out),
+    background-color 160ms ease;
+}
+
+.layer-switch[aria-checked='true'] .layer-switch__track {
+  border-color: var(--color-action);
+  background-color: var(--color-action);
+}
+
+.layer-switch[aria-checked='true'] .layer-switch__thumb {
+  background-color: var(--color-action-ink);
+  transform: translateX(1.5rem);
+}
+
+.figure-mark {
+  flex: none;
+  width: 0.8125rem;
+  height: 0.8125rem;
+  margin-top: 0.1875rem;
+  border-radius: 50%;
+}
+
+.figure-mark[data-mark='longer'] {
+  background-color: var(--color-warning);
+}
+
+.figure-mark[data-mark='picked'] {
+  background-color: var(--color-picked);
+}
+
+/* One destroyed section in the ranked list. The badge is the one the map shows. */
+.section-pick {
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.section-pick:active {
+  transform: scale(0.985);
+}
+
+.section-pick[aria-pressed='true'] {
+  border-color: var(--color-picked);
+  background-color: color-mix(in srgb, var(--color-picked) 9%, var(--color-raised));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .section-pick:hover {
+    border-color: var(--color-ink-mute);
+  }
+
+  .section-pick[aria-pressed='true']:hover {
+    border-color: var(--color-picked);
+  }
+}
+
+.section-pick__rank {
+  display: grid;
+  place-items: center;
+  min-width: 1.875rem;
+  height: 1.875rem;
+  padding: 0 0.4375rem;
+  border-radius: 999px;
+  background-color: var(--color-destroyed);
+  color: var(--color-destroyed-ink);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.section-pick[aria-pressed='true'] .section-pick__rank {
+  box-shadow:
+    0 0 0 2px var(--color-raised),
+    0 0 0 4.5px var(--color-picked);
+}
+
+.rebuild-effect {
+  border-top: 3px solid var(--color-picked);
+}
+
+/* The next step of the flow, so it must not hide on the dark strip. */
+.primary-button {
+  background-color: var(--color-action);
+  color: var(--color-action-ink);
+  transition: transform 160ms var(--ease-out);
+}
+
+.primary-button:active {
+  transform: scale(0.97);
+}
+
+.panel-heading--strong {
+  font-size: 1rem;
+}
+
+/* The secondary button: "Close". */
+.quiet-button {
+  background-color: var(--color-raised);
+  transition:
+    border-color 160ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.quiet-button:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quiet-button:hover {
+    border-color: var(--color-ink-mute);
+  }
+}
+
+/* The evidence card is a sheet on the right edge: it covers the list, not the map, so the
+   section it speaks about stays in view beside it. */
+.evidence-card {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(27rem, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-left: 1px solid var(--color-rule);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 260ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+}
+
+.evidence-card::backdrop {
+  background-color: rgb(7 12 20 / 0.4);
+}
+
+/* --- Motion ---------------------------------------------------------------------------
+   What the layer brings in arrives with a short fade and a small rise, so the change reads
+   as one event. Nothing here delays a number: the text is in place from the first frame. */
+
+.reveal {
+  transition:
+    opacity 260ms var(--ease-out),
+    transform 260ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Reduced motion keeps the fades, which say that something changed, and drops every
+   movement: no rise, no growth, no sliding thumb, no press. */
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .map-section {
+    transition: opacity 200ms linear;
+
+    @starting-style {
+      transform: none;
+    }
+  }
+
+  .evidence-card {
+    transition: opacity 200ms linear;
+
+    @starting-style {
+      transform: none;
+    }
+  }
+
+  .layer-switch,
+  .layer-switch__thumb,
+  .section-pick,
+  .quiet-button,
+  .primary-button {
+    transition: none;
+  }
+
+  .layer-switch:active,
+  .section-pick:active,
+  .quiet-button:active,
+  .primary-button:active {
+    transform: none;
+  }
+
+  .map-section[data-picked='true'] {
+    transform: none;
+  }
 }

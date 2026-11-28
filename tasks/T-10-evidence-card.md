@@ -14,4 +14,6 @@
 - Evidence to save: `evidence/t-10-evidence-card.png`.
 - Review: gate only
 - Depends on: T-09.
-- Handoff (fill when you stop: state, next step, blocker):
+- Handoff (fill when you stop: state, next step, blocker): done 2026-11-28 in worktree
+  `../reconnect-web` on branch `web-track`, gate web green, `npm run test:e2e` shows
+  `3 passed`, not committed / next: lead merges and runs T-11 / blocker: none.

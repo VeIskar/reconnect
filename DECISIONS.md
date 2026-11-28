@@ -120,6 +120,12 @@ The pipeline runs offline before the demo; none of its packages ships in the pro
 
 (frontend dependencies and choices go here)
 
+- maplibre-gl 6 (2026-11-28): draws the valley map from the two API documents as GeoJSON
+  sources, so there are no online tiles; the style is written in the code with no `glyphs` and
+  no `sprite`, and every label is an HTML marker, so the map asks the network for nothing.
+  Chosen over hand-drawn SVG because the real basemap is a whole road network (pan, zoom and
+  camera moves come for free). BSD-3-Clause.
+
 ## Event: api
 
 (backend dependencies and choices go here)
