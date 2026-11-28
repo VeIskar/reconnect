@@ -62,6 +62,12 @@ An item that answers no part of the problem moves to "Later".
 Power grid module. A language model in the product. Live computation: every number is computed
 before the demo and read from a file. Login and accounts. Live satellite processing.
 
+One exception, agreed on 2026-11-28: the Civil Support Planner at `/planner/index.html` is a
+concept preview, not a Must. It does demo arithmetic in the browser on values the user sets,
+over a snapshot of the real files, and labels every number as observed, estimate, mapped, model,
+assumed or calculated. Its screen says "Illustrative planning scenario, not an operational
+forecast". Every real number it shows has a row in data/MANIFEST.md.
+
 ## Quality targets (3 to 5, each with a number and the way it is checked)
 
 - Clarity: 2 of 2 people outside the team name the top section and its residents within 30 s
@@ -121,9 +127,20 @@ Numbers and names below are illustrative until the pipeline has run. The two sou
   "unobserved": [
     { "id": "u-01", "name": "Ladek-Zdroj to Klodzko", "label": "no observation",
       "geometry": { "type": "LineString", "coordinates": [[16.86, 50.35], [16.66, 50.43]] } }
-  ]
+  ],
+  "repair_plans": {
+    "all_sections": { "repairs": 1, "length_m": 140,
+      "effect": { "residents_shorter_drive": 620, "minutes_saved_mean": 14, "residents_access_restored": 60 } },
+    "plans": [
+      { "repairs": 1, "section_ids": ["s-01"], "length_m": 140, "place_ids": ["p-017", "p-021"],
+        "effect": { "residents_shorter_drive": 620, "minutes_saved_mean": 14, "residents_access_restored": 60 } }
+    ]
+  }
 }
 ```
+
+A section's `geometry` is a LineString, or a MultiLineString where its run of Destroyed
+segments branches. Warnings and unobserved roads are LineStrings.
 
 ## Data contract
 
@@ -157,6 +174,16 @@ Rules of the computation, fixed here so the number can be defended:
 - `rank` orders sections by score, largest first. A resident whose road access is restored
   counts as 60 saved minutes: score = `residents_shorter_drive` × `minutes_saved_mean` +
   `residents_access_restored` × 60. For `s-01` above: 620 × 14 + 60 × 60 = 12,280.
+- A repair plan answers "with k repairs, which sections together give the most". Plan k is the
+  set of k Destroyed sections whose joint reopening, with every other Destroyed section kept
+  closed, has the largest score (the formula of `rank`). It is searched over every combination
+  of the sections that close at least one road of the graph; a tie goes to the shorter total
+  `length_m`, then to the lower section ids. Plans are listed for k = 1, 2, … up to the first
+  k whose effect equals reopening every section, at most 5. `effect` follows the rules of
+  `if_rebuilt` with the whole set reopened; `all_sections` reopens every section.
+- Plans are independent answers, not an order of work: plan 2 need not contain plan 1. They
+  say nothing about crews, cost or duration. `if_rebuilt` and `rank` keep the effect of one
+  section alone.
 
 ## Real and mocked
 
