@@ -87,3 +87,47 @@ test('a basemap that is not a FeatureCollection is reported', () => {
     'basemap document: expected a GeoJSON FeatureCollection',
   )
 })
+
+// s-009 of the real scenario.json: a run of Destroyed segments that branches (PR #4).
+const branching = {
+  type: 'MultiLineString',
+  coordinates: [
+    [
+      [16.935644, 50.307142],
+      [16.935548, 50.307258],
+      [16.935524, 50.307298],
+    ],
+    [
+      [16.935644, 50.307142],
+      [16.935597, 50.30713],
+    ],
+  ],
+}
+
+test('a branching section, written as a MultiLineString, is accepted unchanged', () => {
+  const document = scenarioWith((draft) => {
+    firstOf(draft, 'sections').geometry = branching
+  })
+
+  expect(parseScenario(document).sections[0].geometry).toEqual(branching)
+})
+
+test('a section part with a single point is reported with its path', () => {
+  const document = scenarioWith((draft) => {
+    firstOf(draft, 'sections').geometry = { type: 'MultiLineString', coordinates: [[[16.9, 50.3]]] }
+  })
+
+  expect(() => parseScenario(document)).toThrow(
+    'scenario document.sections[0].geometry: expected a MultiLineString whose every part has at least two [lon, lat] points',
+  )
+})
+
+test('a warning must still be a single LineString', () => {
+  const document = scenarioWith((draft) => {
+    firstOf(draft, 'warnings').geometry = branching
+  })
+
+  expect(() => parseScenario(document)).toThrow(
+    'scenario document.warnings[0].geometry: expected a LineString of at least two [lon, lat] points',
+  )
+})

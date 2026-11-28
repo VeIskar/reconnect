@@ -3,6 +3,7 @@ import type {
   LineGeometry,
   LonLat,
   Scenario,
+  SectionGeometry,
   UnobservedRoad,
 } from '../data/contract.ts'
 import type { SectionView } from '../view/sections.ts'
@@ -11,7 +12,7 @@ export type Bounds = [west: number, south: number, east: number, north: number]
 
 type Properties = Record<string, string | number>
 
-type LineFeature = { type: 'Feature'; properties: Properties; geometry: LineGeometry }
+type LineFeature = { type: 'Feature'; properties: Properties; geometry: SectionGeometry }
 
 type PointFeature = {
   type: 'Feature'
@@ -21,10 +22,17 @@ type PointFeature = {
 
 export type Collection<Feature> = { type: 'FeatureCollection'; features: Feature[] }
 
+// One pass, no spread: Math.min(...points) throws a RangeError past about 125,000 arguments,
+// and the real basemap overview already holds about 60,000 points.
 export function boundsOf(points: LonLat[]): Bounds {
-  const lons = points.map(([lon]) => lon)
-  const lats = points.map(([, lat]) => lat)
-  return [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)]
+  let [west, south, east, north] = [Infinity, Infinity, -Infinity, -Infinity]
+  for (const [lon, lat] of points) {
+    if (lon < west) west = lon
+    if (lon > east) east = lon
+    if (lat < south) south = lat
+    if (lat > north) north = lat
+  }
+  return [west, south, east, north]
 }
 
 /** Everything the first screen has to hold: the whole road network, the target, the places. */
@@ -43,7 +51,14 @@ export function overviewPoints({ scenario, basemap }: DemoData): LonLat[] {
 
 /** The picked section and the places behind it. */
 export function focusPoints({ section, places }: SectionView): LonLat[] {
-  return [...section.geometry.coordinates, ...places.map((place): LonLat => [place.lon, place.lat])]
+  return [
+    ...partsOf(section.geometry).flat(),
+    ...places.map((place): LonLat => [place.lon, place.lat]),
+  ]
+}
+
+function partsOf(geometry: SectionGeometry): LonLat[][] {
+  return geometry.type === 'LineString' ? [geometry.coordinates] : geometry.coordinates
 }
 
 // Degrees of longitude shrink with latitude; without this a line running east-west would
@@ -59,8 +74,17 @@ function pathLength(line: LineGeometry): number {
     .reduce((total, point, index) => total + stepLength(line.coordinates[index], point), 0)
 }
 
-/** The point half way along the line, where its badge or label goes. */
-export function midpoint(line: LineGeometry): LonLat {
+/**
+ * The point half way along the line, where its badge or label goes; for a branching section,
+ * half way along its longest part.
+ */
+export function midpoint(geometry: SectionGeometry): LonLat {
+  const line: LineGeometry =
+    geometry.type === 'LineString'
+      ? geometry
+      : partsOf(geometry)
+          .map((coordinates): LineGeometry => ({ type: 'LineString', coordinates }))
+          .reduce((longest, part) => (pathLength(part) > pathLength(longest) ? part : longest))
   let remaining = pathLength(line) / 2
   for (let index = 1; index < line.coordinates.length; index += 1) {
     const from = line.coordinates[index - 1]
@@ -99,7 +123,7 @@ export type DamageCollections = {
   unobserved: Collection<LineFeature>
 }
 
-type Damage = { id: string; grade?: string; geometry: LineGeometry }
+type Damage = { id: string; grade?: string; geometry: SectionGeometry }
 
 function lines(entries: Damage[]): Collection<LineFeature> {
   return {
