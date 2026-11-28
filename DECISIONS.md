@@ -109,6 +109,12 @@ The pipeline runs offline before the demo; none of its packages ships in the pro
   Destroyed segments branches is one MultiLineString (9 of 38); splitting it would change the
   SPEC rule "a section is a run of touching Destroyed segments". Warnings and the unobserved
   road are LineString. The web parser accepts only LineString today; see PROGRESS.data.md.
+- Coverage of the result (2026-11-28, after mentoring): uncertainty is stated by cause and
+  scope, with no confidence score. data/interim/coverage.geojson measures how much of the
+  routes after the flood Copernicus assessed, how much lies in "Not Analysed" parts of the
+  areas and how much outside them, and how many residents drive along a Damaged or Possibly
+  damaged line. scenario.json is unchanged: whether the map labels more than the Ladek-Zdroj
+  to Klodzko road "no observation" is for the integrator (PROGRESS.data.md).
 
 ## Event: web
 

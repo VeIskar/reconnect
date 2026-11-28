@@ -211,6 +211,29 @@ def compute(graph, target_node, anchors, places, section_edges: dict, crossings=
     return {"places": out_places, "summary": summarise(out_places), "sections": sections}
 
 
+def after_the_flood(graph) -> dict:
+    """What a run after the flood needs: places, target node, anchors, sections and closures.
+
+    For checks beside the ranking (pipeline.border, pipeline.coverage); build() below keeps
+    the closed edges per section, which the ranking needs.
+    """
+    places = read_json(INTERIM / "places.json")
+    target = read_json(INTERIM / "target.json")
+    target_node, _, anchors = anchor(graph, places, target)
+    damage = read_json(INTERIM / "damage.geojson")["features"]
+    sections = {f["properties"]["id"]: to_metric(shapely.geometry.shape(f["geometry"]))
+                for f in damage if f["properties"]["kind"] == "section"}
+    index = EdgeIndex(graph)
+    return {
+        "places": places,
+        "target_node": target_node,
+        "anchors": anchors,
+        "sections": sections,
+        "closed": frozenset().union(*(index.match(g) for g in sections.values())),
+        "crossings": leg_crossings(graph, places, anchors, sections),
+    }
+
+
 def build():
     graph = load_graph()
     places = read_json(INTERIM / "places.json")
