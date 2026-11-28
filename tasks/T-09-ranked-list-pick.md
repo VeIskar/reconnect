@@ -17,4 +17,7 @@
 - Evidence to save: `evidence/t-09-section-picked.png`.
 - Review: gate only
 - Depends on: T-08.
-- Handoff (fill when you stop: state, next step, blocker):
+- Handoff (fill when you stop: state, next step, blocker): done 2026-11-28 in worktree
+  `../reconnect-web` on branch `web-track`, gate web green, acceptance.spec.ts passes M1 to M3
+  and fails in M4; the highlight was checked on `evidence/t-09-section-picked.png`; not
+  committed / next: T-10 / blocker: none.

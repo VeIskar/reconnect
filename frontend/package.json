@@ -10,9 +10,11 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "shots:demo": "playwright test -c tests/demo",
     "preview": "vite preview"
   },
   "dependencies": {
+    "maplibre-gl": "^6.20.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

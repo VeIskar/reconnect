@@ -16,4 +16,6 @@
 - Evidence to save: `evidence/t-08-layer-on.png`, a screenshot with the layer on.
 - Review: gate only
 - Depends on: T-01, T-02.
-- Handoff (fill when you stop: state, next step, blocker):
+- Handoff (fill when you stop: state, next step, blocker): done 2026-11-28 in worktree
+  `../reconnect-web` on branch `web-track`, gate web green, acceptance.spec.ts passes both M1
+  steps and fails in M2, not committed / next: T-09 / blocker: none.

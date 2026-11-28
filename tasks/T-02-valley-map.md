@@ -18,4 +18,7 @@
 - Review: gate only
 - Depends on: T-01 for the check in the browser. Start now: types and the loader test need
   only the example in SPEC "Field contract".
-- Handoff (fill when you stop: state, next step, blocker):
+- Handoff (fill when you stop: state, next step, blocker): done 2026-11-28 in worktree
+  `../reconnect-web` on branch `web-track` (one worktree for T-02 and T-08 to T-10, as the
+  human asked), gate web green, screenshots and axe `2 passed`, not committed / next: T-08 /
+  blocker: none.
