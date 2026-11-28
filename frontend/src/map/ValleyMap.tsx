@@ -30,6 +30,7 @@ import type { HelpMapLayer } from '../help/types.ts'
 import { helpLabel, helpPoints, type HelpLabel } from './helpLayer.ts'
 import {
   boundsOf,
+  coveredBottom,
   damageCollections,
   hasGain,
   labelledUnobserved,
@@ -187,7 +188,7 @@ function overlapArea(a: DOMRect, b: DOMRect): number {
  * under the answer bar) and covers no place, the hospital, a sign or a label. If no spot is
  * clear, the one that covers least, counting what lies off the free part twice.
  */
-function placeCallout(container: HTMLElement, reservedTop: number, reservedLeft: number) {
+function placeCallout(container: HTMLElement, reservedTop: number, reservedLeft: number, reservedBottom = 0) {
   const callout = container.querySelector<HTMLElement>('.map-callout')
   const plate = callout?.querySelector<HTMLElement>('.map-callout__plate')
   if (callout === null || callout === undefined || plate === null || plate === undefined) return
@@ -198,7 +199,7 @@ function placeCallout(container: HTMLElement, reservedTop: number, reservedLeft:
     frame.left + reservedLeft,
     frame.top + reservedTop,
     frame.width - reservedLeft,
-    frame.height - reservedTop - rem,
+    frame.height - reservedTop - reservedBottom - rem,
   )
   const marks = container.querySelectorAll(
     [
@@ -410,17 +411,36 @@ function coveredTop(element: HTMLElement): number {
   return Math.max(0, ...[...covers].map((cover) => cover.getBoundingClientRect().bottom - top))
 }
 
-/** What a fit of the view depends on: the covered top and the size of the map. */
+/**
+ * How far up the map is covered by elements marked `data-map-cover="bottom"` (the Present
+ * caption band, fixed over the bottom of the screen, outside the map's own box), or 0.
+ */
+function coveredBelow(element: HTMLElement): number {
+  const mapElement = element.closest<HTMLElement>('.valley-map') ?? element
+  const covers = [...document.querySelectorAll<HTMLElement>('[data-map-cover="bottom"]')]
+  return coveredBottom(
+    mapElement.getBoundingClientRect(),
+    covers.map((cover) => cover.getBoundingClientRect()),
+  )
+}
+
+/** What a fit of the view depends on: the covered top and bottom and the size of the map. */
 function fitKey(element: HTMLElement): string {
   const root = element.closest<HTMLElement>('.valley-map') ?? element
-  return `${Math.round(coveredTop(element))} ${root.clientWidth} ${root.clientHeight}`
+  return `${Math.round(coveredTop(element))} ${Math.round(coveredBelow(element))} ${root.clientWidth} ${root.clientHeight}`
 }
 
 /** The camera padding, pushed below whatever covers the top of the map. */
 function paddingFor(padding: Margins, scale: number, mapElement: HTMLElement | null): Margins {
   const room = scaled(padding, scale)
   const covered = mapElement === null ? 0 : coveredTop(mapElement)
-  return covered > 0 ? { ...room, top: Math.max(room.top, covered + COVER_GAP * scale) } : room
+  const below = mapElement === null ? 0 : coveredBelow(mapElement)
+  return {
+    ...room,
+    top: covered > 0 ? Math.max(room.top, covered + COVER_GAP * scale) : room.top,
+    // The bottom room is for the names under the dots: over a bottom cover it comes on top.
+    bottom: room.bottom + below,
+  }
 }
 
 // The size of the interface text against its 16 px base (index.css lets it grow with the
@@ -1025,9 +1045,11 @@ function MapView({
     fitStory(map)
   }, [map, cameraKey, still])
 
-  // What covers the top of the map (the answer band) changes height with its text, and the
-  // map itself changes size with the window and the screen around it. When either changes,
-  // the view is fitted again, briefly, so the hospital and the story stay below the band.
+  // What covers the top of the map (the answer band) changes height with its text, the
+  // Present caption comes and goes over its bottom and changes height with each step, and
+  // the map itself changes size with the window and the screen around it. When any of these
+  // changes, the view is fitted again, briefly, so the hospital and the story stay in the
+  // free part of the map.
   useEffect(() => {
     const element = containerRef.current?.parentElement
     if (map === null || still || !(element instanceof HTMLElement)) return
@@ -1044,10 +1066,23 @@ function MapView({
     for (const cover of root.parentElement?.querySelectorAll('[data-map-cover="top"]') ?? []) {
       observer.observe(cover)
     }
-    check()
+    // The bottom cover lives outside the map's box and mounts later: watch for it.
+    const watched = new Set<Element>()
+    const watchBottom = () => {
+      for (const cover of document.querySelectorAll('[data-map-cover="bottom"]')) {
+        if (watched.has(cover)) continue
+        watched.add(cover)
+        observer.observe(cover)
+      }
+      check()
+    }
+    const mounts = new MutationObserver(watchBottom)
+    mounts.observe(document.body, { childList: true, subtree: true })
+    watchBottom()
     return () => {
       cancelAnimationFrame(frame)
       observer.disconnect()
+      mounts.disconnect()
     }
   }, [map, still, layerOn])
 
@@ -1072,7 +1107,7 @@ function MapView({
       clipLeft > 0 ? (clipLeft / 100) * container.clientWidth + HANDLE_ROOM * scale.current : 0
     fanOutSigns(container)
     placeSectionTags(container)
-    placeCallout(container, reservedTop, hiddenLeft)
+    placeCallout(container, reservedTop, hiddenLeft, coveredBelow(container))
     // help mode: places outside the help scope are muted, whatever their access.
     declutterPlaces(container, coveredTop(container), hiddenLeft, layerOn && !helpOn)
   })

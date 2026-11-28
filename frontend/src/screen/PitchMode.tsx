@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import type { UseCaseId } from '../help/types.ts'
 import type { Scenario } from '../data/contract.ts'
 import type { DemoAction, DemoState } from '../state/demoState.ts'
 import type { PlanChoice } from '../view/plans.ts'
@@ -28,8 +29,10 @@ export type PitchModeProps = {
   mode: CompareMode
   setMode: (mode: CompareMode) => void
   setPlan: (choice: PlanChoice) => void
-  /** Steps without a plan return the screen to its first tab. */
+  /** Steps without a plan or a use case return the screen to its first tab. */
   setTab: (tab: 'damage' | 'plan' | 'sources') => void
+  /** A help step opens the help tab on its use case. */
+  setHelp: (useCase: UseCaseId) => void
   onExit: () => void
 }
 
@@ -159,7 +162,7 @@ function Arrow({ direction }: { direction: 'left' | 'right' }) {
  * read along the bottom of the map; the first and last steps are full-screen board frames.
  * → PageDown Space go on, ← PageUp go back, Home starts over, Esc leaves.
  */
-export function PitchMode({ scenario, sections, demo, dispatch, mode, setMode, setPlan, setTab, onExit }: PitchModeProps) {
+export function PitchMode({ scenario, sections, demo, dispatch, mode, setMode, setPlan, setTab, setHelp, onExit }: PitchModeProps) {
   const steps = useMemo(() => pitchSteps(scenario, sections), [scenario, sections])
   const [index, setIndex] = useState(0)
   const at = Math.min(index, steps.length - 1)
@@ -176,11 +179,13 @@ export function PitchMode({ scenario, sections, demo, dispatch, mode, setMode, s
     if (drivenStep.current === at) return
     drivenStep.current = at
     modeStep.current = null
-    // A step without a plan speaks about the damage: leaving a plan step (back, Home) must not
-    // leave the plan tab under its caption.
-    if (step.plan === null) setTab('damage')
+    // A help step opens the help tab on its use case. A step with neither a plan nor a use case
+    // speaks about the damage: leaving a plan or help step (back, Home) must not leave that tab
+    // under its caption.
+    if (step.help !== null) setHelp(step.help)
+    else if (step.plan === null) setTab('damage')
     for (const action of actionsToReach(demo, step.target)) dispatch(action)
-  }, [at, step, demo, dispatch, setTab])
+  }, [at, step, demo, dispatch, setTab, setHelp])
 
   // The mode follows once the pick has landed, so it is set for the section the step picked.
   useEffect(() => {
@@ -251,7 +256,7 @@ export function PitchMode({ scenario, sections, demo, dispatch, mode, setMode, s
       {step.id === 'cold-open' && <ColdOpenFrame scenario={scenario} step={step} onAdvance={next} />}
       {step.id === 'end' && <EndFrame sample={sample} step={step} onAdvance={next} />}
 
-      <div className="pitch-band" data-kind={step.kind}>
+      <div className="pitch-band" data-kind={step.kind} data-map-cover="bottom">
         {!frame && (
           <p key={step.id} className="pitch-band__caption">
             {step.simulated && <SimulatedTag />}
