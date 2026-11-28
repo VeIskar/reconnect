@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { whole } from '../view/format.ts'
 import type { SectionView } from '../view/sections.ts'
 
@@ -38,13 +39,37 @@ function SectionName({ name }: { name: string }) {
   )
 }
 
+/** Lower case, no diacritics: "Stronie Śląskie" is found by "slaskie". */
+function plain(text: string): string {
+  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+}
+
 /**
  * M2 and demo click 3: every destroyed section, first the one whose rebuilding gives most.
- * The order and the numbers are the file's; nothing is sorted or added up here. The first
- * row is drawn larger, since it is the answer to "which road first". The rule of the ranking
- * (SPEC.md "Data contract") is stated in the map key, one click away.
+ * The order and the numbers are the file's; nothing is sorted or added up here. The sections
+ * that help are full rows; the ones that change nobody's drive on their own wait in a low
+ * drawer under them, quiet, with a field that finds a village. Every section stays an item
+ * of the one list, in rank order.
  */
 export function SectionList({ sections, pickedSectionId, planSectionIds = [], onPick }: SectionListProps) {
+  const [query, setQuery] = useState('')
+  const listRef = useRef<HTMLOListElement>(null)
+  const isNone = (view: SectionView, at: number) =>
+    at > 0 &&
+    view.section.if_rebuilt.residents_shorter_drive === 0 &&
+    view.section.if_rebuilt.residents_access_restored === 0
+  const noneCount = sections.filter(isNone).length
+  const drawer = noneCount > 0
+  const wanted = plain(query.trim())
+  const matches = (name: string) => wanted !== '' && plain(name).includes(wanted)
+  const inPlanNone = sections.some((view, at) => isNone(view, at) && planSectionIds.includes(view.section.id))
+
+  // The first match comes into view inside the drawer; nothing is hidden.
+  useEffect(() => {
+    if (wanted === '') return
+    listRef.current?.querySelector('[data-match="true"]')?.scrollIntoView({ block: 'nearest' })
+  }, [wanted])
+
   return (
     <section aria-labelledby="sections-heading" className="sections reveal">
       <div className="sections__head">
@@ -54,77 +79,80 @@ export function SectionList({ sections, pickedSectionId, planSectionIds = [], on
         <p className="sections__why">
           Ranked by people helped: getting someone's road back counts more than a shorter drive.
         </p>
-        {sections.some(
-          ({ section }, at) =>
-            at > 0 &&
-            planSectionIds.includes(section.id) &&
-            section.if_rebuilt.residents_access_restored === 0 &&
-            section.if_rebuilt.residents_shorter_drive === 0,
-        ) && (
-          <p className="sections__together">
-            Sections marked "in plan" give nothing alone but reconnect villages together: see
-            the repair plan.
-          </p>
-        )}
       </div>
-      <ol role="list" aria-labelledby="sections-heading" className="sections__list">
-        {sections.map(({ section }, index) => {
+      {drawer && (
+        <div className="sections__find">
+          <label htmlFor="find-village" className="sections__find-label">
+            Find a village
+          </label>
+          <input
+            id="find-village"
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            className="sections__find-input"
+            placeholder="e.g. Stojkow"
+            autoComplete="off"
+          />
+        </div>
+      )}
+      <ol
+        ref={listRef}
+        role="list"
+        aria-labelledby="sections-heading"
+        className="sections__list"
+        data-drawer={drawer}
+      >
+        {sections.map((view, index) => {
+          const { section } = view
           const gain = section.if_rebuilt
           const first = index === 0
-          const none = gain.residents_shorter_drive === 0 && gain.residents_access_restored === 0
-          // A section that changes nobody's drive on its own stays in the list, as a small
-          // plate: the file ranks it, and hiding it would hide how much was destroyed.
-          if (none && !first) {
-            const firstNone = sections.findIndex(
-              ({ section: other }, at) =>
-                at > 0 &&
-                other.if_rebuilt.residents_shorter_drive === 0 &&
-                other.if_rebuilt.residents_access_restored === 0,
-            )
-            const noneCount = sections.filter(
-              ({ section: other }, at) =>
-                at > 0 &&
-                other.if_rebuilt.residents_shorter_drive === 0 &&
-                other.if_rebuilt.residents_access_restored === 0,
-            ).length
+          const inPlan = planSectionIds.includes(section.id)
+          if (isNone(view, index)) {
+            const comma = section.name.indexOf(',')
+            const place = comma < 0 ? section.name : section.name.slice(0, comma)
+            const via = comma < 0 ? '' : section.name.slice(comma + 1).trim()
             return (
-              <li
-                key={section.id}
-                className="sections__item"
-                data-none="true"
-                data-first-none={index === firstNone}
-                data-none-label={`No modelled effect on hospital access when rebuilt alone (${noneCount})`}
-              >
+              <li key={section.id} className="sections__item" data-none="true">
                 <button
                   type="button"
                   aria-pressed={section.id === pickedSectionId}
                   onClick={() => onPick(section.id)}
-                  className="section-chip"
-                  data-in-plan={planSectionIds.includes(section.id)}
+                  className="section-quiet"
+                  data-in-plan={inPlan}
+                  data-match={matches(section.name)}
                 >
-                  <span className="section-chip__rank" aria-hidden="true">
-                    {section.rank}
+                  <span className="section-quiet__rank">{section.rank}</span>
+                  <span className="section-quiet__name">
+                    {' '}
+                    <strong>
+                      {place}
+                      {comma < 0 ? '' : ','}
+                    </strong>{' '}
+                    {via}
                   </span>
-                  <span className="section-chip__name">
-                    <SectionName name={section.name} />
-                  </span>
-                  {planSectionIds.includes(section.id) && (
-                    <span className="section-chip__plan">in plan</span>
-                  )}
-                  <span className="sr-only">: no change on its own</span>
+                  {inPlan && <span className="section-quiet__plan">in plan</span>}
                 </button>
               </li>
             )
           }
           return (
-            <li key={section.id} className="sections__item">
+            <li
+              key={section.id}
+              className="sections__item"
+              data-drawer-label={
+                drawer && first
+                  ? `${noneCount} more · no effect on their own${inPlanNone ? ' · yellow: in the repair plan' : ''}`
+                  : undefined
+              }
+            >
               <button
                 type="button"
                 aria-pressed={section.id === pickedSectionId}
                 onClick={() => onPick(section.id)}
                 className="section-pick"
                 data-first={first}
-                data-in-plan={planSectionIds.includes(section.id)}
+                data-in-plan={inPlan}
               >
                 <span className="section-pick__rank" aria-hidden="true">
                   {section.rank}

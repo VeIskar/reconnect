@@ -1015,21 +1015,6 @@ body {
   font-size: 1.5em;
 }
 
-.section-pick__first {
-  grid-area: first;
-  justify-self: start;
-  margin-top: 0.5rem;
-  padding: 0.125rem 0.5rem;
-  border-radius: 0.1875rem;
-  background: var(--color-closed);
-  color: var(--color-closed-ink);
-  font-family: var(--font-sign);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  line-height: 1.3;
-  text-transform: uppercase;
-}
 
 /* Picked: the line is held by a yellow frame inside a black one, and its sign takes the
    yellow ring it wears on the map. */
@@ -1999,105 +1984,28 @@ body {
 
 /* Real data: sections that change nobody's drive on their own become small plates in one
    wrapped group under the ones that help, so 38 rows do not bury the answer. */
-.sections__list:has([data-none='true']) {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 0.375rem;
-}
+
 
 .sections__list > .sections__item:not([data-none='true']) {
   grid-column: 1 / -1;
 }
 
-.sections__item[data-none='true'] {
-  border-bottom: 0;
-}
 
-.sections__item[data-first-none='true'],
-.sections__item[data-first-none='true'] + .sections__item {
-  margin-top: 3.5rem;
-}
 
-.sections__item[data-first-none='true'] {
-  position: relative;
-}
 
-.sections__item[data-first-none='true']::before {
-  position: absolute;
-  bottom: calc(100% + 0.375rem);
-  left: 0;
-  width: 200%;
-  font-family: var(--font-sign);
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  content: attr(data-none-label);
-}
+
 
 /* The board grows with its list and the panel scrolls; nothing slides under anything. */
 .panel > .sections {
   flex: none;
 }
 
-.section-chip {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  width: 100%;
-  min-height: 2.75rem;
-  margin-top: 0.25rem;
-  padding: 0.25rem 0.375rem;
-  border: 1.5px solid var(--color-ink);
-  border-radius: 0.25rem;
-  background: var(--color-sign);
-  color: var(--color-ink);
-  text-align: left;
-}
 
-@media (hover: hover) and (pointer: fine) {
-  .section-chip:hover {
-    background: var(--color-sign-deep);
-  }
-}
 
-.section-chip[aria-pressed='true'] {
-  background: var(--color-ink);
-  color: var(--color-sign);
-}
 
-.section-chip__rank {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 1.375rem;
-  height: 1.375rem;
-  border: 0.1875rem solid var(--color-closed);
-  border-radius: 50%;
-  background: var(--color-plate);
-  color: var(--color-ink);
-  font-family: var(--font-sign);
-  font-size: 0.75rem;
-  font-weight: 800;
-}
 
-.section-chip__name {
-  overflow: hidden;
-  min-width: 0;
-  font-family: var(--font-sign);
-  font-size: 0.875rem;
-  font-weight: 700;
-  line-height: 1.15;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
-.section-chip .section-pick__name {
-  font-size: inherit;
-}
 
-.section-chip .section-pick__via {
-  display: none;
-}
 
 /* Credits for the drawn data, small, always on the map. */
 .map-attribution {
@@ -2205,16 +2113,7 @@ body {
   }
 }
 
-/* A section in the repair plan on the switch: its plate wears the yellow of the rebuild. */
-.section-chip[data-in-plan='true'],
-.section-pick[data-in-plan='true'] .section-pick__rank {
-  box-shadow: 0 0 0 3px var(--color-ink), 0 0 0 6px var(--color-plate);
-}
 
-.section-chip[data-in-plan='true'] {
-  border-width: 3px;
-  background: var(--color-plate);
-}
 
 /* --- Tabs: one job per view ----------------------------------------------------------------
    The damage and its ranking, the repair plan, the sources. A strip under the masthead, in
@@ -2486,13 +2385,126 @@ body {
   outline-color: var(--color-ink);
 }
 
-/* The zero-effect group is quieter than the sections that help: thin plates, no fill. */
-.section-chip {
-  border-width: 1px;
-  background: transparent;
+
+
+
+
+
+
+
+
+
+
+
+
+/* --- The drawer ---------------------------------------------------------------------------
+   The sections that help are full rows; the rest wait in a low box under the first, quiet
+   text you scroll inside, found by village. The first row stays pinned at the top. */
+.sections__find {
+  display: grid;
+  gap: 0.25rem;
 }
 
-.section-chip__plan {
+.sections__find-label {
+  font-family: var(--font-sign);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sections__find-input {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 0.25rem;
+  background: var(--color-plate);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.sections__list[data-drawer='true'] {
+  max-height: 21rem;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  border-bottom: 2px solid var(--color-ink);
+  scrollbar-color: var(--color-ink) transparent;
+  scrollbar-width: thin;
+}
+
+.sections__list[data-drawer='true'] > .sections__item:first-child {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-sign);
+}
+
+.sections__item[data-drawer-label]::after {
+  display: block;
+  padding: 0.75rem 0 0.375rem;
+  border-bottom: 1px solid rgb(17 17 17 / 0.35);
+  color: var(--color-ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  content: attr(data-drawer-label);
+}
+
+.sections__item[data-none='true'] {
+  border-bottom: 1px solid rgb(17 17 17 / 0.15);
+}
+
+.section-quiet {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.125rem;
+  color: var(--color-ink-soft);
+  text-align: left;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .section-quiet:hover {
+    background: var(--color-sign-deep);
+  }
+}
+
+.section-quiet__rank {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  border: 0.1875rem solid var(--color-closed);
+  border-radius: 50%;
+  background: var(--color-plate);
+  color: var(--color-ink);
+  font-family: var(--font-sign);
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+
+.section-quiet__name {
+  overflow: hidden;
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.section-quiet__name strong {
+  color: var(--color-ink);
+  font-family: var(--font-sign);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.section-quiet__plan {
   flex: none;
   margin-left: auto;
   padding: 0 0.3125rem;
@@ -2506,12 +2518,40 @@ body {
   text-transform: uppercase;
 }
 
-.sections__together {
-  margin-top: 0.375rem;
-  padding: 0.375rem 0.5rem;
-  border: 2px solid var(--color-ink);
-  border-radius: 0.25rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  line-height: 1.4;
+.section-quiet[data-in-plan='true'] .section-quiet__rank {
+  border-color: var(--color-ink);
+  background: var(--color-provisional);
+}
+
+.section-quiet[data-match='true'] {
+  background: var(--color-plate);
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+}
+
+.section-quiet[aria-pressed='true'] {
+  background: var(--color-ink);
+  color: var(--color-plate);
+}
+
+.section-quiet[aria-pressed='true'] .section-quiet__name strong {
+  color: var(--color-sign);
+}
+
+.sections__find-input::placeholder {
+  color: var(--color-plate-mute);
+}
+
+.sections__find-input {
+  min-height: 2.75rem;
+  border-width: 1.5px;
+}
+
+/* The list is one column as wide as the panel; long names end in an ellipsis, they never
+   widen it. */
+.sections__list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sections__item {
+  min-width: 0;
 }
