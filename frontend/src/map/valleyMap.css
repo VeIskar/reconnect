@@ -856,3 +856,53 @@
     animation: none;
   }
 }
+
+/* Help mode (the "Help for cut-off villages" tab, data-help on the map root). The places in
+   scope are the story: a signal-yellow ring, a bold name and the line of what each needs.
+   Every other place steps back, as beside a picked section (muted names 5.6:1). The
+   closures stay drawn; their signs lose their rank, which belongs to the repair tabs, and
+   keep the closure shape: a white disc in a red ring. */
+.valley-map[data-help='on'] .map-place[data-story='true'] .map-place__dot {
+  box-shadow:
+    0 0 0 2px var(--map-asphalt),
+    0 0 0 4.5px var(--map-signal);
+}
+
+.valley-map[data-help='on'] .map-place[data-story='true'][data-access='unchanged'] .map-place__dot {
+  background-color: var(--map-white);
+}
+
+.valley-map[data-help='on'] .map-place[data-story='true'] .map-place__text {
+  color: var(--map-ink);
+}
+
+.valley-map[data-help='on'] .map-place[data-story='true'] .map-place__name {
+  font-weight: 700;
+}
+
+.valley-map[data-help='on'] .map-place[data-story='false'] .map-place__dot {
+  opacity: 0.45;
+}
+
+.valley-map[data-help='on'] .map-place[data-story='false'] .map-place__text {
+  color: var(--map-ink-mute);
+}
+
+.valley-map[data-help='on'] .map-section__rank {
+  visibility: hidden;
+}
+
+.valley-map[data-help='on'] .map-section[data-story='false'] .map-section__badge {
+  border-color: var(--map-closure);
+  background-color: var(--map-white);
+  box-shadow: 0 0 0 1.5px var(--map-black);
+}
+
+.valley-map[data-help='on'] .map-section[data-story='false'] .map-section__lead {
+  background-color: var(--map-closure);
+}
+
+.valley-map[data-help='on'] .map-unobserved {
+  border-color: rgb(201 205 211 / 0.5);
+  opacity: 0.85;
+}

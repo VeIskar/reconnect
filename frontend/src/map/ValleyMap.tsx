@@ -26,6 +26,8 @@ import { createPortal } from 'react-dom'
 import type { DemoData, IfRebuilt, LonLat, Place, Section } from '../data/contract.ts'
 import { whole } from '../view/format.ts'
 import type { SectionView } from '../view/sections.ts'
+import type { HelpMapLayer } from '../help/types.ts'
+import { helpLabel, helpPoints, type HelpLabel } from './helpLayer.ts'
 import {
   boundsOf,
   damageCollections,
@@ -150,6 +152,9 @@ const LEAD_GAP = 0.875
 const LEAD_SAMPLES = 8
 // A story with more sections than this signs only its first and those that give something.
 const SIGNED_STORY_MAX = 5
+// help mode: a scope with more places than this keeps only the names of the places cut off
+// whatever happens; the others give way (name alone, or their ringed dot) where names collide.
+const HELP_NAMED_MAX = 5
 // How far, in rem, a sign moves out along its lead to clear another sign, and how often.
 const FAN_STEP_REM = 2.25
 const FAN_STEPS = 3
@@ -287,7 +292,8 @@ function placeSectionTags(container: HTMLElement) {
 // shown, with their line of detail), then places cut off, then places with a longer drive,
 // then the rest by residents.
 function placePriority(place: HTMLElement, layerOn: boolean): number {
-  if (place.dataset.story === 'true') return 0
+  // help mode: a help place that may give way comes after those that may not.
+  if (place.dataset.story === 'true') return place.dataset.yields === 'true' ? 1 : 0
   if (layerOn && place.dataset.access === 'none') return 1
   if (layerOn && place.dataset.access === 'longer') return 2
   return 3
@@ -352,6 +358,9 @@ function declutterPlaces(
     if (text === null) continue
     const dot = place.querySelector('.map-place__dot')
     const named = placePriority(place, layerOn) < 3
+    // help mode: a help place that gives way tries every side, but keeps its dot alone
+    // rather than cover another label.
+    const yields = place.dataset.yields === 'true'
     const modes = place.querySelector('.map-place__detail') === null ? ['name'] : ['full', 'name']
     const sides = named ? LABEL_SIDES : LABEL_SIDES.slice(0, 1)
     // Each spot, in order of preference, with what it covers: off the free part of the map
@@ -381,7 +390,7 @@ function declutterPlaces(
       )
       .find((spot) => spot !== undefined)
     const least = spots.toSorted((a, b) => a.hard + a.soft - (b.hard + b.soft))[0]
-    const chosen = clear ?? (named ? (overDots ?? least) : undefined)
+    const chosen = clear ?? (named ? (overDots ?? (yields ? undefined : least)) : undefined)
     place.dataset.label = chosen?.mode ?? 'dot'
     place.dataset.side = chosen?.side ?? 'right'
     if (chosen !== undefined) {
@@ -474,6 +483,8 @@ export type ValleyMapProps = {
    * that passes only `pickedSectionId` keeps working.
    */
   story?: MapStory | null
+  /** Help mode: the places of the help tab and what each needs; null or left out, off. */
+  help?: HelpMapLayer | null
   /** True while the story is shown rebuilt (simulated), false for after the flood. */
   restored: boolean
   /**
@@ -545,6 +556,8 @@ type PlaceLabelProps = {
   layerOn: boolean
   /** Behind a story section: always named, with its line of detail. */
   story: boolean
+  /** help mode: in a large scope, a help place whose name may give way to others. */
+  yields: boolean
   /** Behind the story while it is picked (focused): stays in front, the rest steps back. */
   behindPicked: boolean
   /** While the story is shown rebuilt and this place lies behind it, what its line says. */
@@ -552,6 +565,8 @@ type PlaceLabelProps = {
   /** Shown reached again by the simulated rebuild; `order` staggers the rings. */
   rebuilt: boolean
   order: number
+  /** help mode: the place's name and line of detail on the help tab, else null. */
+  help: HelpLabel | null
 }
 
 function PlaceLabel({
@@ -562,13 +577,16 @@ function PlaceLabel({
   rebuiltBehind,
   rebuilt,
   order,
+  help,
+  yields,
 }: PlaceLabelProps) {
-  const detail = layerOn ? placeDetail(place, rebuiltBehind) : null
+  const detail = help?.detail ?? (layerOn ? placeDetail(place, rebuiltBehind) : null)
   return (
     <div
       className="map-place"
       data-access={place.access}
       data-story={story}
+      data-yields={yields}
       data-residents={place.residents}
       data-behind-picked={behindPicked}
       data-rebuilt={rebuilt}
@@ -577,7 +595,7 @@ function PlaceLabel({
     >
       <span className="map-place__dot" />
       <span className="map-place__text">
-        <span className="map-place__name">{place.name}</span>
+        <span className="map-place__name">{help?.name ?? place.name}</span>
         {detail !== null && <span className="map-place__detail">{detail}</span>}
       </span>
     </div>
@@ -658,6 +676,8 @@ type MapViewProps = {
   layerOn: boolean
   pickedSectionId: string | null
   story: MapStory | null
+  /** help mode: the places of the help tab; while set, the story is not shown. */
+  help?: HelpMapLayer | null
   restored: boolean
   /**
    * The base map this one lies over and follows, or null for the base map itself. A map
@@ -680,6 +700,7 @@ function MapView({
   layerOn,
   pickedSectionId,
   story,
+  help = null,
   restored,
   follow,
   clipLeft = 0,
@@ -705,12 +726,26 @@ function MapView({
   // The base map this one starts from, read once when it is made.
   const startFrom = useRef(follow)
 
-  const shownStory = layerOn ? story : null
+  // help mode: the places of the help tab take the part of the story. They are named with
+  // their estimated residents and water per day (helpLabel), ringed, and placed first by the
+  // label pass; every other place is muted and keeps its name alone. No closure carries the
+  // screen (the closures stay drawn, their signs without a rank) and the camera holds the
+  // help places under the band. The story and the picked section are ignored meanwhile.
+  const helpOn = help !== null
+  const helpLabels = new Map((help?.places ?? []).map((need) => [need.placeId, helpLabel(need)]))
+  // What the camera follows (the places in scope) and what the labels say.
+  const helpScope = help === null ? null : `help ${[...helpLabels.keys()].join(' ')}`
+  const helpText = help === null ? null : [...helpLabels.values()].map((one) => one.detail).join('|')
+
+  const shownStory = layerOn && !helpOn ? story : null
   const storyKey = shownStory === null ? null : shownStory.sectionIds.join(' ')
   const storyList = storySections(sections, shownStory)
-  // One closure carries the screen: the story's sections, else the top of the ranking.
-  const storyIds =
-    shownStory?.sectionIds ?? (layerOn && sections[0] !== undefined ? [sections[0].section.id] : [])
+  // One closure carries the screen: the story's sections, else the top of the ranking; none
+  // in help mode.
+  const storyIds = helpOn
+    ? []
+    : (shownStory?.sectionIds ??
+      (layerOn && sections[0] !== undefined ? [sections[0].section.id] : []))
   // The story being shown rebuilt, and the one whose rebuild has finished drawing. A new
   // story, or a step back to "after the flood", starts the drawing over.
   const rebuilding = shownStory !== null && restored ? storyKey : null
@@ -956,6 +991,18 @@ function MapView({
   const fitStory = useEffectEvent((target: MapLibreMap, duration: number = CAMERA_MS) => {
     const mapElement = containerRef.current?.parentElement ?? null
     fittedTo.current = mapElement === null ? '' : fitKey(mapElement)
+    // help mode: the help places and the hospital, with the padding of a story; an empty
+    // scope, the overview.
+    const helpAt =
+      help === null ? [] : helpPoints(help, [data.scenario.target.lon, data.scenario.target.lat])
+    if (helpAt.length > 0) {
+      target.fitBounds(boundsOf(helpAt), {
+        padding: paddingFor(FOCUS_PADDING, scale.current, mapElement),
+        maxZoom: FOCUS_MAX_ZOOM,
+        duration,
+      })
+      return
+    }
     if (shownStory === null) {
       target.fitBounds(boundsOf(overviewPoints(data)), {
         padding: paddingFor(OVERVIEW_PADDING, scale.current, mapElement),
@@ -972,12 +1019,14 @@ function MapView({
       duration,
     })
   })
+  // In help mode the camera follows the places in scope instead of the story.
+  const cameraKey = helpScope ?? storyKey
   useEffect(() => {
     if (map === null || still) return
-    if (cameraOnStory.current === storyKey) return
-    cameraOnStory.current = storyKey
+    if (cameraOnStory.current === cameraKey) return
+    cameraOnStory.current = cameraKey
     fitStory(map)
-  }, [map, storyKey, still])
+  }, [map, cameraKey, still])
 
   // What covers the top of the map (the answer band) changes height with its text, and the
   // map itself changes size with the window and the screen around it. When either changes,
@@ -1027,7 +1076,8 @@ function MapView({
     fanOutSigns(container)
     placeSectionTags(container)
     placeCallout(container, reservedTop, hiddenLeft)
-    declutterPlaces(container, coveredTop(container), hiddenLeft, layerOn)
+    // help mode: places outside the help scope are muted, whatever their access.
+    declutterPlaces(container, coveredTop(container), hiddenLeft, layerOn && !helpOn)
   })
   useEffect(() => {
     if (map === null) return
@@ -1050,14 +1100,16 @@ function MapView({
       frame = requestAnimationFrame(() => place())
     })
     return () => cancelAnimationFrame(frame)
-  }, [map, layerOn, storyKey, pickedSectionId, restored, rebuilt, clipLeft])
+  }, [map, layerOn, storyKey, pickedSectionId, restored, rebuilt, clipLeft, helpScope, helpText])
 
   const { scenario } = data
   const landing = signLanding(sections.length)
   const behind = shownStory?.placeIds ?? []
-  const storyPlaceIds = layerOn
-    ? (shownStory?.placeIds ?? sections[0]?.places.map((one) => one.id) ?? [])
-    : []
+  const storyPlaceIds = helpOn
+    ? [...helpLabels.keys()]
+    : layerOn
+      ? (shownStory?.placeIds ?? sections[0]?.places.map((one) => one.id) ?? [])
+      : []
   const storyPlaces = scenario.places.filter((one) => behind.includes(one.id))
   const via =
     storyList.length === 1 ? `section ${storyList[0].rank}` : 'the rebuilt road'
@@ -1083,17 +1135,27 @@ function MapView({
               anchor="top-left"
               // A name that may stand over a muted dot (declutterPlaces) is drawn over it.
               level={
-                behind.includes(one.id)
-                  ? 4
-                  : storyPlaceIds.includes(one.id) || (layerOn && one.access !== 'unchanged')
-                    ? 2
+                // help mode: the help places over every other place.
+                helpOn
+                  ? helpLabels.has(one.id)
+                    ? 4
                     : 1
+                  : behind.includes(one.id)
+                    ? 4
+                    : storyPlaceIds.includes(one.id) || (layerOn && one.access !== 'unchanged')
+                      ? 2
+                      : 1
               }
             >
               <PlaceLabel
                 place={one}
-                layerOn={layerOn}
+                layerOn={layerOn && !helpOn}
+                help={helpLabels.get(one.id) ?? null}
                 story={storyPlaceIds.includes(one.id)}
+                yields={
+                  // help mode: in a large scope only the places cut off never lose their name.
+                  helpLabels.has(one.id) && helpLabels.size > HELP_NAMED_MAX && one.access !== 'none'
+                }
                 behindPicked={behind.includes(one.id)}
                 rebuiltBehind={note !== null && behind.includes(one.id) ? note : null}
                 rebuilt={rebuilt && behind.includes(one.id)}
@@ -1115,7 +1177,8 @@ function MapView({
             ))}
           {layerOn &&
             sections.map(({ section }, position) => {
-              const isPicked = section.id === pickedSectionId
+              // help mode: no section is picked.
+              const isPicked = !helpOn && section.id === pickedSectionId
               const isStory = storyIds.includes(section.id)
               const isRebuilt = rebuilt && isStory
               // A section that gives nothing when rebuilt alone is a red stroke on the road
@@ -1397,13 +1460,17 @@ export default function ValleyMap({
   layerOn,
   pickedSectionId,
   story,
+  help = null,
   restored,
   compare = false,
   onSettled,
 }: ValleyMapProps) {
   const [base, setBase] = useState<MapLibreMap | null>(null)
   const picked = sections.find((view) => view.section.id === pickedSectionId)
-  const shownStory = layerOn ? (story === undefined ? pickedStory(picked) : story) : null
+  // help mode: no story, so no compare view either.
+  const helpOn = help !== null
+  const shownStory =
+    layerOn && !helpOn ? (story === undefined ? pickedStory(picked) : story) : null
   const comparing = compare && shownStory !== null
   const view = { data, sections, layerOn, pickedSectionId }
 
@@ -1414,11 +1481,13 @@ export default function ValleyMap({
       data-picked={shownStory !== null}
       data-restored={shownStory !== null && restored && !comparing}
       data-compare={comparing}
+      data-help={helpOn ? 'on' : undefined}
       style={{ '--land-end': `${signLanding(sections.length).endMs}ms` } as CSSProperties}
     >
       <MapView
         {...view}
         story={shownStory}
+        help={help}
         restored={restored && !comparing}
         follow={null}
         onMap={setBase}
