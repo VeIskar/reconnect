@@ -2,7 +2,7 @@ import { useRef, type ReactNode } from 'react'
 import type { Scenario } from '../data/contract.ts'
 import type { DemoState } from '../state/demoState.ts'
 import { whole } from '../view/format.ts'
-import type { PlanChoice, PlanView } from '../view/plans.ts'
+import { noSectionAloneReconnects, togetherNote, type PlanChoice, type PlanView } from '../view/plans.ts'
 import type { SectionView } from '../view/sections.ts'
 import { useCountUp } from './useCountUp.ts'
 
@@ -145,6 +145,7 @@ export function AnswerBar(props: AnswerBarProps) {
     const shown = mode === 'after' ? 'after' : 'rebuilt'
     const effect = plan.effect
     const totalM = scenario.repair_plans.all_sections.length_m
+    const together = togetherNote(scenario, plan)
     return (
       <Bar tone={shown === 'rebuilt' ? 'simulated' : 'answer'}>
         <div className="answer__text">
@@ -173,9 +174,10 @@ export function AnswerBar(props: AnswerBarProps) {
             {plan.choice !== 'all' && (
               <strong className="answer__same">
                 {whole(plan.lengthM)} m of the {whole(totalM)} m destroyed
-                {plan.sameAsAll && ` · same effect as rebuilding all ${sections.length}`}.{' '}
+                {plan.sameAsAll && ` · the same hospital access as rebuilding all ${sections.length}`}.{' '}
               </strong>
             )}
+            {together !== null && <strong className="answer__same">{together} </strong>}
             Each option is the best set for that number of repairs in the model, not a work order.
           </p>
         </div>
@@ -206,11 +208,19 @@ export function AnswerBar(props: AnswerBarProps) {
           <h2 id="answer-heading" className="answer__title">
             {sections.length === 1 ? '1 road section destroyed' : `${whole(sections.length)} road sections destroyed`}
           </h2>
-          <p className="answer__line">
-            <strong className="answer__num">{whole(scenario.summary.residents_no_road_access)}</strong>{' '}
-            estimated residents cut off from {scenario.target.name}. Which few repairs give them
-            their road back?
-          </p>
+          {noSectionAloneReconnects(scenario) ? (
+            <p className="answer__line">
+              No section alone gives any of the{' '}
+              <strong className="answer__num">{whole(scenario.summary.residents_no_road_access)}</strong>{' '}
+              estimated cut-off residents a road back.
+            </p>
+          ) : (
+            <p className="answer__line">
+              <strong className="answer__num">{whole(scenario.summary.residents_no_road_access)}</strong>{' '}
+              estimated residents cut off from {scenario.target.name}. Which few repairs give them
+              their road back?
+            </p>
+          )}
         </div>
         <div className="answer__actions">
           <button type="button" className="primary-button" onClick={onSeePlan}>

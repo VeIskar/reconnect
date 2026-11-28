@@ -612,6 +612,7 @@ test('the legend explains the place marks of the layer, and the ring once a sect
   expect(screen(initialDemoState, threeSections())).not.toContain('Place with a longer drive')
   expect(layerOn).toContain('Place with a longer drive')
   expect(layerOn).toContain('Place with no road access')
+  expect(layerOn).toContain('Place whose road is back once rebuilt (simulated)')
   expect(layerOn).not.toContain('Place behind the picked section')
   expect(sectionPicked).toContain('Place behind the picked section')
 })
@@ -634,8 +635,9 @@ test('the card opens with a plain sentence and folds the facts and sources into 
 
   // textOf puts a space where the <strong> around the grade closes.
   expect(textOf(outside)).toMatch(
-    /The EU's satellite emergency mapping service graded this road destroyed ?, from a GeoEye-1 image of 2024-09-25\./,
+    /The EU's satellite emergency mapping service graded this road destroyed ?, from a GeoEye-1 image of 25 September 2024\./,
   )
+  expect(textOf(outside)).toContain('Copernicus EMS EMSR756 · GeoEye-1 · 25 Sept 2024')
   expect(details).toMatch(/^\s*<summary[^>]*>Technical details and sources<\/summary>/)
   for (const text of ['Copernicus product', 'Provider', 'Acquired', 'This section', 'Damage grade', '© OpenStreetMap contributors', 'GHS-POP R2023A']) {
     expect(textOf(details)).toContain(text)

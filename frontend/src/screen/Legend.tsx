@@ -67,6 +67,9 @@ export function Legend({ scenario, sample, layerOn, picked, restored }: LegendPr
             <Entry sample={<span className="legend-dot legend-dot--none" />}>
               Place with no road access
             </Entry>
+            <Entry sample={<span className="legend-dot legend-dot--back" />}>
+              Place whose road is back once rebuilt (simulated)
+            </Entry>
             {picked && (
               <Entry sample={<span className="legend-dot legend-dot--behind" data-restored={restored} />}>
                 Place behind the picked section

@@ -43,7 +43,7 @@ test('opens on the cold open with the numbers of the file', () => {
   expect(html).toContain('aria-label="Pitch: Cold open"')
   const frame = textOf(html.match(/<section[^>]*Cold open[^>]*>(.*?)<\/section>/s)?.[1] ?? '')
   expect(frame).toContain('Flood, Klodzko valley, September 2024.')
-  expect(frame).toContain('310 estimated residents lost their road to District hospital, Klodzko')
+  expect(frame).toContain('310 estimated residents with no road to the district hospital in the model')
   expect(frame).toContain('2,140 estimated residents drive longer, 14 min on average')
   expect(frame).toContain('Which road do you rebuild first?')
 })

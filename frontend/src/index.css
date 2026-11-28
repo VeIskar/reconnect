@@ -378,6 +378,12 @@ body {
   box-shadow: none;
 }
 
+/* As the map draws a cut-off place whose road is back: provisional yellow in the black ring. */
+.legend-dot.legend-dot--back {
+  border-width: 2.5px;
+  background-color: var(--color-provisional);
+}
+
 .legend-dot--behind,
 .legend-dot--behind[data-restored='true'] {
   background-color: var(--color-asphalt-deep);
@@ -1884,7 +1890,18 @@ body {
   line-height: 1.45;
 }
 
-/* Evidence: one plain sentence first, the record under one fold. */
+/* Evidence: the source line and one plain sentence first, the record under one fold. */
+.evidence__source {
+  align-self: start;
+  padding: 0.25rem 0.625rem;
+  border: 0.125rem solid var(--color-ink);
+  font-family: var(--font-sign);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+}
+
 .evidence__lead {
   font-size: 1.0625rem;
   font-weight: 500;
@@ -2262,6 +2279,18 @@ body {
   font-family: var(--font-sign);
   font-size: 1.125rem;
   font-weight: 700;
+}
+
+/* A plan section that does nothing by itself: said in words, quietly, under its name. */
+.plan-panel__alone {
+  justify-self: start;
+  margin-top: 0.125rem;
+  font-family: var(--font-sign);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
 }
 
 .plan-panel__length {
