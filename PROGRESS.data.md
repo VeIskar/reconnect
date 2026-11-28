@@ -23,6 +23,12 @@ integrator; scenario.json follows the SPEC rules as written. `bash scripts/gate.
 PASS (data 56 tests). `npm run test:e2e`: 2 passed, 1 failed, unchanged: main has no damage
 layer control until PR #2 is merged.
 
+2026-11-28 13:50, after the mentoring handoff (role B): PR #4 open with the checks above. New on
+data-track, not committed: how much of the roads behind the results Copernicus assessed
+(pipeline/coverage.py, interim/coverage.geojson, 5 tests) and the report "After mentoring"
+below: uncertainty by cause and scope, the grade rule, data for the P1 and P2 concepts.
+scenario.json, the ranking and the contracts are unchanged. Gate data: 61 passed.
+
 ## Night run commits (done: committed by hand, merged to main in PR #3)
 
 Each commit passes `bash scripts/gate.sh data` on its own (later tasks only read earlier files).
@@ -58,6 +64,67 @@ Three numbers from the real scenario.json (valid only after the rule decision):
 - 140 estimated residents (Kletno) drive 3 minutes longer, 49 instead of 46:
   `summary.residents_longer_drive`, `summary.extra_minutes_mean`, and `minutes_before`,
   `minutes_after` of place p-009.
+
+## After mentoring (2026-11-28 13:50)
+
+What the mentoring changes for the data track:
+
+- Krzysztof (one complete real case, other ideas as researched concepts): the pipeline stays on
+  the Klodzko valley; no second scenario and no new large download in the pipeline.
+- Dariusz (use Copernicus for real, add Sentinel only where it fills a gap, justify the grade
+  rule, name the cause and scope of uncertainty, no confidence score without a method): the grade
+  rule is justified below; uncertainty is stated by cause and scope; data/interim/coverage.geojson
+  measures the coverage gap. No extra imagery is processed now. If one gap were worth an extra
+  observation, it is the Ladek-Zdroj to Klodzko road outside the areas (on the route of all
+  15,560 residents with a route) or the two not analysed stretches near Trzebieszowice (1.0 and
+  0.7 km, on the routes of 13,630 and 14,720 residents).
+
+The grade rule, in one defensible sentence: only Destroyed sections are closed, so these are the
+mildest numbers the Copernicus grading allows. Closing more roads (Damaged, Possibly damaged or
+unassessed) can only lengthen drives or cut off more residents, never the reverse. The ranking
+itself is not monotone in this way. A variant that also closes Damaged sections is a proposal
+only: a separate file next to scenario.json, never served by the API, about 30 minutes of work,
+only after the integrator says yes. It would not change the base ranking.
+
+Uncertainty, by cause and scope (all numbers from data/interim/coverage.geojson,
+data/processed/scenario.json and data/MANIFEST.md):
+
+| Cause | Scope | Kind |
+| ----- | ----- | ---- |
+| Coverage: roads outside the two areas of interest | 56.9 of the 114.2 km of road behind the results; the map labels 14.4 km (Ladek-Zdroj to Klodzko) "no observation" | real gap, routed as open by SPEC |
+| Coverage: parts of the areas the EMS product marks "Not Analysed" | 10.5 of 73.4 km2 of the areas; 7.5 km of the routes; 15,160 of 15,560 residents with a route cross such a part | real gap, routed as open |
+| Grade versus passability | Damaged (233) and Possibly damaged (481) lines are routed as open; 7,370 residents drive along at least one of them (6.0 km) | model rule (SPEC), not validated by a mentor |
+| Time of observation | both gradings rest on one GeoEye-1 image of 25 September 2024, 09:59; the scenario is 23 to 26 September; repairs after the image are not seen; the AOI19 grading of 23 September (WorldView-3) is not used | real, one date |
+| Road network | OSM of 1 January 2024; tracks and forest roads not routed; one-way streets ignored; drive times 5 to 16% shorter than the OSRM demo router; Czech roads checked, no effect | model |
+| Population | GHSL 2020, 100 m, residents only (no visitors of the spa towns), nearest place, rounded to 10; -4.9% against the Copernicus estimate for the areas | model |
+| Target | the hospital's state on 23 to 26 September is not confirmed | open question |
+
+Text for the evidence card, if the web track has room (short, English, from the data):
+- "Destroyed roads are closed. Damaged and Possibly damaged roads are routed as open."
+- "No observation: outside the assessed areas or not analysed. Routed as open, not known to be passable."
+- "Estimated residents: GHSL 2020 population model, 100 m grid."
+- "Copernicus assessed about 50 of the 114 km of road behind these results."
+
+"No observation" on the map, for the integrator (scenario.json unchanged until then):
+- Option 1 (recommended for now): keep u-01 only, and say the coverage sentence above on the
+  evidence card or in the pitch. No change for T-11.
+- Option 2 (after T-11 is green): replace `unobserved` with the 49 unassessed pieces of
+  coverage.geojson, each a LineString with its cause and nearest place. The contract is
+  unchanged, but the map shows more dashed roads.
+
+Data for the P1 planner and the P2 concepts (what exists, what is model, what is missing):
+
+| Data | Kind | Could feed | Limit |
+| ---- | ---- | ---------- | ----- |
+| EMS building points (builtUpP): AOI19 52 Destroyed and 488 Damaged, AOI18 438 Possibly damaged | real, observed | Shelter and Relocation: buildings graded per place | points only; no residents or capacity per building |
+| EMS facilities (facilitiesA, AOI19): 8, sport grounds and one dam | real, observed | Area Profile | AOI19 only |
+| EMS observed event (observedEventA): flood traces and flooded areas (AOI18 126 and 5 mass movements, AOI19 99) | real, observed | Multi-hazard and Change Detection: the after state of one date | one observation date, no before image in the package |
+| EMS not analysed parts (imageFootprintA) | real | the uncertainty above | |
+| Estimated residents per place (interim/places.json) | model | "Affected people" preset of the planner | GHSL 2020; not a count of affected people |
+| OSM objects in the two municipalities (state 1 January 2024): 62 guest houses, 20 hotels, 8 fire stations, 5 schools, 3 kindergartens, 5 doctors, 5 pharmacies, 2 hospitals, 2 town halls, 1 water works, 1 water tower, 1 wastewater plant, 38 "shelter" | real, volunteered | Area Profile, Citizen Guidance channels | presence is not readiness, capacity, power or connection; OSM "shelter" is mostly a hiking or weather shelter; the 2 hospitals were not checked for emergency care |
+| Shelter capacity, readiness, water stocks, norms per person, vulnerable groups | missing | P1 sliders | must be labelled assumptions in an illustrative scenario |
+
+Not done: no P1 code (needs the integrator's GO and an owner); no new data downloaded.
 
 ## Report for the team (2026-11-28 12:55)
 
@@ -205,6 +272,14 @@ named in the task files). Goal: real data/processed/scenario.json and basemap.ge
   that is close to the argument limit of some browsers; the planned fix stands.
 - data -> lead, business (PITCH.md slots, 2026-11-28): values and wording in "Report for the
   team". N10 = 1, so "first repair"; do not say N7 (an artefact of the tie order).
+- data -> lead (scenario.json `unobserved`, 2026-11-28): label only Ladek-Zdroj to Klodzko "no
+  observation" (option 1) or all 49 unassessed pieces of the routes (option 2); see "After
+  mentoring". Option 1 needs nothing from web.
+- data -> web (evidence card, 2026-11-28): four short assumption lines in "After mentoring", if
+  the card has room; no new field is needed, they are fixed text.
+- data -> lead (P1, 2026-11-28): the data the planner could use and what is missing are in
+  "After mentoring"; the data track can write the planner's pure calculation functions with
+  tests if the integrator gives GO and an owner.
 
 ## Evidence
 
@@ -221,6 +296,8 @@ named in the task files). Goal: real data/processed/scenario.json and basemap.ge
 - 2026-11-28 border check: the road graph includes 40.5 km of Czech road near the valley; with
   no Czech road and with straight 70 km/h links between all 7 border gates, no drive minute
   changes (data/interim/border.json).
+- 2026-11-28 coverage: Copernicus assessed 49.8 of the 114.2 km of road behind the results;
+  56.9 km lie outside the areas and 7.5 km in not analysed parts (data/interim/coverage.geojson).
 
 ## Log
 
@@ -272,3 +349,8 @@ named in the task files). Goal: real data/processed/scenario.json and basemap.ge
   two empty warning lines dropped (3 tests, seen red first; 714 warnings, sections and summary
   unchanged); slot values and sample records written / next: the integrator decides the
   section geometry contract and the T-07 rule; T-11 with web / blocker: none for data.
+- 2026-11-28 13:50 after the mentoring handoff (role B): coverage of the routes added
+  (pipeline/coverage.py, interim/coverage.geojson, 5 tests; 4 seen red first, the warning
+  matching unit test written after its function); scenario.after_the_flood shared by border and
+  coverage; report "After mentoring" written / next: the integrator decides option 1 or 2 for
+  "no observation", the Damaged variant, P1 GO; T-11 with web / blocker: none for data.

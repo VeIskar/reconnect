@@ -24,8 +24,7 @@ import shapely
 import shapely.ops
 
 from pipeline.common import INTERIM, OSM_EXTRACT, VALLEY_BBOX, read_json, write_json
-from pipeline.graph import anchor
-from pipeline.scenario import EdgeIndex, leg_crossings, minutes_at, to_metric
+from pipeline.scenario import after_the_flood, minutes_at
 
 VOIVODESHIP_TERC = "02"  # wojewodztwo dolnoslaskie
 ON_BORDER_DEG = 1e-6
@@ -107,17 +106,10 @@ def without(graph: nx.Graph, czech: set) -> nx.Graph:
 
 def minutes_before_and_after(graph: nx.Graph) -> tuple[dict, dict]:
     """Whole drive minutes of every place before the flood and after it, as in T-07."""
-    places = read_json(INTERIM / "places.json")
-    target = read_json(INTERIM / "target.json")
-    target_node, _, anchors = anchor(graph, places, target)
-    damage = read_json(INTERIM / "damage.geojson")["features"]
-    sections = {f["properties"]["id"]: to_metric(shapely.geometry.shape(f["geometry"]))
-                for f in damage if f["properties"]["kind"] == "section"}
-    index = EdgeIndex(graph)
-    closed = frozenset().union(*(index.match(geometry) for geometry in sections.values()))
-    crossings = leg_crossings(graph, places, anchors, sections)
-    before = minutes_at(graph, target_node, anchors, frozenset())
-    after = minutes_at(graph, target_node, anchors, closed, frozenset(sections), crossings)
+    run = after_the_flood(graph)
+    before = minutes_at(graph, run["target_node"], run["anchors"], frozenset())
+    after = minutes_at(graph, run["target_node"], run["anchors"], run["closed"],
+                       frozenset(run["sections"]), run["crossings"])
     return before, after
 
 

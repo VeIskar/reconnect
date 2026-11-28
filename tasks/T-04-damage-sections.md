@@ -25,3 +25,5 @@
   blocker: none. 16 sections are tracks only and 9 are MultiLineString (see PROGRESS.data.md
   "Requests"). 2026-11-28 follow-up: two warnings of 3 mm, empty at the output precision, are
   dropped (they stopped the web parser); a test keeps every line at 2 distinct points or more.
+  2026-11-28 coverage: pipeline/coverage.py, interim/coverage.geojson, test_t04_coverage.py;
+  49.8 of the 114.2 km of road behind the results were assessed (see PROGRESS.data.md).

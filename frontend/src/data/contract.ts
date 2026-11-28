@@ -7,6 +7,17 @@ export type LineGeometry = {
   coordinates: LonLat[]
 }
 
+export type MultiLineGeometry = {
+  type: 'MultiLineString'
+  coordinates: LonLat[][]
+}
+
+/**
+ * A destroyed section is a run of touching Destroyed segments (SPEC "Data contract"); where the
+ * run branches it cannot be one line, so the real file writes it as a MultiLineString.
+ */
+export type SectionGeometry = LineGeometry | MultiLineGeometry
+
 export type Source = {
   id: string
   provider: string
@@ -49,7 +60,7 @@ export type Section = {
   source_id: string
   place_ids: string[]
   if_rebuilt: IfRebuilt
-  geometry: LineGeometry
+  geometry: SectionGeometry
 }
 
 export type Warning = {
