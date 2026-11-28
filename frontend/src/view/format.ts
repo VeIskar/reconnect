@@ -1,6 +1,6 @@
 const WHOLE = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
 
-/** 2140 as "2,140": digits grouped the English way, never rounded to "2.1k". */
+/** 4818 as "4,818": digits grouped the English way, never rounded to "4.8k". */
 export function whole(value: number): string {
   return WHOLE.format(value)
 }

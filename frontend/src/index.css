@@ -1,70 +1,207 @@
 @import 'tailwindcss';
 
-/* Direction and reasons: DESIGN.md. The map canvas keeps a copy of the `map-*` values in
-   src/map/mapStyle.ts, because WebGL cannot read custom properties. */
+/* Direction: "Detour board" (DESIGN.md, .impeccable/surfaces/). Every destroyed road is a
+   roadworks closure; the panel is the detour board that says which closure lifts first.
+   The map canvas keeps a copy of the map colours in src/map/mapStyle.ts, because WebGL
+   cannot read custom properties. */
 @theme {
-  --color-page: #070c14;
-  --color-surface: #0f1724;
-  --color-raised: #162132;
-  --color-rule: #26344a;
-  --color-ink: #f2f6fb;
-  --color-ink-soft: #b9c5d6;
-  --color-ink-mute: #93a2b8;
-  --color-action: #7cc0ff;
-  --color-action-ink: #06182b;
-  --color-sample: #ff8fd0;
-  --color-sample-ink: #2b0a1e;
-  --color-map-ground: #0a111c;
-  --color-map-road-major: #c3cfde;
-  --color-map-road-mid: #8796ab;
-  --color-map-road-minor: #7384a0;
-  --color-destroyed: #ff5d55;
-  --color-destroyed-ink: #1a0605;
-  --color-warning: #ffb224;
-  --color-unobserved: #a5a9f2;
-  --color-picked: #2ee6c5;
-  --color-picked-ink: #04211c;
+  /* The board: signal yellow owns the shell, black is the ink. Secondary text on yellow is
+     a dark yellow-brown taken from the hue, never a grey. */
+  --color-sign: #ffc800;
+  --color-sign-deep: #f0b900;
+  --color-ink: #111111;
+  --color-ink-soft: #3d3100;
+  --color-plate: #ffffff;
+  --color-plate-ink: #111111;
+  --color-plate-soft: #3f4349;
+  --color-plate-mute: #5b6068;
+  --color-plate-rule: #d9dce1;
 
-  --font-sans: ui-sans-serif, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* The ground of the map, and text that sits on it. */
+  --color-asphalt: #2b2f36;
+  --color-asphalt-deep: #1f2228;
+  --color-on-asphalt: #ffffff;
+  --color-on-asphalt-soft: #d9dce1;
 
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Meaning, as the signs carry it: closed is the red ring of a no-entry sign, a warning is
+     a yellow triangle with a red rim, a longer drive is orange, the simulated rebuild is the
+     yellow of a provisional road marking. Also in mapStyle.ts. */
+  --color-closed: #d52b1e;
+  --color-closed-ink: #ffffff;
+  --color-longer: #ff8a00;
+  --color-provisional: #ffc800;
+  --color-map-road-major: #dfe1e5;
+  --color-map-road-mid: #a3a8b0;
+  --color-map-road-minor: #8b919a;
+  --color-unobserved: #c9cdd3;
+
+  --font-sans: 'Barlow', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+  --font-sign: 'Barlow Condensed', 'Barlow', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* The whole interface is sized in rem, so one number scales it: 16 px on a 1280 px window,
    22 px on a full HD projector. Whole pixels only, so the masthead and with it the map
    canvas never start on a fraction of a pixel. The map reads this size for its own lines. */
 html {
-  color-scheme: dark;
+  color-scheme: light;
   font-size: clamp(16px, round(down, calc(4px + 0.9375vw), 1px), 24px);
+  --masthead-h: round(4.25rem, 1px);
 }
 
 body {
-  background-color: var(--color-page);
+  background-color: var(--color-sign);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The browser's own surfaces wear the board too. */
+::selection {
+  background: var(--color-ink);
+  color: var(--color-sign);
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-action);
+  outline: 3px solid var(--color-ink);
   outline-offset: 2px;
 }
 
-/* A fixed height in whole pixels. The map canvas starts right under it; on a fraction of a
-   pixel the browser has to resample the canvas, which softens every line of the map (and in
-   headless Chromium dropped part of a dashed one). */
-.masthead {
-  box-sizing: content-box;
-  height: 5rem;
+/* --- Frame ------------------------------------------------------------------------------ */
+
+.screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24rem;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  height: 100%;
 }
 
 /* The screen is shown complete or not at all: until the map has drawn its first frame the
    layout keeps its size (the map needs it to measure itself) but stays out of sight. */
-.screen[data-settled='false'] {
+.screen[data-settled='false'] > :not(.masthead) {
   visibility: hidden;
 }
 
-/* --- Map ------------------------------------------------------------------------------ */
+/* The yellow band. A height in whole pixels: the map canvas starts right under it. */
+.masthead {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  box-sizing: border-box;
+  height: var(--masthead-h);
+  padding: 0 1.25rem;
+  border-bottom: 3px solid var(--color-ink);
+  background: var(--color-sign);
+}
+
+.wordmark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.75rem 0.375rem 0.5rem;
+  border-radius: 0.25rem;
+  background: var(--color-ink);
+  color: var(--color-sign);
+  font-family: var(--font-sign);
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: 0.005em;
+  line-height: 1;
+}
+
+.wordmark__mark {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.masthead__divider {
+  display: none;
+}
+
+.masthead__title {
+  min-width: 0;
+}
+
+.masthead__h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-sign);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.masthead__sub {
+  overflow: hidden;
+  margin-top: 0.125rem;
+  color: var(--color-ink-soft);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Starts the guided pitch: the one control in the band, black like the board's answer. */
+.present-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 0.25rem;
+  background: var(--color-ink);
+  color: var(--color-sign);
+  font-family: var(--font-sign);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.present-button svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .present-button:hover {
+    background: #2a2a2a;
+  }
+}
+
+/* In compare mode the two labels of the slider say which side is which. */
+.map-mode[data-state='compare'] {
+  display: none;
+}
+
+.masthead__disclosure {
+  max-width: 26rem;
+  margin-left: auto;
+  padding: 0.375rem 0.75rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 0.25rem;
+  color: var(--color-ink);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+/* --- Map stage ------------------------------------------------------------------------- */
+
+.stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--color-asphalt);
+}
 
 .valley-map,
 .valley-map__canvas {
@@ -77,11 +214,11 @@ body {
   /* The markers carry a z-index among themselves. Without a stacking context of its own the
      map would let them climb over the panels that lie on top of it. */
   isolation: isolate;
-  background-color: var(--color-map-ground);
+  background-color: var(--color-asphalt);
 }
 
 .valley-map .maplibregl-canvas:focus-visible {
-  outline: 3px solid var(--color-action);
+  outline: 3px solid var(--color-sign);
   outline-offset: -3px;
 }
 
@@ -96,306 +233,180 @@ body {
   text-align: center;
   font-size: 1.125rem;
   line-height: 1.5;
-  color: var(--color-ink-soft);
+  color: var(--color-on-asphalt-soft);
 }
 
-/* The scale bar of MapLibre, restyled for the dark map and lifted clear of the legend. */
-.valley-map .maplibregl-ctrl-bottom-right {
-  right: 0.375rem;
-  bottom: 6.25rem;
-}
-
-.valley-map .maplibregl-ctrl-scale {
-  border-color: var(--color-ink-soft);
-  background-color: var(--color-map-ground);
-  color: var(--color-ink-soft);
-  font-family: var(--font-sans);
-  font-size: 0.75rem;
-}
-
-/* Markers only label the map. They never take the pointer, so dragging the map works the
-   same over a name as over empty ground. */
-.valley-map .maplibregl-marker {
-  pointer-events: none;
-  font-family: var(--font-sans);
-}
-
-/* Which marker lies over which: places at the bottom, the hospital on top. */
-.map-level-1 {
-  z-index: 1;
-}
-
-.map-level-2 {
-  z-index: 2;
-}
-
-.map-level-3 {
-  z-index: 3;
-}
-
-.map-level-4 {
-  z-index: 4;
-}
-
-.map-level-6 {
-  z-index: 6;
-}
-
-.map-level-5 {
-  z-index: 5;
-}
-
-/* Names sit on the canvas, over roads of any brightness. Each letter has an outline in the
-   ground colour, the halo of a printed map: a road behind a name stays one unbroken line
-   and the letters stay clear of it. A plate behind the name would cut the road, and on
-   this map a cut road means damage. */
-.map-place,
-.map-target {
+/* Which network the map draws, top right. The simulation is a yellow plate with the word on
+   it; after the flood a closure disc stands beside the words. */
+.map-mode {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
   display: flex;
   align-items: center;
-  white-space: nowrap;
-  color: var(--color-ink);
-  paint-order: stroke fill;
-  -webkit-text-stroke: 0.3125rem var(--color-map-ground);
-}
-
-.map-place__text,
-.map-target__name {
-  padding: 0 0.3125rem;
-}
-
-/* The marker is anchored by its top left corner. The label is pulled back by half a dot and
-   half a line, so the centre of the dot sits on the coordinate and the name beside it,
-   however many lines of detail hang below. */
-.map-place {
-  align-items: flex-start;
-  gap: 0.1875rem;
+  gap: 0.5rem;
+  padding: 0.375rem 0.75rem;
+  border: 2px solid var(--color-on-asphalt);
+  border-radius: 0.25rem;
+  background: var(--color-asphalt-deep);
+  color: var(--color-on-asphalt);
+  font-family: var(--font-sign);
   font-size: 0.9375rem;
-  font-weight: 500;
-  line-height: 1.1875rem;
-  /* Whole pixels: on half a pixel the browser draws the name sharp at first and soft after
-     the marker has been moved in the document, which happens whenever a section is picked. */
-  translate: round(-0.4375rem, 1px) round(-0.59375rem, 1px);
-}
-
-.map-place__text {
-  display: grid;
-}
-
-.map-place__detail {
-  margin-top: 0.125rem;
-  color: var(--color-ink-soft);
-  font-size: 0.875rem;
-  font-weight: 400;
-  line-height: 1.3;
-}
-
-.map-place[data-behind-picked='true'] .map-place__name {
-  font-weight: 700;
-}
-
-.map-place__dot {
-  flex: none;
-  width: 0.875rem;
-  height: 0.875rem;
-  margin-top: 0.15625rem;
-  border: 3px solid var(--color-map-ground);
-  border-radius: 50%;
-  background-color: var(--color-ink);
-  box-shadow: 0 0 0 1.5px var(--color-ink-mute);
-  transition:
-    background-color 200ms ease,
-    border-color 200ms ease,
-    box-shadow 200ms ease;
-}
-
-/* With the layer on, a place shows what the flood did to its drive. The two states differ
-   in shape as well as in colour: a filled dot against a ring. The summary numbers in the
-   panel carry the same two marks. */
-.valley-map[data-layer='on'] .map-place[data-access='longer'] .map-place__dot {
-  border-color: var(--color-warning);
-  background-color: var(--color-warning);
-  box-shadow: 0 0 0 2px var(--color-map-ground);
-}
-
-.valley-map[data-layer='on'] .map-place[data-access='none'] .map-place__dot,
-.figure-mark[data-mark='none'],
-.legend-dot.legend-dot--none {
-  border-color: var(--color-destroyed);
-  background: var(--color-destroyed) linear-gradient(var(--color-ink), var(--color-ink)) center / 58%
-    22% no-repeat;
-  box-shadow: 0 0 0 2px var(--color-map-ground);
-}
-
-.valley-map[data-layer='on'] .map-place[data-access='none'] .map-place__dot {
-  width: 1.0625rem;
-  height: 1.0625rem;
-  margin-top: 0.0625rem;
-  margin-left: -0.09375rem;
-}
-
-/* A destroyed section is a few hundred metres: on the valley view its line is a few pixels,
-   so the badge is what the eye finds. The number is the section's rank. The badge stands
-   beside the road, at the end of a short lead: the destroyed line and whatever lies next to
-   it stay in view, and place names, which run to the right of their dots, are left alone. */
-.map-section {
-  display: flex;
-  align-items: center;
-  transition:
-    opacity 260ms var(--ease-out) 200ms,
-    transform 260ms var(--ease-out) 200ms;
-  transform-origin: 100% 50%;
-
-  @starting-style {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-}
-
-.map-section__badge {
-  display: grid;
-  place-items: center;
-  min-width: 1.875rem;
-  height: 1.875rem;
-  padding: 0 0.4375rem;
-  border-radius: 999px;
-  background-color: var(--color-destroyed);
-  box-shadow: 0 0 0 3px var(--color-map-ground);
-  color: var(--color-destroyed-ink);
-  font-size: 1.0625rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
-.map-section__lead {
-  width: 1rem;
-  height: 0.1875rem;
-  background-color: var(--color-destroyed);
-  box-shadow: 0 0 0 1.5px var(--color-map-ground);
-}
-
-/* The picked section and the places behind it wear the colour of the rebuild panel. */
-.map-section[data-picked='true'] {
-  transform: scale(1.15);
-  transition: transform 200ms var(--ease-out);
-}
-
-.map-section[data-picked='true'] .map-section__badge {
-  box-shadow:
-    0 0 0 3px var(--color-map-ground),
-    0 0 0 6px var(--color-picked);
-}
-
-.valley-map[data-layer='on'] .map-place[data-behind-picked='true'] .map-place__dot {
-  box-shadow:
-    0 0 0 2px var(--color-map-ground),
-    0 0 0 4.5px var(--color-picked);
-}
-
-.map-unobserved {
-  margin-bottom: 0.625rem;
-  padding: 0.1875rem 0.625rem;
-  border: 1.5px dashed var(--color-unobserved);
-  border-radius: 999px;
-  background-color: var(--color-map-ground);
-  color: var(--color-unobserved);
-  font-size: 0.875rem;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.2;
   white-space: nowrap;
-  transition: opacity 260ms var(--ease-out);
-
-  @starting-style {
-    opacity: 0;
-  }
 }
 
-.map-target {
-  gap: 0.3125rem;
-  margin-left: -1rem;
-  font-size: 1rem;
-  font-weight: 650;
-  line-height: 1.25;
+.map-mode__dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--color-on-asphalt-soft);
 }
 
-.map-target__sign {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 0.5rem;
-  background-color: var(--color-ink);
-  box-shadow:
-    0 0 0 3px var(--color-map-ground),
-    0 0 0 4.5px var(--color-ink-mute);
-  color: #0b2a55;
-  font-size: 1.25rem;
-  font-weight: 800;
-  line-height: 1;
-  -webkit-text-stroke: 0;
+.map-mode[data-state='after'] .map-mode__dot {
+  border: 3px solid var(--color-closed);
+  background: var(--color-plate);
+}
+
+.map-mode[data-state='simulated'],
+.map-mode[data-state='compare'] {
+  border-color: var(--color-ink);
+  background: var(--color-provisional);
+  color: var(--color-ink);
+}
+
+.map-mode[data-state='simulated'] .map-mode__dot,
+.map-mode[data-state='compare'] .map-mode__dot {
+  border-radius: 0;
+  background: repeating-linear-gradient(90deg, var(--color-ink) 0 3px, transparent 3px 5px);
 }
 
 /* --- Legend: each sample is drawn like the thing it stands for on the map --------------- */
 
+.legend {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  display: grid;
+  gap: 0.375rem;
+  max-width: min(44rem, calc(100% - 15rem));
+  padding: 0.625rem 0.875rem;
+  border: 2px solid var(--color-on-asphalt);
+  border-radius: 0.25rem;
+  background: var(--color-asphalt-deep);
+  color: var(--color-on-asphalt-soft);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.375rem;
+}
+
+/* With the layer on, the base-map row gives way: every place and the hospital carry their
+   names, and the legend keeps only the marks the layer adds. */
+.legend[data-layer='on'] .legend__group--base {
+  display: none;
+}
+
+.legend__group {
+  display: grid;
+  grid-template-columns: 4rem 1fr;
+  align-items: start;
+}
+
+.legend__label {
+  color: var(--color-on-asphalt);
+  font-family: var(--font-sign);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.legend__entries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+
+.legend__entry {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  white-space: nowrap;
+}
+
+.legend__sample {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+}
+
 .legend-sign {
   display: grid;
   place-items: center;
-  width: 1.375rem;
-  height: 1.375rem;
-  border-radius: 0.3125rem;
-  background-color: var(--color-ink);
-  color: #0b2a55;
-  font-size: 0.875rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 0.1875rem;
+  background-color: var(--color-plate);
+  box-shadow: 0 0 0 1.5px var(--color-plate);
+  color: var(--color-ink);
+  font-family: var(--font-sign);
+  font-size: 0.75rem;
   font-weight: 800;
   line-height: 1;
 }
 
 .legend-dot {
-  width: 0.875rem;
-  height: 0.875rem;
-  border: 3px solid var(--color-surface);
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--color-ink);
   border-radius: 50%;
-  background-color: var(--color-ink);
-  box-shadow: 0 0 0 1.5px var(--color-ink-mute);
+  background-color: var(--color-plate);
+  box-shadow: 0 0 0 1.5px var(--color-plate);
 }
 
 .legend-dot--longer {
-  border-color: var(--color-warning);
-  background-color: var(--color-warning);
+  background-color: var(--color-longer);
+}
+
+/* The no-entry sign: a red disc with a white bar. */
+.legend-dot.legend-dot--none,
+.figure-mark[data-mark='none'] {
+  border: 0;
+  background: var(--color-closed) linear-gradient(#fff, #fff) center / 60% 24% no-repeat;
   box-shadow: none;
 }
 
-.legend-dot--none {
-  box-shadow: none;
+.legend-dot--behind,
+.legend-dot--behind[data-restored='true'] {
+  background-color: var(--color-asphalt-deep);
+  box-shadow: 0 0 0 2.5px var(--color-provisional);
 }
 
-.legend-dot--behind {
-  border-color: var(--color-surface);
-  background-color: var(--color-surface);
-  box-shadow: 0 0 0 2.5px var(--color-picked);
-}
-
-/* The warning sign of the map: filled for Damaged, an outline for Possibly damaged. */
+/* The warning sign: a triangle with a red rim, yellow for Damaged, white for Possibly. */
 .legend-warning {
   position: relative;
   width: 1.0625rem;
   height: 0.9375rem;
-  background-color: var(--color-warning);
+  background-color: var(--color-closed);
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 
-.legend-warning--possible::after {
+.legend-warning::after {
   position: absolute;
   inset: 0;
-  background-color: var(--color-surface);
-  clip-path: polygon(50% 38%, 76% 84%, 24% 84%);
+  background-color: var(--color-sign);
+  clip-path: polygon(50% 30%, 81% 86%, 19% 86%);
   content: '';
 }
 
+.legend-warning--possible::after {
+  background-color: var(--color-plate);
+}
+
 .legend-line {
-  width: 1.75rem;
+  width: 1.5rem;
   border-top-style: solid;
 }
 
@@ -415,37 +426,55 @@ body {
   border-top-color: var(--color-map-road-minor);
 }
 
-.legend-section {
-  display: grid;
-  place-items: center;
-  width: 1.375rem;
-  height: 1.375rem;
-  border-radius: 50%;
-  background-color: var(--color-destroyed);
-  color: var(--color-destroyed-ink);
-  font-size: 0.8125rem;
-  font-weight: 800;
-  line-height: 1;
-}
-
 .legend-line--unobserved {
-  border-top-width: 4px;
+  border-top-width: 3px;
   border-top-style: dashed;
   border-top-color: var(--color-unobserved);
 }
 
+/* The closure sign of the map: white disc, red ring, black number. */
+.legend-section {
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 3px solid var(--color-closed);
+  border-radius: 50%;
+  background-color: var(--color-plate);
+  color: var(--color-ink);
+  font-family: var(--font-sign);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* The end-of-restrictions sign, as the map draws a rebuilt section: white disc, black ring,
+   diagonal bars; the number on a small white plate. */
+.legend-section--rebuilt {
+  border: 2px solid var(--color-ink);
+  background: var(--color-provisional);
+}
+
+.legend-section--rebuilt svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
 /* --- Sample data ----------------------------------------------------------------------
    Every block of numbers and the map itself carry the mark while the scenario is the
-   hand-written fixture, so no part of the screen can pass for real data on its own. */
+   hand-written fixture, so no part of the screen can pass for real data on its own. The
+   mark wears the stripes of a temporary barrier: provisional, not for use. */
 
-.sample-tag,
-.map-sample-mark {
-  border: 1.5px solid var(--color-sample);
-  border-radius: 999px;
-  color: var(--color-sample);
+.sample-badge {
+  padding: 0.125rem 0.5rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 0.1875rem;
+  color: var(--color-ink);
+  font-family: var(--font-sign);
+  font-size: 0.875rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  line-height: 1.3;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -453,201 +482,879 @@ body {
 .sample-tag {
   display: inline-block;
   margin-left: 0.375rem;
-  padding: 0 0.4375rem;
-  font-size: 0.75rem;
-  vertical-align: 0.0625rem;
+  padding: 0 0.375rem;
+  border: 1.5px solid currentColor;
+  border-radius: 0.1875rem;
+  font-family: var(--font-sign);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  vertical-align: 0.125rem;
+  white-space: nowrap;
 }
 
-/* Level with the scale bar and clear of both strips, so it is on the map in every state. */
 .map-sample-mark {
   position: absolute;
-  bottom: 6.25rem;
-  left: 1rem;
-  padding: 0.125rem 0.625rem;
-  background-color: var(--color-map-ground);
-  font-size: 0.875rem;
+  right: 1rem;
+  bottom: 3.5rem;
+  padding: 0.25rem 0.625rem 0.25rem 1.75rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 0.1875rem;
+  background:
+    repeating-linear-gradient(-45deg, var(--color-ink) 0 5px, var(--color-sign) 5px 10px) left /
+      1.125rem 100% no-repeat,
+    var(--color-sign);
+  color: var(--color-ink);
+  font-family: var(--font-sign);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
-/* --- Panel ---------------------------------------------------------------------------- */
+.sample-note {
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 0.25rem;
+  background: var(--color-sign);
+  color: var(--color-ink);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
 
-.panel-heading {
-  color: var(--color-ink-mute);
-  font-size: 0.875rem;
+.sample-note__lead {
   font-weight: 700;
-  letter-spacing: 0.07em;
-  line-height: 1.3;
+}
+
+/* --- Panel: the detour board ------------------------------------------------------------ */
+
+.panel {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 1.25rem;
+  overflow-y: auto;
+  padding: 1rem 1.125rem 1.25rem;
+  border-left: 3px solid var(--color-ink);
+  background: var(--color-sign);
+  scrollbar-color: var(--color-ink) var(--color-sign-deep);
+  scrollbar-width: thin;
+}
+
+/* A block heading in sign lettering: condensed capitals, the board's voice. */
+.eyebrow {
+  color: var(--color-ink);
+  font-family: var(--font-sign);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
   text-transform: uppercase;
 }
 
+/* Where every number comes from, in one line: the chain from the satellite to the ranking. */
+.data-chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.3125rem;
+  margin-top: 0.625rem;
+  font-family: var(--font-sign);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.data-chain__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+}
+
+.data-chain__step {
+  padding: 0.125rem 0.4375rem;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 0.1875rem;
+  white-space: nowrap;
+}
+
+.data-chain__arrow {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex: none;
+}
+
+.layer-control__source {
+  margin-top: 0.5rem;
+  color: var(--color-ink-soft);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.layer-control__sample {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+/* The layer control: one black-bordered row, the state said by the thumb and by On/Off. */
 .layer-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.5rem 0.75rem 0.5rem 0.875rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 0.25rem;
+  background: var(--color-sign);
+  text-align: left;
   transition:
-    border-color 160ms ease,
-    transform 160ms var(--ease-out);
+    background-color 160ms ease,
+    color 160ms ease;
 }
 
-.layer-switch:active {
-  transform: scale(0.985);
+@media (hover: hover) and (pointer: fine) {
+  .layer-switch:hover {
+    background: var(--color-sign-deep);
+  }
 }
 
-.layer-switch[aria-checked='true'] {
-  border-color: var(--color-action);
+.layer-switch__label {
+  flex-grow: 1;
+  min-width: 0;
+  font-family: var(--font-sign);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.layer-switch__state {
+  width: 1.75rem;
+  font-family: var(--font-sign);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-align: right;
+  text-transform: uppercase;
 }
 
 /* The state is the position of the thumb and the word beside it; the colour only agrees. */
 .layer-switch__track {
   flex: none;
-  width: 3.5rem;
-  height: 2rem;
+  width: 3rem;
+  height: 1.75rem;
   padding: 0.1875rem;
-  border: 1.5px solid var(--color-ink-mute);
+  border: 2px solid var(--color-ink);
   border-radius: 999px;
-  background-color: var(--color-surface);
-  transition:
-    background-color 160ms ease,
-    border-color 160ms ease;
+  background-color: var(--color-sign);
+  transition: background-color 160ms ease;
 }
 
 .layer-switch__thumb {
   display: block;
-  width: 1.4375rem;
-  height: 1.4375rem;
+  width: 1.125rem;
+  height: 1.125rem;
   border-radius: 50%;
-  background-color: var(--color-ink-soft);
+  background-color: var(--color-ink);
   transition:
-    transform 200ms var(--ease-out),
+    transform 220ms var(--ease-out),
     background-color 160ms ease;
 }
 
+/* On, the switch stays on the board's yellow: the only black block in the panel is the
+   line that answers "which road first". */
 .layer-switch[aria-checked='true'] .layer-switch__track {
-  border-color: var(--color-action);
-  background-color: var(--color-action);
+  background-color: var(--color-ink);
 }
 
 .layer-switch[aria-checked='true'] .layer-switch__thumb {
-  background-color: var(--color-action-ink);
-  transform: translateX(1.5rem);
+  background-color: var(--color-sign);
+  transform: translateX(1.25rem);
+}
+
+/* The three steps shown before the layer is on: a real sequence, so it is numbered. */
+.steps__lead {
+  margin-top: 0.5rem;
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.steps__list {
+  display: grid;
+  margin-top: 1rem;
+  border-top: 2px solid var(--color-ink);
+}
+
+.steps__list li {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 0.875rem;
+  padding: 0.75rem 0;
+  border-bottom: 2px solid var(--color-ink);
+  color: var(--color-ink-soft);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.steps__list li strong {
+  display: block;
+  color: var(--color-ink);
+  font-family: var(--font-sign);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.steps__n {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.1875rem;
+  background: var(--color-ink);
+  color: var(--color-sign);
+  font-family: var(--font-sign);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+/* --- Numbers ---------------------------------------------------------------------------
+   Numerals in sign lettering, condensed and heavy, like the distance on a detour board. */
+
+.figure {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.figure__label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4375rem;
+  color: var(--color-ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+
+.figure__value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  color: var(--color-ink);
+  font-family: var(--font-sign);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+  white-space: nowrap;
+}
+
+.figure__unit {
+  font-size: 0.55em;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.figure[data-size='hero'] .figure__value {
+  font-size: 3.25rem;
+}
+
+.figure[data-size='md'] .figure__value {
+  font-size: 2rem;
+}
+
+/* In the recovery plate the numbers form a ledger: number left, words right, one row each. */
+.figure[data-size='sm'] {
+  display: grid;
+  grid-template-columns: 4rem 1fr;
+  align-items: baseline;
+  gap: 0 0.625rem;
+}
+
+.figure[data-size='sm'] .figure__value {
+  order: -1;
+  font-size: 1.5rem;
+}
+
+.figure[data-size='sm'] .figure__label {
+  color: var(--color-plate-soft);
+  font-size: 0.8125rem;
+}
+
+/* A label without a mark keeps the room of one, so the words of the ledger line up. */
+.figure[data-size='sm'] .figure__label:not(:has(.figure-mark)) {
+  padding-left: 1.1875rem;
 }
 
 .figure-mark {
   flex: none;
-  width: 0.8125rem;
-  height: 0.8125rem;
+  width: 0.75rem;
+  height: 0.75rem;
   margin-top: 0.1875rem;
+  border: 2px solid var(--color-ink);
   border-radius: 50%;
 }
 
 .figure-mark[data-mark='longer'] {
-  background-color: var(--color-warning);
+  background-color: var(--color-longer);
 }
 
 .figure-mark[data-mark='picked'] {
-  background-color: var(--color-picked);
+  background-color: var(--color-provisional);
 }
 
-/* One destroyed section in the ranked list. The badge is the one the map shows. */
+.summary__figures {
+  display: grid;
+  gap: 0.375rem;
+  margin-top: 0.625rem;
+  padding-top: 0.625rem;
+  border-top: 2px solid var(--color-ink);
+}
+
+/* Three equal rows on the board: context, not the answer. */
+.summary .figure[data-size='sm'] .figure__value {
+  font-size: 1.625rem;
+}
+
+.summary .figure[data-size='sm'] .figure__label {
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* --- Ranked board ----------------------------------------------------------------------- */
+
+.sections {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+/* What to do next, in the board's own voice, right where the hand goes. */
+.sections__cue {
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.sections__rule {
+  color: var(--color-ink-soft);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.sections__list {
+  display: grid;
+  border-top: 2px solid var(--color-ink);
+}
+
+.sections__item {
+  border-bottom: 2px solid var(--color-ink);
+}
+
+/* One sign line: closure disc, name and gain, the detour arrow. */
 .section-pick {
-  transition:
-    border-color 160ms ease,
-    background-color 160ms ease,
-    transform 160ms var(--ease-out);
-}
-
-.section-pick:active {
-  transform: scale(0.985);
-}
-
-.section-pick[aria-pressed='true'] {
-  border-color: var(--color-picked);
-  background-color: color-mix(in srgb, var(--color-picked) 9%, var(--color-raised));
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.5rem 0.625rem 0.375rem;
+  background: var(--color-sign);
+  color: var(--color-ink);
+  text-align: left;
+  transition: background-color 140ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .section-pick:hover {
-    border-color: var(--color-ink-mute);
-  }
-
-  .section-pick[aria-pressed='true']:hover {
-    border-color: var(--color-picked);
+    background: var(--color-sign-deep);
   }
 }
 
+.section-pick__body {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.section-pick__name {
+  font-family: var(--font-sign);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+/* Destination large, the rest of the name small under it, as a detour board sets a place
+   and its via. */
+.section-pick__destination {
+  display: block;
+}
+
+.section-pick__via {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.section-pick__gain {
+  color: var(--color-ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.section-pick__gain strong {
+  color: var(--color-ink);
+  font-family: var(--font-sign);
+  font-size: 1.125em;
+  font-weight: 800;
+}
+
+.section-pick__restore {
+  color: var(--color-ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* The closure sign of the map, so a row and its road read as one thing. */
 .section-pick__rank {
   display: grid;
   place-items: center;
-  min-width: 1.875rem;
-  height: 1.875rem;
-  padding: 0 0.4375rem;
-  border-radius: 999px;
-  background-color: var(--color-destroyed);
-  color: var(--color-destroyed-ink);
-  font-size: 1.0625rem;
+  width: 2rem;
+  height: 2rem;
+  border: 0.3125rem solid var(--color-closed);
+  border-radius: 50%;
+  background-color: var(--color-plate);
+  box-shadow: 0 0 0 2px var(--color-ink);
+  color: var(--color-ink);
+  font-family: var(--font-sign);
+  font-size: 1rem;
   font-weight: 800;
-  font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
-.section-pick[aria-pressed='true'] .section-pick__rank {
+.section-pick__chevron {
+  width: 1.375rem;
+  height: 1.375rem;
+  transition: transform 200ms var(--ease-out);
+}
+
+/* The first line is the answer to "which road first": the board inverts, black with
+   yellow lettering, the rank sign at full size, and a red tag says why it stands there. */
+.section-pick[data-first='true'] {
+  grid-template-areas:
+    'rank body chevron'
+    'rank first chevron';
+  padding: 0.875rem 0.625rem 0.875rem 0.625rem;
+  background: var(--color-ink);
+  color: var(--color-sign);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .section-pick[data-first='true']:hover {
+    background: #262626;
+  }
+}
+
+.section-pick[data-first='true'] .section-pick__rank {
+  grid-area: rank;
+  align-self: start;
+  width: 4rem;
+  height: 4rem;
+  border-width: 0.625rem;
+  box-shadow: none;
+  font-size: 2.125rem;
+}
+
+.section-pick[data-first='true'] .section-pick__body {
+  grid-area: body;
+  gap: 0.25rem;
+}
+
+.section-pick[data-first='true'] .section-pick__chevron {
+  grid-area: chevron;
+}
+
+.section-pick[data-first='true'] .section-pick__name {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.section-pick[data-first='true'] .section-pick__via {
+  margin-top: 0.25rem;
+  color: var(--color-plate);
+  font-size: 0.875rem;
+}
+
+.section-pick[data-first='true'] .section-pick__gain,
+.section-pick[data-first='true'] .section-pick__restore {
+  color: var(--color-plate);
+  font-size: 0.875rem;
+}
+
+.section-pick[data-first='true'] .section-pick__gain strong {
+  color: var(--color-sign);
+  font-size: 1.5em;
+}
+
+.section-pick__first {
+  grid-area: first;
+  justify-self: start;
+  margin-top: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.1875rem;
+  background: var(--color-closed);
+  color: var(--color-closed-ink);
+  font-family: var(--font-sign);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+/* Picked: the line is held by a yellow frame inside a black one, and its sign takes the
+   yellow ring it wears on the map. */
+.section-pick[aria-pressed='true'] {
+  background: var(--color-ink);
   box-shadow:
-    0 0 0 2px var(--color-raised),
-    0 0 0 4.5px var(--color-picked);
+    inset 0 0 0 4px var(--color-sign),
+    inset 0 0 0 6px var(--color-ink);
+  color: var(--color-sign);
 }
 
-.rebuild-effect {
-  border-top: 3px solid var(--color-picked);
+.section-pick[aria-pressed='true'] .section-pick__gain,
+.section-pick[aria-pressed='true'] .section-pick__restore {
+  color: var(--color-plate);
 }
 
-/* The next step of the flow, so it must not hide on the dark strip. */
-.primary-button {
-  background-color: var(--color-action);
-  color: var(--color-action-ink);
-  transition: transform 160ms var(--ease-out);
+.section-pick[aria-pressed='true'] .section-pick__gain strong {
+  color: var(--color-sign);
 }
 
-.primary-button:active {
-  transform: scale(0.97);
+.section-pick[aria-pressed='true'] .section-pick__rank {
+  box-shadow: 0 0 0 3px var(--color-sign);
 }
 
-.panel-heading--strong {
-  font-size: 1rem;
+.section-pick[aria-pressed='true'] .section-pick__chevron {
+  transform: translateX(3px);
 }
 
-/* The secondary button: "Close". */
-.quiet-button {
-  background-color: var(--color-raised);
+/* --- Recovery plate: the signature moment -----------------------------------------------
+   A white sign plate over the top left of the map, black-bordered like a detour notice.
+   Its parts arrive in order: the plate, the numbers counting up while the road is repainted
+   on the map, then the sentence that says it in people. */
+
+.recovery {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  display: grid;
+  gap: 0.75rem;
+  width: min(24.5rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  overflow-y: auto;
+  padding: 1rem 1.125rem 1.125rem;
+  border: 3px solid var(--color-ink);
+  border-radius: 0.375rem;
+  background: var(--color-plate);
+  color: var(--color-plate-ink);
+  box-shadow: 0 0 0 2px var(--color-plate);
+  scrollbar-width: thin;
+  animation: plate-in 360ms var(--ease-out) both;
+}
+
+@keyframes plate-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.recovery__head {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.recovery__title {
+  font-family: var(--font-sign);
+  font-size: 1.625rem;
+  font-weight: 800;
+  letter-spacing: -0.005em;
+  line-height: 1.05;
+}
+
+.recovery__section {
+  color: var(--color-plate-soft);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+/* Compare: two states of one network. The pressed one turns black; the words carry it. */
+.compare {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  border: 2px solid var(--color-ink);
+  border-radius: 0.25rem;
+}
+
+.compare__option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4375rem;
+  min-height: 2.75rem;
+  padding: 0 0.5625rem;
+  color: var(--color-plate-ink);
+  font-family: var(--font-sign);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  white-space: nowrap;
   transition:
-    border-color 160ms ease,
-    transform 160ms var(--ease-out);
+    background-color 160ms ease,
+    color 160ms ease;
 }
 
-.quiet-button:active {
-  transform: scale(0.97);
+.compare__option + .compare__option {
+  border-left: 2px solid var(--color-ink);
+}
+
+.compare__option svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .compare__option:not([aria-pressed='true']):hover {
+    background: #eef0f2;
+  }
+}
+
+.compare__option[aria-pressed='true'] {
+  background: var(--color-ink);
+  color: var(--color-plate);
+}
+
+.compare__option[aria-pressed='true']:first-child svg {
+  color: #ff6a5c;
+}
+
+.compare__option[aria-pressed='true']:last-child {
+  color: var(--color-provisional);
+}
+
+/* The sentence of the plate: the human meaning of the three numbers. */
+.insight {
+  display: grid;
+  min-height: 3.5rem;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.insight__text,
+.insight__progress {
+  grid-area: 1 / 1;
+}
+
+.insight__text {
+  display: block;
+  /* Lands just after the map has repainted the road (about 1.25 s after the pick). */
+  animation: insight-in 420ms var(--ease-out) 1300ms both;
+}
+
+.insight__text--after {
+  color: var(--color-plate-soft);
+  animation-delay: 0ms;
+}
+
+/* The numbers of the sentence carry weight only; the plate is about people. */
+.insight__num {
+  font-family: var(--font-sign);
+  font-size: 1.2em;
+  font-weight: 800;
+}
+
+@keyframes insight-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.insight__progress {
+  display: grid;
+  align-content: center;
+  gap: 0.5rem;
+  animation: progress-out 160ms ease 1180ms both;
+}
+
+.insight__progress-text {
+  color: var(--color-plate-mute);
+  font-family: var(--font-sign);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* The repaint, as a provisional lane marking filling in, in step with the map. */
+.insight__bar {
+  position: relative;
+  height: 0.5rem;
+  overflow: hidden;
+  border: 2px solid var(--color-ink);
+  border-radius: 0.125rem;
+}
+
+.insight__bar::after {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-provisional) 0 10px,
+    var(--color-ink) 10px 14px
+  );
+  transform-origin: left;
+  animation: bar-fill 900ms cubic-bezier(0.33, 1, 0.68, 1) 350ms both;
+  content: '';
+}
+
+@keyframes bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes progress-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.recovery__figures-label {
+  margin-bottom: -0.25rem;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--color-ink);
+  font-family: var(--font-sign);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.recovery__figures {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.recovery[data-mode='after'] .recovery__figures .figure__value {
+  color: var(--color-plate-mute);
+}
+
+.recovery[data-mode='after'] .figure-mark[data-mark='picked'] {
+  background: var(--color-plate);
+}
+
+.recovery__foot {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.recovery__caveat {
+  flex: 1;
+  color: var(--color-plate-mute);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+/* --- Buttons -------------------------------------------------------------------------- */
+
+.primary-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 1.125rem;
+  border-radius: 0.25rem;
+  background: var(--color-ink);
+  color: var(--color-sign);
+  font-family: var(--font-sign);
+  font-size: 1.125rem;
+  font-weight: 700;
+  transition: background-color 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .primary-button:hover {
+    background: #2a2a2a;
+  }
+}
+
+.quiet-button {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 0.25rem;
+  background-color: var(--color-plate);
+  color: var(--color-ink);
+  font-family: var(--font-sign);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  transition: background-color 140ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .quiet-button:hover {
-    border-color: var(--color-ink-mute);
+    background: #eef0f2;
   }
 }
 
-/* The evidence card is a sheet on the right edge: it covers the list, not the map, so the
-   section it speaks about stays in view beside it. */
+/* --- Evidence sheet --------------------------------------------------------------------
+   A white plate on the right edge, under the yellow band: it covers the board, not the
+   map, so the section it speaks about stays in view beside it. */
+
 .evidence-card {
   position: fixed;
-  inset: 0 0 0 auto;
-  width: min(27rem, 100vw);
+  inset: var(--masthead-h) 0 0 auto;
+  width: min(24rem, 100vw);
   max-width: none;
-  height: 100dvh;
+  height: calc(100dvh - var(--masthead-h));
   max-height: none;
   margin: 0;
   padding: 0;
   overflow-y: auto;
   border: 0;
-  border-left: 1px solid var(--color-rule);
-  background-color: var(--color-surface);
-  color: var(--color-ink);
+  border-left: 3px solid var(--color-ink);
+  background: var(--color-plate);
+  color: var(--color-plate-ink);
+  scrollbar-width: thin;
   transition:
     opacity 200ms var(--ease-out),
-    transform 260ms var(--ease-out);
+    transform 280ms var(--ease-out);
 
   @starting-style {
     opacity: 0;
@@ -656,12 +1363,166 @@ body {
 }
 
 .evidence-card::backdrop {
-  background-color: rgb(7 12 20 / 0.4);
+  /* No scrim: a dimmed yellow reads as dirt. The sheet's black edge sets it apart. */
+  background-color: transparent;
+}
+
+.evidence__title {
+  font-family: var(--font-sign);
+  font-size: 1.375rem;
+  white-space: nowrap;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.evidence-card .eyebrow {
+  color: var(--color-plate-ink);
+}
+
+.evidence {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+  padding: 1rem 1.125rem 1.5rem;
+}
+
+.evidence__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.evidence__rank {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0.375rem solid var(--color-closed);
+  border-radius: 50%;
+  background: var(--color-plate);
+  box-shadow: 0 0 0 2px var(--color-ink);
+  color: var(--color-ink);
+  font-family: var(--font-sign);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.evidence__name {
+  margin-top: 0.25rem;
+  color: var(--color-plate-soft);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.evidence__block {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.facts {
+  border-top: 2px solid var(--color-ink);
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  padding: 0.4375rem 0;
+  border-bottom: 1px solid var(--color-plate-rule);
+}
+
+.fact__label {
+  color: var(--color-plate-mute);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.fact__value {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.fact__aside {
+  margin-left: 0.5rem;
+  color: var(--color-plate-mute);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.evidence__attribution {
+  margin-top: 0.25rem;
+  color: var(--color-plate-mute);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.evidence__prose {
+  color: var(--color-plate-soft);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.evidence__note {
+  padding-top: 0.875rem;
+  border-top: 2px solid var(--color-ink);
+  color: var(--color-plate-soft);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+/* --- Status screens -------------------------------------------------------------------- */
+
+.status-screen {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  background: var(--color-sign);
+}
+
+.status-screen--failed {
+  justify-items: start;
+  gap: 1.25rem;
+  padding: 2rem;
+}
+
+.status-screen__line {
+  font-family: var(--font-sign);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.status-screen__title {
+  font-family: var(--font-sign);
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.status-screen__reason {
+  max-width: 36rem;
+  color: var(--color-ink-soft);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+/* The overlays stand above the map markers. */
+.recovery,
+.legend,
+.map-mode,
+.map-sample-mark {
+  z-index: 2;
 }
 
 /* --- Motion ---------------------------------------------------------------------------
    What the layer brings in arrives with a short fade and a small rise, so the change reads
-   as one event. Nothing here delays a number: the text is in place from the first frame. */
+   as one event. Nothing here delays a number past its budget. */
 
 .reveal {
   transition:
@@ -674,11 +1535,14 @@ body {
   }
 }
 
-/* Reduced motion keeps the fades, which say that something changed, and drops every
-   movement: no rise, no growth, no sliding thumb, no press. */
+.panel > .reveal:nth-child(3) {
+  transition-delay: 60ms;
+}
+
+/* Reduced motion keeps short fades, which say that something changed, and drops every
+   movement: no rise, no sliding thumb, no progress, no count. */
 @media (prefers-reduced-motion: reduce) {
-  .reveal,
-  .map-section {
+  .reveal {
     transition: opacity 200ms linear;
 
     @starting-style {
@@ -694,22 +1558,960 @@ body {
     }
   }
 
+  .recovery,
+  .insight__text {
+    animation: fade-only 200ms linear both;
+  }
+
+  .insight__progress {
+    display: none;
+  }
+
   .layer-switch,
   .layer-switch__thumb,
   .section-pick,
+  .section-pick__chevron,
   .quiet-button,
-  .primary-button {
+  .primary-button,
+  .compare__option {
     transition: none;
   }
+}
 
-  .layer-switch:active,
-  .section-pick:active,
-  .quiet-button:active,
-  .primary-button:active {
-    transform: none;
+@keyframes fade-only {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Compare: the slider on the map carries the comparison, so the plate folds to its title and
+   its switch and leaves the left half of the map in view. */
+.recovery[data-mode='compare'] :is(.recovery__section, .insight, .recovery__figures-label, .recovery__figures, .recovery__foot) {
+  display: none;
+}
+
+/* --- One screen, one answer -------------------------------------------------------------
+   Fresh viewers could not tell where to look. The answer now runs across the top of the
+   map in one black band; the panel keeps the ranking and two lines of context; the key and
+   the sources fold behind one control. */
+
+/* The answer band: the question before the layer, the answer with it, the simulated gain
+   once a section is picked. Black, so it is the loudest thing below the yellow masthead. */
+.answer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 5rem;
+  padding: 0.875rem 1.25rem;
+  border-bottom: 3px solid var(--color-sign);
+  background: var(--color-ink);
+  color: var(--color-plate);
+  animation: plate-in 320ms var(--ease-out) both;
+}
+
+.answer__text {
+  display: grid;
+  flex: 1;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.answer__title {
+  font-family: var(--font-sign);
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.005em;
+  line-height: 1.05;
+  color: var(--color-sign);
+}
+
+.answer[data-tone='question'] .answer__title {
+  flex: 1;
+  color: var(--color-plate);
+}
+
+.answer__place {
+  margin-left: 0.625rem;
+  color: var(--color-plate);
+  font-weight: 700;
+}
+
+.answer__line {
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.answer__num {
+  white-space: nowrap;
+  color: var(--color-sign);
+  font-family: var(--font-sign);
+  font-size: 1.35em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.answer__note {
+  color: var(--color-on-asphalt-soft);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.answer__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.answer__hint {
+  color: var(--color-sign);
+  font-family: var(--font-sign);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+/* The primary action on the black band turns yellow. */
+.answer .primary-button {
+  background: var(--color-sign);
+  color: var(--color-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .answer .primary-button:hover {
+    background: var(--color-sign-deep);
+  }
+}
+
+/* The layer switch on the black band: white edge, yellow when on. */
+.answer .layer-switch {
+  width: auto;
+  min-height: 2.75rem;
+  border-color: var(--color-plate);
+  background: transparent;
+  color: var(--color-plate);
+}
+
+.answer .layer-switch__label {
+  font-size: 1rem;
+}
+
+.answer .layer-switch__track {
+  border-color: var(--color-plate);
+  background: transparent;
+}
+
+.answer .layer-switch__thumb {
+  background: var(--color-plate);
+}
+
+.answer .layer-switch[aria-checked='true'] .layer-switch__track {
+  border-color: var(--color-sign);
+  background: var(--color-sign);
+}
+
+.answer .layer-switch[aria-checked='true'] .layer-switch__thumb {
+  background: var(--color-ink);
+}
+
+/* Before the layer, the switch is the one thing to press: it carries the yellow. */
+.answer[data-tone='question'] .layer-switch {
+  border-color: var(--color-sign);
+  background: var(--color-sign);
+  color: var(--color-ink);
+}
+
+.answer[data-tone='question'] .layer-switch__track {
+  border-color: var(--color-ink);
+}
+
+.answer[data-tone='question'] .layer-switch__thumb {
+  background: var(--color-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .answer .layer-switch:hover {
+    background: #262626;
   }
 
-  .map-section[data-picked='true'] {
-    transform: none;
+  .answer[data-tone='question'] .layer-switch:hover {
+    background: var(--color-sign-deep);
   }
+}
+
+.answer :focus-visible {
+  outline-color: var(--color-sign);
+}
+
+/* After the flood / Rebuilt, on the black band. */
+.answer .compare {
+  grid-template-columns: auto auto;
+  border-color: var(--color-plate);
+}
+
+.answer .compare__option {
+  color: var(--color-plate);
+}
+
+.answer .compare__option + .compare__option {
+  border-left-color: var(--color-plate);
+}
+
+.answer .compare__option[aria-pressed='true'] {
+  background: var(--color-plate);
+  color: var(--color-ink);
+}
+
+.answer .compare__option[aria-pressed='true']:last-child {
+  background: var(--color-sign);
+  color: var(--color-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .answer .compare__option:not([aria-pressed='true']):hover {
+    background: #262626;
+  }
+}
+
+/* Panel: the ranking first, two lines of context under it. */
+.panel__empty {
+  color: var(--color-ink);
+  font-family: var(--font-sign);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.summary__lines {
+  display: grid;
+  gap: 0.375rem;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 2px solid var(--color-ink);
+}
+
+.summary__line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.summary__line::before {
+  flex: none;
+  align-self: center;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  content: '';
+}
+
+.summary__line[data-mark='none']::before {
+  border: 0;
+  background: var(--color-closed) linear-gradient(#fff, #fff) center / 60% 24% no-repeat;
+}
+
+.summary__line[data-mark='longer']::before {
+  background: var(--color-longer);
+}
+
+.summary__line strong {
+  font-family: var(--font-sign);
+  font-size: 1.25em;
+  font-weight: 800;
+}
+
+/* The map key: one control at the bottom left; the legend, sources and rule open above it. */
+.map-key {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 2;
+  max-width: min(40rem, calc(100% - 2rem));
+}
+
+.map-key__toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 2px solid var(--color-on-asphalt);
+  border-radius: 0.25rem;
+  background: var(--color-asphalt-deep);
+  color: var(--color-on-asphalt);
+  font-family: var(--font-sign);
+  font-size: 1rem;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.map-key__toggle::-webkit-details-marker {
+  display: none;
+}
+
+.map-key__toggle::before {
+  margin-right: 0.5rem;
+  content: 'i';
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+
+.map-key[open] .map-key__toggle {
+  background: var(--color-on-asphalt);
+  color: var(--color-ink);
+}
+
+.map-key .legend {
+  position: static;
+  margin-bottom: 0.5rem;
+  max-width: none;
+}
+
+.map-key[open] {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+}
+
+.map-key__notes {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.375rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #4a4f57;
+  color: var(--color-on-asphalt-soft);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+/* Evidence: one plain sentence first, the record under one fold. */
+.evidence__lead {
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.evidence__details {
+  display: grid;
+  gap: 1rem;
+}
+
+.evidence__more {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-family: var(--font-sign);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.evidence__details[open] > :not(summary) {
+  margin-top: 0.75rem;
+}
+
+/* With the layer on, the switch waits quietly at the top of the panel. */
+.panel > .layer-switch {
+  min-height: 2.75rem;
+}
+
+.panel > .layer-switch .layer-switch__label {
+  font-size: 1rem;
+}
+
+.answer__title {
+  white-space: nowrap;
+}
+
+.answer[data-tone='simulated'] .answer__title,
+.answer[data-tone='answer'] .answer__title {
+  font-size: 1.75rem;
+}
+
+/* Retest fixes: the ranking explained in one plain line; the simulation note readable from
+   the back of the room; the details fold shows that it opens. */
+.sections__why {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.section-pick[data-first='true'] .section-pick__restore {
+  color: var(--color-sign);
+  font-family: var(--font-sign);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.answer__note {
+  font-size: 0.875rem;
+}
+
+.evidence__more::before {
+  margin-right: 0.5rem;
+  content: '';
+  width: 0;
+  height: 0;
+  border-top: 0.375rem solid transparent;
+  border-bottom: 0.375rem solid transparent;
+  border-left: 0.5rem solid currentColor;
+  transition: transform 160ms ease;
+}
+
+.evidence__details[open] .evidence__more::before {
+  transform: rotate(90deg);
+}
+
+.evidence__more {
+  list-style: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.evidence__more::-webkit-details-marker {
+  display: none;
+}
+
+.answer__if {
+  color: var(--color-on-asphalt-soft);
+  font-weight: 600;
+}
+
+.answer[data-tone='answer'] .answer__num {
+  color: var(--color-plate);
+}
+
+/* Real data: sections that change nobody's drive on their own become small plates in one
+   wrapped group under the ones that help, so 38 rows do not bury the answer. */
+.sections__list:has([data-none='true']) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0.375rem;
+}
+
+.sections__list > .sections__item:not([data-none='true']) {
+  grid-column: 1 / -1;
+}
+
+.sections__item[data-none='true'] {
+  border-bottom: 0;
+}
+
+.sections__item[data-first-none='true'],
+.sections__item[data-first-none='true'] + .sections__item {
+  margin-top: 3.5rem;
+}
+
+.sections__item[data-first-none='true'] {
+  position: relative;
+}
+
+.sections__item[data-first-none='true']::before {
+  position: absolute;
+  bottom: calc(100% + 0.375rem);
+  left: 0;
+  width: 200%;
+  font-family: var(--font-sign);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  content: attr(data-none-label);
+}
+
+/* The board grows with its list and the panel scrolls; nothing slides under anything. */
+.panel > .sections {
+  flex: none;
+}
+
+.section-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 0.25rem;
+  padding: 0.25rem 0.375rem;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 0.25rem;
+  background: var(--color-sign);
+  color: var(--color-ink);
+  text-align: left;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .section-chip:hover {
+    background: var(--color-sign-deep);
+  }
+}
+
+.section-chip[aria-pressed='true'] {
+  background: var(--color-ink);
+  color: var(--color-sign);
+}
+
+.section-chip__rank {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 0.1875rem solid var(--color-closed);
+  border-radius: 50%;
+  background: var(--color-plate);
+  color: var(--color-ink);
+  font-family: var(--font-sign);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.section-chip__name {
+  overflow: hidden;
+  min-width: 0;
+  font-family: var(--font-sign);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.section-chip .section-pick__name {
+  font-size: inherit;
+}
+
+.section-chip .section-pick__via {
+  display: none;
+}
+
+/* Credits for the drawn data, small, always on the map. */
+.map-attribution {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.375rem;
+  z-index: 2;
+  padding: 0.125rem 0.375rem;
+  background: rgb(31 34 40 / 0.85);
+  color: var(--color-on-asphalt-soft);
+  font-size: 0.6875rem;
+  line-height: 1.3;
+}
+
+/* While the map draws its first frame, the masthead and its h1 are already there; the
+   loading plate covers only the stage and the panel. */
+.status-screen[data-below-masthead='true'] {
+  top: var(--masthead-h);
+}
+
+/* Repair plans: "1 repair · 2 repairs · 3 repairs · all N" on the black band, the size of the
+   plan in the title, its effect in the line. */
+.answer__actions--stack {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.plans {
+  display: flex;
+  border: 2px solid var(--color-sign);
+  border-radius: 0.25rem;
+}
+
+.plans__option {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  color: var(--color-sign);
+  font-family: var(--font-sign);
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.plans__option + .plans__option {
+  border-left: 2px solid var(--color-sign);
+}
+
+.plans__option[aria-pressed='true'] {
+  background: var(--color-sign);
+  color: var(--color-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .plans__option:not([aria-pressed='true']):hover {
+    background: #262626;
+  }
+}
+
+.answer .compare {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+}
+
+.answer__same {
+  color: var(--color-sign);
+  font-weight: 700;
+}
+
+/* The Civil Support Planner: a concept page beside the product, said so on its link. */
+.planner-link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  margin-left: auto;
+  padding: 0 0.875rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 0.25rem;
+  color: var(--color-ink);
+  font-family: var(--font-sign);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.masthead__disclosure + .planner-link {
+  margin-left: 0;
+}
+
+.planner-link__tag {
+  padding: 0 0.3125rem;
+  border: 1.5px dashed var(--color-ink);
+  border-radius: 0.1875rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .planner-link:hover {
+    background: var(--color-sign-deep);
+  }
+}
+
+/* A section in the repair plan on the switch: its plate wears the yellow of the rebuild. */
+.section-chip[data-in-plan='true'],
+.section-pick[data-in-plan='true'] .section-pick__rank {
+  box-shadow: 0 0 0 3px var(--color-ink), 0 0 0 6px var(--color-plate);
+}
+
+.section-chip[data-in-plan='true'] {
+  border-width: 3px;
+  background: var(--color-plate);
+}
+
+/* --- Tabs: one job per view ----------------------------------------------------------------
+   The damage and its ranking, the repair plan, the sources. A strip under the masthead, in
+   the board's own lettering; the open tab is the black plate. */
+.tabs {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0.25rem;
+  padding: 0 1.25rem;
+  border-bottom: 3px solid var(--color-ink);
+  background: var(--color-sign);
+}
+
+.tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 0.25rem 0.25rem 0 0;
+  color: var(--color-ink);
+  font-family: var(--font-sign);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.tabs__n {
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+
+.tabs__tab[aria-selected='true'] {
+  background: var(--color-ink);
+  color: var(--color-sign);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tabs__tab:not([aria-selected='true']):hover {
+    background: var(--color-sign-deep);
+  }
+}
+
+.panel__tab[hidden] {
+  display: none;
+}
+
+.panel__tab {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* After the flood / Compare / Rebuilt: on the map it changes, centred at its foot. */
+.map-modes {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 3;
+  display: flex;
+  border: 2px solid var(--color-on-asphalt);
+  border-radius: 0.25rem;
+  background: var(--color-asphalt-deep);
+}
+
+.map-modes__option {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  color: var(--color-on-asphalt);
+  font-family: var(--font-sign);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.map-modes__option + .map-modes__option {
+  border-left: 2px solid var(--color-on-asphalt);
+}
+
+.map-modes__option[aria-pressed='true'] {
+  background: var(--color-on-asphalt);
+  color: var(--color-ink);
+}
+
+.map-modes__option[aria-pressed='true']:last-child {
+  background: var(--color-provisional);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .map-modes__option:not([aria-pressed='true']):hover {
+    background: #34383f;
+  }
+}
+
+.map-modes :focus-visible {
+  outline-color: var(--color-sign);
+}
+
+/* The repair-plan tab. */
+.plan-panel {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.plan-panel__list,
+.plan-panel__places {
+  display: grid;
+  margin-top: 0.5rem;
+  border-top: 2px solid var(--color-ink);
+}
+
+.plan-panel__row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0;
+  border-bottom: 2px solid var(--color-ink);
+}
+
+.plan-panel__rank {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-plate);
+  font-family: var(--font-sign);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.plan-panel__name {
+  display: grid;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+
+.plan-panel__name strong {
+  font-family: var(--font-sign);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.plan-panel__length {
+  font-family: var(--font-sign);
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.plan-panel__total {
+  margin-top: 0.5rem;
+  font-family: var(--font-sign);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.plan-panel__more {
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+}
+
+.plan-panel__place {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgb(17 17 17 / 0.25);
+  font-size: 0.875rem;
+}
+
+.plan-panel__place strong {
+  font-family: var(--font-sign);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.plan-panel__note {
+  color: var(--color-ink-soft);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+/* The sources tab: the map key and the method on the yellow board. */
+.sources-panel {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.sources-panel .legend {
+  position: static;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 0.875rem;
+}
+
+.sources-panel .legend__entries {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.sources-panel .legend-line--major,
+.sources-panel .legend-line--mid,
+.sources-panel .legend-line--minor,
+.sources-panel .legend-line--unobserved {
+  border-top-color: var(--color-ink);
+}
+
+.sources-panel .map-key__notes {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  gap: 0.5rem;
+}
+
+/* The map's state switch, in the plan panel. */
+.panel__label {
+  margin-bottom: -0.75rem;
+  font-family: var(--font-sign);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.map-modes--panel {
+  position: static;
+  align-self: stretch;
+  border-color: var(--color-ink);
+  background: var(--color-sign);
+}
+
+.map-modes--panel .map-modes__option {
+  flex: 1;
+  color: var(--color-ink);
+}
+
+.map-modes--panel .map-modes__option + .map-modes__option {
+  border-left-color: var(--color-ink);
+}
+
+.map-modes--panel .map-modes__option[aria-pressed='true'] {
+  background: var(--color-ink);
+  color: var(--color-sign);
+}
+
+.map-modes--panel .map-modes__option[aria-pressed='true']:last-child {
+  background: var(--color-ink);
+  color: var(--color-provisional);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .map-modes--panel .map-modes__option:not([aria-pressed='true']):hover {
+    background: var(--color-sign-deep);
+  }
+}
+
+.map-modes--panel :focus-visible {
+  outline-color: var(--color-ink);
+}
+
+/* The zero-effect group is quieter than the sections that help: thin plates, no fill. */
+.section-chip {
+  border-width: 1px;
+  background: transparent;
+}
+
+.section-chip__plan {
+  flex: none;
+  margin-left: auto;
+  padding: 0 0.3125rem;
+  border-radius: 0.1875rem;
+  background: var(--color-ink);
+  color: var(--color-sign);
+  font-family: var(--font-sign);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sections__together {
+  margin-top: 0.375rem;
+  padding: 0.375rem 0.5rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
 }

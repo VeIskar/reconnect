@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import type { DemoData } from '../data/contract.ts'
+import type { DemoData, LonLat, Place } from '../data/contract.ts'
 import { parseBasemap, parseScenario } from '../data/parse.ts'
 import { specBasemap, specScenario } from '../testing/specExample.ts'
 import { sectionViews } from '../view/sections.ts'
@@ -10,6 +10,10 @@ import {
   labelledUnobserved,
   midpoint,
   overviewPoints,
+  rebuiltNote,
+  sectionCollection,
+  placeDetail,
+  sectionTag,
 } from './mapData.ts'
 
 function specData(): DemoData {
@@ -26,36 +30,38 @@ test('bounds run from the south-west corner to the north-east corner', () => {
   ).toEqual([16.66, 50.25, 16.874, 50.43])
 })
 
-// In the SPEC example the hospital is the westernmost and northernmost point, Kletno the
-// southernmost, and the one basemap road reaches furthest east.
-test('the overview holds the roads, the hospital and every place', () => {
-  expect(boundsOf(overviewPoints(specData()))).toEqual([16.66, 50.25, 16.874, 50.43])
+// The overview frames the damage: the hospital, every place and every destroyed section.
+test('the overview frames the hospital, the places and the destroyed sections', () => {
+  const { scenario } = specData()
+  const points: LonLat[] = [
+    [scenario.target.lon, scenario.target.lat],
+    ...scenario.places.map((place): LonLat => [place.lon, place.lat]),
+    ...scenario.sections.flatMap((section) =>
+      section.geometry.type === 'LineString'
+        ? section.geometry.coordinates
+        : section.geometry.coordinates.flat(),
+    ),
+  ]
+  expect(boundsOf(overviewPoints(specData()))).toEqual(boundsOf(points))
 })
 
-test('a road in several parts and a road with no geometry do not break the overview', () => {
+// A real basemap runs far beyond the valley; the overview does not follow it there.
+test('a road far from the damage does not widen the overview', () => {
   const data = specData()
-  data.basemap.features.push(
-    {
-      type: 'Feature',
-      properties: { road_class: 'track' },
-      geometry: {
-        type: 'MultiLineString',
-        coordinates: [
-          [
-            [16.9, 50.3],
-            [16.95, 50.31],
-          ],
-          [
-            [16.6, 50.2],
-            [16.61, 50.21],
-          ],
-        ],
-      },
+  const before = boundsOf(overviewPoints(data))
+  data.basemap.features.push({
+    type: 'Feature',
+    properties: { road_class: 'primary' },
+    geometry: {
+      type: 'LineString',
+      coordinates: [
+        [15.5, 49.5],
+        [18.5, 51.5],
+      ],
     },
-    { type: 'Feature', properties: null, geometry: null },
-  )
+  })
 
-  expect(boundsOf(overviewPoints(data))).toEqual([16.6, 50.2, 16.95, 50.43])
+  expect(boundsOf(overviewPoints(data))).toEqual(before)
 })
 
 test('the midpoint of a straight line is its middle', () => {
@@ -157,9 +163,70 @@ test('each warning gets a dot at the middle of its line', () => {
 })
 
 // Section s-01 of the SPEC example lies at about [16.874, 50.272]; behind it are Stara
-// Morawa at [16.87, 50.26] and Kletno at [16.85, 50.25].
-test('the camera holds the picked section and the places behind it', () => {
-  const [view] = sectionViews(specData().scenario)
+// Morawa at [16.87, 50.26] and Kletno at [16.85, 50.25]. The hospital is the westernmost
+// and northernmost point, so it sets those two edges.
+test('the camera holds the picked section, the places behind it and the hospital', () => {
+  const { scenario } = specData()
+  const [view] = sectionViews(scenario)
+  const target: LonLat = [scenario.target.lon, scenario.target.lat]
 
-  expect(boundsOf(focusPoints(view))).toEqual([16.85, 50.25, 16.874, 50.272])
+  expect(boundsOf(focusPoints(view, target))).toEqual([target[0], 50.25, 16.874, target[1]])
+})
+
+test('a section source holds exactly the sections given, in their order', () => {
+  const views = sectionViews(specData().scenario)
+  const source = sectionCollection(views.map((view) => view.section).toReversed())
+
+  expect(source.features.map((feature) => feature.properties.id)).toEqual(
+    views.map((view) => view.section.id).toReversed(),
+  )
+  expect(source.features[0].geometry).toEqual(views.at(-1)?.section.geometry)
+  expect(sectionCollection([]).features).toEqual([])
+})
+
+const place = (access: Place['access'], minutesAfter: number | null): Place => ({
+  id: 'p',
+  name: 'Kletno',
+  residents: 1240,
+  lon: 16.85,
+  lat: 50.25,
+  minutes_before: 41,
+  minutes_after: minutesAfter,
+  access,
+})
+
+// One short line under a place, straight from its fields; none for a place left as it was.
+test('a place says in one line what the flood did to its drive', () => {
+  expect(placeDetail(place('none', null), null)).toBe('Cut off · 1,240 residents')
+  expect(placeDetail(place('longer', 58), null)).toBe('58 min (was 41) · 1,240 residents')
+  expect(placeDetail(place('unchanged', 41), null)).toBeNull()
+})
+
+// Shown rebuilt, a place behind the story says it is reached through it; a place cut off
+// says it has its road back only when the numbers say every cut-off place of the story does.
+test('behind the story shown rebuilt, a place says what the rebuild gives it', () => {
+  const back = { via: 'section 1', roadBack: true }
+  const notBack = { via: 'the rebuilt road', roadBack: false }
+
+  expect(placeDetail(place('none', null), back)).toBe('Road back · 1,240 residents')
+  expect(placeDetail(place('none', null), notBack)).toBe('Cut off · 1,240 residents')
+  expect(placeDetail(place('longer', 58), notBack)).toBe('Reached through the rebuilt road')
+  expect(placeDetail(place('longer', 58), back)).toBe('Reached through section 1')
+})
+
+test('road back is claimed only when the cut-off residents add up to the restored ones', () => {
+  const cut = [place('none', null), { ...place('none', null), residents: 60 }, place('longer', 58)]
+
+  expect(rebuiltNote(cut, 1300, 'x')).toEqual({ via: 'x', roadBack: true })
+  expect(rebuiltNote(cut, 1240, 'x').roadBack).toBe(false)
+  expect(rebuiltNote([place('longer', 58)], 0, 'x').roadBack).toBe(false)
+})
+
+// The tag names the section as the list does, by the place before the first comma.
+test('the story tag names the section by the place before its first comma', () => {
+  expect(sectionTag('Stronie Slaskie, junction of the roads to Stara Morawa and Kletno')).toBe(
+    'Stronie Slaskie · road destroyed',
+  )
+  expect(sectionTag('Radochow')).toBe('Radochow · road destroyed')
+  expect(sectionTag('')).toBe('Road destroyed')
 })

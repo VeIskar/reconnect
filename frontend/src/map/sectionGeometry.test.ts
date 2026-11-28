@@ -30,10 +30,11 @@ test('the bounds of 200,000 points are found without overflowing the call stack'
   expect(boundsOf(points)).toEqual([16, 50 - 199_999 / 1_000_000, 16 + 199_999 / 1_000_000, 50])
 })
 
-test('the camera on a branching section takes in every part of it', () => {
-  const points = focusPoints(branchingFirstSection())
+test('the camera on a branching section takes in every part of it, and the hospital', () => {
+  const hospital: LonLat = [16.66, 50.43]
+  const points = focusPoints(branchingFirstSection(), hospital)
 
-  expect(points).toEqual(expect.arrayContaining([...shortPart, ...longPart]))
+  expect(points).toEqual(expect.arrayContaining([...shortPart, ...longPart, hospital]))
 })
 
 test('the badge of a branching section stands half way along its longest part', () => {

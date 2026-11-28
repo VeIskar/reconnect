@@ -125,6 +125,9 @@ The pipeline runs offline before the demo; none of its packages ships in the pro
   no `sprite`, and every label is an HTML marker, so the map asks the network for nothing.
   Chosen over hand-drawn SVG because the real basemap is a whole road network (pan, zoom and
   camera moves come for free). BSD-3-Clause.
+- Barlow and Barlow Condensed, @fontsource 5.3.0 (2026-11-28): the lettering of the "Detour
+  board" design (DESIGN.md), bundled locally, no network. SIL OFL 1.1: fonts under OFL were
+  allowed by the human on 2026-11-28 as the one exception to the MIT/Apache/BSD default.
 
 ## Event: api
 

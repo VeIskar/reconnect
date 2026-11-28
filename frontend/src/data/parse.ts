@@ -4,6 +4,8 @@ import type {
   IfRebuilt,
   LineGeometry,
   Place,
+  RepairPlan,
+  RepairPlans,
   Scenario,
   Section,
   SectionGeometry,
@@ -176,6 +178,38 @@ function unobservedRoad(value: unknown, path: string): UnobservedRoad {
   }
 }
 
+function idList(fields: Fields, key: string, path: string): string[] {
+  const value = fields[key]
+  if (!Array.isArray(value) || !value.every((id) => typeof id === 'string' && id !== '')) {
+    throw new ContractError(`${path}.${key}`, 'an array of ids')
+  }
+  return value as string[]
+}
+
+function repairPlan(value: unknown, path: string): RepairPlan {
+  const fields = record(value, path)
+  return {
+    repairs: number(fields, 'repairs', path),
+    section_ids: idList(fields, 'section_ids', path),
+    length_m: number(fields, 'length_m', path),
+    place_ids: idList(fields, 'place_ids', path),
+    effect: ifRebuilt(fields.effect, `${path}.effect`),
+  }
+}
+
+function repairPlans(value: unknown, path: string): RepairPlans {
+  const fields = record(value, path)
+  const all = record(fields.all_sections, `${path}.all_sections`)
+  return {
+    all_sections: {
+      repairs: number(all, 'repairs', `${path}.all_sections`),
+      length_m: number(all, 'length_m', `${path}.all_sections`),
+      effect: ifRebuilt(all.effect, `${path}.all_sections.effect`),
+    },
+    plans: list(fields, 'plans', path, repairPlan),
+  }
+}
+
 function summary(value: unknown, path: string): Summary {
   const fields = record(value, path)
   return {
@@ -211,6 +245,22 @@ export function parseScenario(value: unknown): Scenario {
     sections: list(root, 'sections', 'scenario document', section),
     warnings: list(root, 'warnings', 'scenario document', warning),
     unobserved: list(root, 'unobserved', 'scenario document', unobservedRoad),
+  }
+  if (root.repair_plans !== undefined) {
+    parsed.repair_plans = repairPlans(root.repair_plans, 'scenario document.repair_plans')
+    const sectionIds = new Set(parsed.sections.map((entry) => entry.id))
+    const placeIdsOfFile = new Set(parsed.places.map((entry) => entry.id))
+    parsed.repair_plans.plans.forEach((plan, index) => {
+      const path = `scenario document.repair_plans.plans[${index}]`
+      const unknownSection = plan.section_ids.find((id) => !sectionIds.has(id))
+      if (unknownSection !== undefined) {
+        throw new ContractError(`${path}.section_ids`, `ids listed in sections, not "${unknownSection}"`)
+      }
+      const unknownPlace = plan.place_ids.find((id) => !placeIdsOfFile.has(id))
+      if (unknownPlace !== undefined) {
+        throw new ContractError(`${path}.place_ids`, `ids listed in places, not "${unknownPlace}"`)
+      }
+    })
   }
 
   const sourceIds = new Set(parsed.sources.map((entry) => entry.id))
