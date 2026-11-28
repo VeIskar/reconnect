@@ -29,10 +29,6 @@ export function Masthead({ scenario, onPresent }: MastheadProps) {
           Road sections and numbers written by hand, modelled on Copernicus satellite damage mapping.
         </p>
       )}
-      <a href="/planner/index.html" target="_blank" rel="noopener" className="planner-link">
-        Planner <span className="planner-link__tag">concept</span>
-        <span className="sr-only"> (opens in a new tab)</span>
-      </a>
       {onPresent !== undefined && (
         <button type="button" onClick={onPresent} className="present-button">
           <svg viewBox="0 0 16 16" aria-hidden="true">

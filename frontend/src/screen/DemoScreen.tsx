@@ -5,7 +5,12 @@ import type { MapStory } from '../map/ValleyMap.tsx'
 import { demoReducer, initialDemoState, type DemoState } from '../state/demoState.ts'
 import { defaultPlan, planChoices, planView, type PlanChoice } from '../view/plans.ts'
 import { isSampleData, sectionViews } from '../view/sections.ts'
-import { AnswerBar, Switch, type CompareMode, type ScreenTab } from './AnswerBar.tsx'
+import { HelpBand } from '../help/HelpBand.tsx'
+import { HelpTab } from '../help/HelpTab.tsx'
+import type { UseCaseId } from '../help/types.ts'
+import { USE_CASES } from '../help/useCases.ts'
+import { helpView, sessionFor, withAssumptions, withConditions, type HelpSession } from '../help/view.ts'
+import { AnswerBar, Switch, type CompareMode } from './AnswerBar.tsx'
 import { PlanPanel } from './PlanPanel.tsx'
 import { EvidenceCard } from './EvidenceCard.tsx'
 import { Legend } from './Legend.tsx'
@@ -14,6 +19,7 @@ import { PitchMode } from './PitchMode.tsx'
 import { SectionList } from './SectionList.tsx'
 import { LoadingScreen } from './StatusScreens.tsx'
 import { SummaryNumbers } from './SummaryNumbers.tsx'
+import { initialTab, type Tab } from './tabs.ts'
 
 // The map library is most of the bundle and needs a browser; loading it on its own keeps
 // the first paint light and lets the rest of the screen render where there is no WebGL.
@@ -38,7 +44,17 @@ export function DemoScreen({ data, startAt = initialDemoState }: DemoScreenProps
   const { scenario } = data
   const [mapSettled, setMapSettled] = useState(false)
   const [pitching, setPitching] = useState(pitchRequested)
-  const [demo, dispatch] = useReducer(demoReducer, startAt)
+  const choices = useMemo(() => planChoices(scenario), [scenario])
+  const hasPlans = choices.length > 0
+  // One job per tab: the damage and the ranking, the repair plan, help for the cut-off places,
+  // the sources. The damage tab is the default (the locked acceptance test walks it); `?tab=`
+  // opens another, and every other tab shows the damage layer.
+  const [tab, setTab] = useState<Tab>(() =>
+    initialTab(typeof window === 'undefined' ? '' : window.location.search, hasPlans),
+  )
+  const [demo, dispatch] = useReducer(demoReducer, startAt, (state) =>
+    tab !== 'damage' && !state.layerOn ? { ...state, layerOn: true } : state,
+  )
   // Which state of the picked section the map shows. A new pick always starts rebuilt: the
   // simulation is what the click asks for.
   const [compare, setCompare] = useState<{ sectionId: string | null; mode: CompareMode }>({
@@ -52,11 +68,6 @@ export function DemoScreen({ data, startAt = initialDemoState }: DemoScreenProps
   // gives as much as rebuilding all, until the switch picks another.
   const [planChoice, setPlanChoice] = useState<PlanChoice | null>(() => defaultPlan(scenario))
   const plan = planChoice === null ? null : planView(scenario, planChoice)
-  const choices = useMemo(() => planChoices(scenario), [scenario])
-  const hasPlans = choices.length > 0
-  // One job per tab: the damage and the ranking, the repair plan, the sources. The damage tab
-  // is the default; the locked acceptance test walks it.
-  const [tab, setTab] = useState<ScreenTab>('damage')
   const planTab = tab === 'plan' && hasPlans && demo.layerOn
   // What the map tells: the picked section, else the plan on the switch; without either the
   // map keeps its own default (the first of the ranking).
@@ -70,8 +81,23 @@ export function DemoScreen({ data, startAt = initialDemoState }: DemoScreenProps
     ? compare.sectionId === null ? compare.mode : 'rebuilt'
     : compare.sectionId === demo.pickedSectionId ? compare.mode : 'rebuilt'
 
-  function openTab(next: ScreenTab) {
-    if (next === 'plan' && !demo.layerOn) dispatch({ type: 'layerToggled' })
+  // The help tab: a use case sets the assumptions and conditions; the drawer changes them. The
+  // result before the last change is kept, so each card can say what that change did.
+  const [help, setHelp] = useState<HelpSession>(() => sessionFor('wot-two-villages'))
+  const helpNow = useMemo(
+    () => helpView(scenario, help.state, help.conditions, help.previous, help.useCaseId),
+    [scenario, help],
+  )
+  const helpTab = tab === 'help' && demo.layerOn
+
+  function chooseUseCase(id: UseCaseId) {
+    // A new use case is a new question, not a change of the last one: no "since your last
+    // change" line until the drawer moves something. It also sets which block leads the panel.
+    setHelp(sessionFor(id))
+  }
+
+  function openTab(next: Tab) {
+    if ((next === 'plan' || next === 'help') && !demo.layerOn) dispatch({ type: 'layerToggled' })
     if (next === 'plan') setCompare({ sectionId: null, mode: 'rebuilt' })
     setTab(next)
   }
@@ -100,8 +126,9 @@ export function DemoScreen({ data, startAt = initialDemoState }: DemoScreenProps
             [
               ['damage', '1', 'The damage'],
               ...(hasPlans ? [['plan', '2', 'Repair plan']] : []),
-              ['sources', hasPlans ? '3' : '2', 'Sources and method'],
-            ] as [ScreenTab, string, string][]
+              ['help', hasPlans ? '3' : '2', 'Help for cut-off villages'],
+              ['sources', hasPlans ? '4' : '3', 'Sources and method'],
+            ] as [Tab, string, string][]
           ).map(([id, number, label]) => (
             <button
               key={id}
@@ -131,10 +158,14 @@ export function DemoScreen({ data, startAt = initialDemoState }: DemoScreenProps
                 restored={story !== undefined && mode === 'rebuilt'}
                 compare={story !== undefined && mode === 'compare'}
                 story={story}
+                help={helpTab ? { places: helpNow.places } : null}
                 onSettled={() => setMapSettled(true)}
               />
             </Suspense>
           </MapBoundary>
+          {tab === 'help' ? (
+            <HelpBand view={helpNow} useCases={USE_CASES} onUseCase={chooseUseCase} />
+          ) : (
           <AnswerBar
             scenario={scenario}
             sections={sections}
@@ -154,6 +185,7 @@ export function DemoScreen({ data, startAt = initialDemoState }: DemoScreenProps
               setCompare({ sectionId: null, mode: 'rebuilt' })
             }}
           />
+          )}
           <p className="map-attribution">
             © OpenStreetMap contributors · Copernicus EMS © 2024 EU · GHSL, JRC
           </p>
@@ -203,6 +235,15 @@ export function DemoScreen({ data, startAt = initialDemoState }: DemoScreenProps
               {plan !== null && <PlanPanel scenario={scenario} sections={sections} plan={plan} />}
             </div>
           )}
+          <div role="tabpanel" id="panel-help" aria-labelledby="tab-help" hidden={tab !== 'help'} className="panel__tab">
+            <HelpTab
+              view={helpNow}
+              lead={help.lead}
+              conditions={help.conditions}
+              onStateChange={(patch) => setHelp((now) => withAssumptions(now, patch, helpNow.result))}
+              onConditionsChange={(patch) => setHelp((now) => withConditions(now, patch))}
+            />
+          </div>
           <div role="tabpanel" id="panel-sources" aria-labelledby="tab-sources" hidden={tab !== 'sources'} className="panel__tab">
             <Legend
               scenario={scenario}

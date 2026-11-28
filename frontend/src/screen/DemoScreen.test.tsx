@@ -147,7 +147,7 @@ function tabpanelsOf(html: string): Record<string, TabPanel> {
   )
 }
 
-function tabpanel(html: string, id: 'panel-damage' | 'panel-plan' | 'panel-sources'): TabPanel {
+function tabpanel(html: string, id: 'panel-damage' | 'panel-plan' | 'panel-help' | 'panel-sources'): TabPanel {
   const panel = tabpanelsOf(html)[id]
   expect(panel, `tabpanel ${id}`).toBeDefined()
   return panel
@@ -269,11 +269,13 @@ test('the tabs open on "The damage"; "Repair plan" is offered only when the file
     const tabs = tabsOf(html)
     expect(tabs.map(({ label, selected }) => [label, selected])).toEqual([
       ['The damage', true],
+      ['Help for cut-off villages', false],
       ['Sources and method', false],
     ])
-    expect(tabs.map((tab) => tab.controls)).toEqual(['panel-damage', 'panel-sources'])
-    expect(Object.keys(tabpanelsOf(html))).toEqual(['panel-damage', 'panel-sources'])
+    expect(tabs.map((tab) => tab.controls)).toEqual(['panel-damage', 'panel-help', 'panel-sources'])
+    expect(Object.keys(tabpanelsOf(html))).toEqual(['panel-damage', 'panel-help', 'panel-sources'])
     expect(tabpanel(html, 'panel-damage').hidden).toBe(false)
+    expect(tabpanel(html, 'panel-help').hidden).toBe(true)
     expect(tabpanel(html, 'panel-sources').hidden).toBe(true)
   }
 
@@ -283,9 +285,10 @@ test('the tabs open on "The damage"; "Repair plan" is offered only when the file
     expect(tabs.map(({ label, selected }) => [label, selected])).toEqual([
       ['The damage', true],
       ['Repair plan', false],
+      ['Help for cut-off villages', false],
       ['Sources and method', false],
     ])
-    expect(tabs.map((tab) => tab.controls)).toEqual(['panel-damage', 'panel-plan', 'panel-sources'])
+    expect(tabs.map((tab) => tab.controls)).toEqual(['panel-damage', 'panel-plan', 'panel-help', 'panel-sources'])
     expect(tabpanel(html, 'panel-damage').hidden).toBe(false)
     expect(tabpanel(html, 'panel-plan').hidden).toBe(true)
     expect(tabpanel(html, 'panel-sources').hidden).toBe(true)
