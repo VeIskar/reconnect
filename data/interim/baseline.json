@@ -1,0 +1,265 @@
+{
+  "target_node": [
+    16.6598203,
+    50.4549329
+  ],
+  "target_snap_m": 86,
+  "places": [
+    {
+      "id": "p-001",
+      "name": "Bielice",
+      "minutes_before": 60,
+      "minutes_exact": 59.92,
+      "snap_m": 6,
+      "access_points": 20
+    },
+    {
+      "id": "p-002",
+      "name": "Boleslawow",
+      "minutes_before": 45,
+      "minutes_exact": 44.89,
+      "snap_m": 11,
+      "access_points": 43
+    },
+    {
+      "id": "p-003",
+      "name": "Goszow",
+      "minutes_before": 40,
+      "minutes_exact": 40.42,
+      "snap_m": 45,
+      "access_points": 49
+    },
+    {
+      "id": "p-004",
+      "name": "Gruszczyn",
+      "minutes_before": 32,
+      "minutes_exact": 31.94,
+      "snap_m": 23,
+      "access_points": 25
+    },
+    {
+      "id": "p-005",
+      "name": "Janowa Gora",
+      "minutes_before": 43,
+      "minutes_exact": 43.29,
+      "snap_m": 20,
+      "access_points": 22
+    },
+    {
+      "id": "p-006",
+      "name": "Kamienica",
+      "minutes_before": 48,
+      "minutes_exact": 48.02,
+      "snap_m": 45,
+      "access_points": 10
+    },
+    {
+      "id": "p-007",
+      "name": "Karpno",
+      "minutes_before": 41,
+      "minutes_exact": 41.44,
+      "snap_m": 1304,
+      "access_points": 1
+    },
+    {
+      "id": "p-008",
+      "name": "Katy Bystrzyckie",
+      "minutes_before": 33,
+      "minutes_exact": 32.88,
+      "snap_m": 77,
+      "access_points": 6
+    },
+    {
+      "id": "p-009",
+      "name": "Kletno",
+      "minutes_before": 46,
+      "minutes_exact": 46.41,
+      "snap_m": 11,
+      "access_points": 14
+    },
+    {
+      "id": "p-010",
+      "name": "Konradow",
+      "minutes_before": 31,
+      "minutes_exact": 30.99,
+      "snap_m": 42,
+      "access_points": 9
+    },
+    {
+      "id": "p-011",
+      "name": "Ladek-Zdroj",
+      "minutes_before": 31,
+      "minutes_exact": 31.37,
+      "snap_m": 26,
+      "access_points": 48
+    },
+    {
+      "id": "p-012",
+      "name": "Lutynia",
+      "minutes_before": 37,
+      "minutes_exact": 36.78,
+      "snap_m": 16,
+      "access_points": 23
+    },
+    {
+      "id": "p-013",
+      "name": "Mlynowiec",
+      "minutes_before": 43,
+      "minutes_exact": 43.25,
+      "snap_m": 34,
+      "access_points": 8
+    },
+    {
+      "id": "p-014",
+      "name": "Nowa Morawa",
+      "minutes_before": 48,
+      "minutes_exact": 48.41,
+      "snap_m": 79,
+      "access_points": 7
+    },
+    {
+      "id": "p-015",
+      "name": "Nowy Gieraltow",
+      "minutes_before": 50,
+      "minutes_exact": 49.95,
+      "snap_m": 23,
+      "access_points": 18
+    },
+    {
+      "id": "p-016",
+      "name": "Orlowiec",
+      "minutes_before": 37,
+      "minutes_exact": 37.17,
+      "snap_m": 9,
+      "access_points": 23
+    },
+    {
+      "id": "p-017",
+      "name": "Radochow",
+      "minutes_before": 29,
+      "minutes_exact": 29.19,
+      "snap_m": 47,
+      "access_points": 51
+    },
+    {
+      "id": "p-018",
+      "name": "Radochow (hamlet)",
+      "minutes_before": 31,
+      "minutes_exact": 31.15,
+      "snap_m": 72,
+      "access_points": 5
+    },
+    {
+      "id": "p-019",
+      "name": "Sienna",
+      "minutes_before": 40,
+      "minutes_exact": 39.92,
+      "snap_m": 25,
+      "access_points": 8
+    },
+    {
+      "id": "p-020",
+      "name": "Skowronki",
+      "minutes_before": 29,
+      "minutes_exact": 28.65,
+      "snap_m": 8,
+      "access_points": 19
+    },
+    {
+      "id": "p-021",
+      "name": "Skrzynka",
+      "minutes_before": 26,
+      "minutes_exact": 26.22,
+      "snap_m": 51,
+      "access_points": 30
+    },
+    {
+      "id": "p-022",
+      "name": "Stara Morawa",
+      "minutes_before": 43,
+      "minutes_exact": 42.62,
+      "snap_m": 7,
+      "access_points": 48
+    },
+    {
+      "id": "p-023",
+      "name": "Stary Gieraltow",
+      "minutes_before": 45,
+      "minutes_exact": 45.49,
+      "snap_m": 60,
+      "access_points": 16
+    },
+    {
+      "id": "p-024",
+      "name": "Stojkow",
+      "minutes_before": 34,
+      "minutes_exact": 34.13,
+      "snap_m": 81,
+      "access_points": 4
+    },
+    {
+      "id": "p-025",
+      "name": "Strachocin",
+      "minutes_before": 40,
+      "minutes_exact": 39.83,
+      "snap_m": 12,
+      "access_points": 8
+    },
+    {
+      "id": "p-026",
+      "name": "Stronie Slaskie",
+      "minutes_before": 39,
+      "minutes_exact": 38.75,
+      "snap_m": 18,
+      "access_points": 86
+    },
+    {
+      "id": "p-027",
+      "name": "Stronie Slaskie-Wies",
+      "minutes_before": 41,
+      "minutes_exact": 40.54,
+      "snap_m": 37,
+      "access_points": 17
+    },
+    {
+      "id": "p-028",
+      "name": "Trzebieszowice",
+      "minutes_before": 23,
+      "minutes_exact": 22.89,
+      "snap_m": 15,
+      "access_points": 44
+    },
+    {
+      "id": "p-029",
+      "name": "Ugor",
+      "minutes_before": 28,
+      "minutes_exact": 28.31,
+      "snap_m": 123,
+      "access_points": 2
+    },
+    {
+      "id": "p-030",
+      "name": "Uleze",
+      "minutes_before": 37,
+      "minutes_exact": 36.73,
+      "snap_m": 16,
+      "access_points": 20
+    },
+    {
+      "id": "p-031",
+      "name": "Wojtowka",
+      "minutes_before": 39,
+      "minutes_exact": 38.83,
+      "snap_m": 31,
+      "access_points": 11
+    },
+    {
+      "id": "p-032",
+      "name": "Wrzosowka",
+      "minutes_before": 41,
+      "minutes_exact": 40.9,
+      "snap_m": 40,
+      "access_points": 22
+    }
+  ]
+}

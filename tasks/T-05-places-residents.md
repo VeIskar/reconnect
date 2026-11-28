@@ -18,3 +18,7 @@
 - Review: gate only
 - Depends on: none (T-03 only for the shared pipeline layout; can start in parallel).
 - Handoff (fill when you stop: state, next step, blocker):
+  done on branch `data-track`, gate data green; 32 places, 15,970 estimated residents; the
+  assessed areas hold 14,070 (Copernicus 14,800, -4.9%) / next: commit; T-06 routes from these
+  places / blocker: none. Open: emergency care at the target on 23 to 26 September 2024 is not
+  confirmed (web summaries conflict), see PROGRESS.data.md "Requests".

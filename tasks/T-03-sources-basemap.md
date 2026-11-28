@@ -17,3 +17,6 @@
 - Review: gate only
 - Depends on: none.
 - Handoff (fill when you stop: state, next step, blocker):
+  done on branch `data-track` (worktree `../reconnect-data`, replaces the branch named above),
+  gate data green; basemap.geojson has 4,749 roads, 2.1 MB / next: commit; T-04 and T-06 read the
+  basemap / blocker: none.

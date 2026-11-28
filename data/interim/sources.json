@@ -1,0 +1,22 @@
+[
+  {
+    "id": "ems-aoi19-gra-monit01",
+    "provider": "Copernicus Emergency Management Service",
+    "activation": "EMSR756",
+    "area": "AOI19 Stronie Slaskie",
+    "product": "Grading, monitoring 1",
+    "sensor": "GeoEye-1",
+    "acquired": "2024-09-25T09:59:00",
+    "attribution": "Copernicus Emergency Management Service (© 2024 European Union), [EMSR756] Stronie Slaskie: Grading"
+  },
+  {
+    "id": "ems-aoi18-gra",
+    "provider": "Copernicus Emergency Management Service",
+    "activation": "EMSR756",
+    "area": "AOI18 Ladek Zdroj",
+    "product": "Grading",
+    "sensor": "GeoEye-1",
+    "acquired": "2024-09-25T09:59:00",
+    "attribution": "Copernicus Emergency Management Service (© 2024 European Union), [EMSR756] Ladek Zdroj: Grading"
+  }
+]
