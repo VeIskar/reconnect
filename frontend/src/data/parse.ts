@@ -6,6 +6,7 @@ import type {
   Place,
   Scenario,
   Section,
+  SectionGeometry,
   Source,
   Summary,
   Target,
@@ -59,11 +60,8 @@ function list<Item>(
   return value.map((item, index) => parseItem(item, `${path}.${key}[${index}]`))
 }
 
-function line(fields: Fields, path: string): LineGeometry {
-  const geometry = record(fields.geometry, `${path}.geometry`)
-  const coordinates = geometry.coordinates
-  const isLine =
-    geometry.type === 'LineString' &&
+function isLine(coordinates: unknown): boolean {
+  return (
     Array.isArray(coordinates) &&
     coordinates.length >= 2 &&
     coordinates.every(
@@ -73,10 +71,28 @@ function line(fields: Fields, path: string): LineGeometry {
         Number.isFinite(point[0]) &&
         Number.isFinite(point[1]),
     )
-  if (!isLine) {
+  )
+}
+
+function line(fields: Fields, path: string): LineGeometry {
+  const geometry = record(fields.geometry, `${path}.geometry`)
+  if (geometry.type !== 'LineString' || !isLine(geometry.coordinates)) {
     throw new ContractError(`${path}.geometry`, 'a LineString of at least two [lon, lat] points')
   }
   return geometry as LineGeometry
+}
+
+function sectionGeometry(fields: Fields, path: string): SectionGeometry {
+  const geometry = record(fields.geometry, `${path}.geometry`)
+  if (geometry.type !== 'MultiLineString') return line(fields, path)
+  const parts = geometry.coordinates
+  if (!Array.isArray(parts) || parts.length === 0 || !parts.every(isLine)) {
+    throw new ContractError(
+      `${path}.geometry`,
+      'a MultiLineString whose every part has at least two [lon, lat] points',
+    )
+  }
+  return geometry as SectionGeometry
 }
 
 function source(value: unknown, path: string): Source {
@@ -136,7 +152,7 @@ function section(value: unknown, path: string): Section {
       return id
     }),
     if_rebuilt: ifRebuilt(fields.if_rebuilt, `${path}.if_rebuilt`),
-    geometry: line(fields, path),
+    geometry: sectionGeometry(fields, path),
   }
 }
 
