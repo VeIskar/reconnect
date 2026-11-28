@@ -144,7 +144,7 @@ def scenario():
 
 def test_the_scenario_file_has_the_shape_of_the_field_contract(scenario):
     assert set(scenario) == {"scenario", "target", "sources", "summary", "places", "sections",
-                             "warnings", "unobserved"}
+                             "warnings", "unobserved", "repair_plans"}
     damage = json.loads((INTERIM / "damage.geojson").read_text(encoding="utf-8"))["features"]
     kinds = [f["properties"]["kind"] for f in damage]
     assert len(scenario["sections"]) == kinds.count("section")

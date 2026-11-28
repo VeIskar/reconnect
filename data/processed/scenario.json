@@ -24037,5 +24037,69 @@
         ]
       }
     }
-  ]
+  ],
+  "repair_plans": {
+    "all_sections": {
+      "repairs": 38,
+      "length_m": 4818,
+      "effect": {
+        "residents_shorter_drive": 140,
+        "minutes_saved_mean": 3,
+        "residents_access_restored": 410
+      }
+    },
+    "plans": [
+      {
+        "repairs": 1,
+        "section_ids": [
+          "s-037"
+        ],
+        "length_m": 52,
+        "place_ids": [
+          "p-009"
+        ],
+        "effect": {
+          "residents_shorter_drive": 140,
+          "minutes_saved_mean": 3,
+          "residents_access_restored": 0
+        }
+      },
+      {
+        "repairs": 2,
+        "section_ids": [
+          "s-010",
+          "s-013"
+        ],
+        "length_m": 397,
+        "place_ids": [
+          "p-001",
+          "p-015"
+        ],
+        "effect": {
+          "residents_shorter_drive": 0,
+          "minutes_saved_mean": 0,
+          "residents_access_restored": 410
+        }
+      },
+      {
+        "repairs": 3,
+        "section_ids": [
+          "s-010",
+          "s-013",
+          "s-037"
+        ],
+        "length_m": 449,
+        "place_ids": [
+          "p-001",
+          "p-009",
+          "p-015"
+        ],
+        "effect": {
+          "residents_shorter_drive": 140,
+          "minutes_saved_mean": 3,
+          "residents_access_restored": 410
+        }
+      }
+    ]
+  }
 }
