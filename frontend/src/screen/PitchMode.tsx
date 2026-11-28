@@ -251,7 +251,7 @@ export function PitchMode({ scenario, sections, demo, dispatch, mode, setMode, s
       {step.id === 'cold-open' && <ColdOpenFrame scenario={scenario} step={step} onAdvance={next} />}
       {step.id === 'end' && <EndFrame sample={sample} step={step} onAdvance={next} />}
 
-      <div className="pitch-band" data-kind={step.kind}>
+      <div className="pitch-band" data-kind={step.kind} data-map-cover="bottom">
         {!frame && (
           <p key={step.id} className="pitch-band__caption">
             {step.simulated && <SimulatedTag />}
