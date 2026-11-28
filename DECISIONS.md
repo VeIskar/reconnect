@@ -129,6 +129,7 @@ The pipeline runs offline before the demo; none of its packages ships in the pro
   board" design (DESIGN.md), bundled locally, no network. SIL OFL 1.1: fonts under OFL were
   allowed by the human on 2026-11-28 as the one exception to the MIT/Apache/BSD default.
 - Civil support planner (2026-11-28): a static copy of the P1 concept preview in `public/planner/`, served as is at `/planner/index.html`; no new dependency, no React port.
+- Help tab (2026-11-28, mentor feedback): the planner's balances as a tab of the app, "Help for cut-off villages". `src/help/model.ts` and `channels.ts` port `public/planner/src/model.js` and `guidance.js` 1:1 to TypeScript; a parity test runs both on a grid of states and expects equal results, so no formula is new. The static page stays as "the full concept planner". No new dependency. Needs the SPEC exception extended (Requests in PROGRESS.md).
 
 ## Event: api
 

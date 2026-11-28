@@ -20,6 +20,7 @@ Step 1, project setup:
 ## Requests
 
 (one line per change you need from another area: who asks, what, why)
+- Artur -> Mikołaj (SPEC.md "One exception"): extend the planner exception to the Help tab (branch help-tab, tasks/T-13-help-tab-design.md); mentors asked for the planner as a tab. Blocks only the merge of help-tab.
 
 ## Log
 
