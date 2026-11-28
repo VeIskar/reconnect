@@ -56,6 +56,50 @@ Claude Code version used: (write `claude --version` here on the day)
 
 (data sources, pipeline dependencies and choices go here)
 
+The pipeline runs offline before the demo; none of its packages ships in the product.
+
+- osmium 4.3.2 (2026-11-28, T-03): reads the Geofabrik .osm.pbf extract with node locations.
+  BSD-2-Clause; the wheel bundles libosmium (Boost Software License 1.0) and protozero (BSD-2).
+- Road classes of the basemap (2026-11-28, T-03): motorway to living_street, with links. Tracks,
+  service roads and paths are left out: their state after the flood is unknown and they would
+  give detours a car cannot drive. Revisit if a mentor says forest tracks were used as detours.
+- numpy 2.5.5, pyproj 3.8.0, rasterio 1.5.2, shapely 2.2.0 (2026-11-28, T-05): arrays, CRS
+  transforms, reading the GHSL GeoTIFF, geometry. BSD-3-Clause, MIT, BSD-3-Clause,
+  BSD-3-Clause. The rasterio and shapely wheels bundle GEOS (LGPL-2.1) as an unmodified shared
+  library, and rasterio bundles GDAL (MIT) with its codecs. Offline tool only; ask a mentor if
+  the rules count pipeline tools as product dependencies.
+- The valley is gmina Stronie Slaskie and gmina Ladek-Zdroj (2026-11-28, T-05): the two
+  municipalities of the assessed areas, boundaries from OSM. Residents of a GHSL cell start
+  from the nearest OSM place node (town, village, hamlet). Place names are shown without
+  diacritics, as in the English UI.
+- networkx 3.7 (2026-11-28, T-06): road graph and shortest drive time. BSD-3-Clause.
+- Speed table, an assumption (2026-11-28, T-06), km/h: motorway 100, trunk 70, primary 60,
+  secondary 50, tertiary 40, unclassified 30, residential 25, living_street 10, links 25 to 40.
+  Roads are driven in both directions and junctions cost nothing. A first table 10 km/h faster
+  per class gave drive times 28 to 34% shorter than the OSRM demo router on 3 calibration places;
+  this table gives 13 to 16% shorter on them, and 5 to 16% shorter on 3 held-out places that
+  were not used to choose it (data/fixtures/reference_drive_times.json; the test checks the
+  held-out ones). Revisit if a local mentor knows the real drive times.
+- Access points (2026-11-28, T-06, after review): a place reaches the road network at every
+  node within 150 m of its OSM point, and always at the nearest node, with the leg to the node
+  driven at 20 km/h; its drive time is the best of these. With one node only, a village whose
+  centre node lies on a destroyed road counted as cut off although its other streets were not.
+- geopandas 1.2.0, pandas 3.1.1, pyogrio 0.13.0 (2026-11-28, T-04): reading the EMS shapefiles
+  and reprojecting them. BSD-3-Clause, BSD-3-Clause, MIT; the pyogrio wheel bundles GDAL (MIT).
+- Sections (2026-11-28, T-04): Destroyed segments of one product within 1 m of each other are
+  one section; the EMS lines are digitised, so touching ends can be centimetres apart. AOI19
+  uses its monitoring grading of 25 September (GeoEye-1), not the first one of 23 September.
+- Closing edges (2026-11-28, T-07, after review): a graph edge is closed by a Destroyed section
+  when it runs within 30 degrees of the section's direction and either at least half of the
+  edge lies within 8 m of the section or at least half of the section lies within 8 m of the
+  edge (a short break on a long edge). The 8 m zones have flat ends, so a road that only
+  crosses a section or continues past its end stays open. The straight leg from a place to an
+  access point is closed when it crosses a closed section. Sections that tie on score are
+  ordered by restored residents, then by id (SPEC sets no tie order).
+- Section names (2026-11-28, T-04): nearest place, then the most important road type of the
+  section (bridge, also from an OSM bridge along it; main road; local road; track) or its
+  street name, then distance and direction from the place when it is more than 400 m away.
+
 ## Event: web
 
 (frontend dependencies and choices go here)
