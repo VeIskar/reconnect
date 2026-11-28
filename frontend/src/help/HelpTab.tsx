@@ -3,7 +3,8 @@ import { whole } from '../view/format.ts'
 import { AssumptionsDrawer } from './AssumptionsDrawer.tsx'
 import { BalanceCard } from './BalanceCard.tsx'
 import { ChannelList } from './ChannelList.tsx'
-import type { Conditions, HelpDelta, HelpLead, HelpState, HelpView } from './types.ts'
+import type { ReactNode } from 'react'
+import type { Balance, Conditions, HelpDelta, HelpLead, HelpState, HelpView } from './types.ts'
 
 type HelpTabProps = {
   view: HelpView | null
@@ -83,6 +84,11 @@ function waterAssumed(state: HelpState): string {
   return `${litres(stock)} + ${litres(delivery)}/day, ${days} ${plural(days, 'day', 'days')} ${ASSUMED}`
 }
 
+/** The balances with a gap first, so what is short leads; otherwise the cards keep their order. */
+function shortFirst(cards: { balance: Balance; card: ReactNode }[]): ReactNode[] {
+  return [...cards.filter((c) => c.balance.gap > 0), ...cards.filter((c) => c.balance.gap === 0)].map((c) => c.card)
+}
+
 /**
  * The panel of the help tab: the planner's balances on assumptions the user sets. The cards
  * first, then how to reach the places, then the assumptions behind a closed drawer. When the
@@ -95,7 +101,6 @@ export function HelpTab({ view, lead, conditions, onStateChange, onConditionsCha
       <div className="help">
         <p className="help__banner">Illustrative planning scenario, not an operational forecast.</p>
         <h2 className="eyebrow">What they need</h2>
-        <PlannerLink />
       </div>
     )
   }
@@ -125,34 +130,54 @@ export function HelpTab({ view, lead, conditions, onStateChange, onConditionsCha
           What they need
         </h2>
         <div className="help-cards">
-          <BalanceCard
-            id="help-card-shelter"
-            title="Places to stay"
-            balance={view.result.shelter}
-            amount={whole}
-            needLine={`${plural(view.result.shelter.need, 'estimated resident needs', 'estimated residents need')} a place to stay`}
-            detail={`${whole(view.result.shelter.available)} ${plural(view.result.shelter.available, 'place', 'places')} offered ${ASSUMED}`}
-            change={change(view.delta, 'shelterGap', 'shelterNeed')}
-          />
-          <BalanceCard
-            id="help-card-water"
-            title="Water"
-            balance={view.result.water}
-            amount={litres}
-            needLine={`needed over ${view.result.water.days} ${plural(view.result.water.days, 'day', 'days')}`}
-            detail={waterDays(view.result.water.daysCovered, view.result.water.days)}
-            assumed={waterAssumed(view.result.state)}
-            change={change(view.delta, 'waterGap', 'waterNeed')}
-          />
-          <BalanceCard
-            id="help-card-support"
-            title="Support"
-            balance={view.result.support}
-            amount={whole}
-            needLine={`${plural(view.result.support.need, 'estimated resident needs', 'estimated residents need')} extra support`}
-            detail={`Support teams can help ${whole(view.result.support.available)} ${ASSUMED}`}
-            change={change(view.delta, 'supportGap', 'supportNeed')}
-          />
+          {shortFirst([
+            {
+              balance: view.result.shelter,
+              card: (
+                <BalanceCard
+                  key="shelter"
+                  id="help-card-shelter"
+                  title="Places to stay"
+                  balance={view.result.shelter}
+                  amount={whole}
+                  needLine={`${plural(view.result.shelter.need, 'estimated resident needs', 'estimated residents need')} a place to stay`}
+                  detail={`${whole(view.result.shelter.available)} ${plural(view.result.shelter.available, 'place', 'places')} offered ${ASSUMED}`}
+                  change={change(view.delta, 'shelterGap', 'shelterNeed')}
+                />
+              ),
+            },
+            {
+              balance: view.result.water,
+              card: (
+                <BalanceCard
+                  key="water"
+                  id="help-card-water"
+                  title="Water"
+                  balance={view.result.water}
+                  amount={litres}
+                  needLine={`needed over ${view.result.water.days} ${plural(view.result.water.days, 'day', 'days')}`}
+                  detail={waterDays(view.result.water.daysCovered, view.result.water.days)}
+                  assumed={waterAssumed(view.result.state)}
+                  change={change(view.delta, 'waterGap', 'waterNeed')}
+                />
+              ),
+            },
+            {
+              balance: view.result.support,
+              card: (
+                <BalanceCard
+                  key="support"
+                  id="help-card-support"
+                  title="Support"
+                  balance={view.result.support}
+                  amount={whole}
+                  needLine={`${plural(view.result.support.need, 'estimated resident needs', 'estimated residents need')} extra support`}
+                  detail={`Support teams can help ${whole(view.result.support.available)} ${ASSUMED}`}
+                  change={change(view.delta, 'supportGap', 'supportNeed')}
+                />
+              ),
+            },
+          ])}
         </div>
       </section>
 
@@ -175,17 +200,7 @@ export function HelpTab({ view, lead, conditions, onStateChange, onConditionsCha
           </div>
         </details>
       )}
-      <PlannerLink />
     </div>
   )
 }
 
-/** The static concept planner, beside the product: one link at the end of the panel. */
-function PlannerLink() {
-  return (
-    <a href="/planner/index.html" target="_blank" rel="noopener" className="planner-link help__planner">
-      Open the full concept planner
-      <span className="sr-only"> (opens in a new tab)</span>
-    </a>
-  )
-}

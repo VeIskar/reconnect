@@ -404,17 +404,27 @@ test('sample data adds no second sample mark: the masthead marks the fixture onc
   expect(cards(html)).toHaveProperty('Water')
 })
 
-test('the full concept planner is one link at the end, opening a new tab', () => {
-  const html = panel(view())
-  const links = [...html.matchAll(/<a\s([^>]*)>(.*?)<\/a>/gs)]
-  expect(links).toHaveLength(1)
-  const [whole, attributes, content] = links[0]
-  expect(attributes).toContain('href="/planner/index.html"')
-  expect(attributes).toContain('target="_blank"')
-  expect(attributes).toContain('rel="noopener"')
-  expect(textOf(content)).toBe('Open the full concept planner (opens in a new tab)')
-  expect(content).toMatch(/<span class="sr-only">\s*\(opens in a new tab\)<\/span>/)
-  expect(html.indexOf(whole)).toBeGreaterThan(html.lastIndexOf('</details>'))
+test('the panel links nowhere: the help tab is the planner, without a detour to the old page', () => {
+  expect(panel(view())).not.toMatch(/<a\s/)
+  expect(panel(null)).not.toMatch(/<a\s/)
+})
+
+test('what is short comes first: cards with a gap lead, the covered ones follow in their order', () => {
+  const titles = (html: string) => Object.keys(cards(html))
+  // All three short (the fixture of this file): the usual order.
+  expect(titles(panel(view()))).toEqual(['Places to stay', 'Water', 'Support'])
+  // Water covered, the other two short.
+  const waterCovered = view((v) => {
+    v.result.water = { ...v.result.water, gap: 0, status: 'covered' }
+  })
+  expect(titles(panel(waterCovered))).toEqual(['Places to stay', 'Support', 'Water'])
+  // Only water short.
+  const onlyWater = view((v) => {
+    v.result.shelter = { ...v.result.shelter, gap: 0, status: 'covered' }
+    v.result.support = { ...v.result.support, gap: 0, status: 'covered' }
+    v.result.water = { ...v.result.water, gap: 1000, status: 'partial' }
+  })
+  expect(titles(panel(onlyWater))).toEqual(['Water', 'Places to stay', 'Support'])
 })
 
 test('without a view the panel keeps the banner and a heading, and the band its question', () => {

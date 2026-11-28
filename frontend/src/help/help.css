@@ -369,12 +369,6 @@
   font-weight: 800;
 }
 
-/* The full concept planner: the masthead's planner link, now at the end of the tab. */
-.help__planner {
-  justify-self: start;
-  margin-left: 0;
-}
-
 /* --- The band ----------------------------------------------------------------------------
    The headline and the use case's sentence; the use cases wrap under them when they do not
    fit beside. */
