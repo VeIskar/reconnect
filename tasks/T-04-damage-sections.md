@@ -20,7 +20,8 @@
 - Depends on: T-03 (the EMS packages in data/raw and the basemap for the unobserved road).
 - Handoff (fill when you stop: state, next step, blocker):
   done on branch `data-track`, gate data green; 38 sections (4,818 m against 4,814 m of Destroyed
-  input), 716 warnings (Damaged 234, Possibly damaged 482), 1 unobserved road; built after T-06,
+  input), 714 warnings (Damaged 233, Possibly damaged 481), 1 unobserved road; built after T-06,
   whose graph gives the unobserved road / next: commit; T-07 matches the sections to graph edges /
   blocker: none. 16 sections are tracks only and 9 are MultiLineString (see PROGRESS.data.md
-  "Requests").
+  "Requests"). 2026-11-28 follow-up: two warnings of 3 mm, empty at the output precision, are
+  dropped (they stopped the web parser); a test keeps every line at 2 distinct points or more.

@@ -276,3 +276,18 @@ def test_an_access_leg_that_crosses_a_closed_section_is_not_used():
     by_node = dict(zip([node for node, _ in anchors["p-1"]], crossings["p-1"]))
     assert by_node[s_mid] == {"s-x"} and by_node[n_mid] == frozenset()
     assert closed["p-1"] > open_now["p-1"]
+
+
+def test_every_geometry_is_a_line_with_at_least_two_distinct_points(scenario):
+    # Sections are LineString or, where a run of Destroyed segments branches, MultiLineString.
+    for key in ("sections", "warnings", "unobserved"):
+        for item in scenario[key]:
+            geometry = item["geometry"]
+            assert geometry["type"] in {"LineString", "MultiLineString"}, (key, item["id"])
+            parts = ([geometry["coordinates"]] if geometry["type"] == "LineString"
+                     else geometry["coordinates"])
+            assert parts, (key, item["id"])
+            for part in parts:
+                assert len({tuple(point) for point in part}) >= 2, (key, item["id"])
+    for key in ("places", "sections", "unobserved"):
+        assert all(isinstance(item["name"], str) and item["name"] for item in scenario[key])
