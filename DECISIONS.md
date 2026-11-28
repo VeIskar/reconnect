@@ -99,6 +99,22 @@ The pipeline runs offline before the demo; none of its packages ships in the pro
 - Section names (2026-11-28, T-04): nearest place, then the most important road type of the
   section (bridge, also from an OSM bridge along it; main road; local road; track) or its
   street name, then distance and direction from the place when it is more than 400 m away.
+- Czech border (2026-11-28, after PR #3): the graph keeps the Czech roads of the Lower Silesia
+  extract (40.5 km near the border) and no more. data/interim/border.json and its tests show that
+  removing them, or linking all 7 border gates by straight roads at 70 km/h, changes no drive
+  minute. Revisit if the target moves or a place near the border joins the scenario.
+- Lines too short to draw (2026-11-28, after PR #3): a warning whose line collapses to one point
+  at the output precision (6 decimals, about 0.1 m) is dropped: two AOI19 lines of 3 mm.
+- Section geometry (2026-11-28, proposal for the integrator and web): a section whose run of
+  Destroyed segments branches is one MultiLineString (9 of 38); splitting it would change the
+  SPEC rule "a section is a run of touching Destroyed segments". Warnings and the unobserved
+  road are LineString. The web parser accepts only LineString today; see PROGRESS.data.md.
+- Coverage of the result (2026-11-28, after mentoring): uncertainty is stated by cause and
+  scope, with no confidence score. data/interim/coverage.geojson measures how much of the
+  routes after the flood Copernicus assessed, how much lies in "Not Analysed" parts of the
+  areas and how much outside them, and how many residents drive along a Damaged or Possibly
+  damaged line. scenario.json is unchanged: whether the map labels more than the Ladek-Zdroj
+  to Klodzko road "no observation" is for the integrator (PROGRESS.data.md).
 
 ## Event: web
 

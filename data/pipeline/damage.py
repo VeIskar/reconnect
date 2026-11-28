@@ -226,8 +226,18 @@ def build_sections(segments: gpd.GeoDataFrame, places_metric, roads=None) -> lis
     return sections
 
 
+def drawable(geometry_metric) -> bool:
+    """True when every part keeps two distinct points at the output precision of 6 decimals."""
+    output = rounded(to_wgs84(geometry_metric))
+    parts = ([output["coordinates"]] if output["type"] == "LineString"
+             else output["coordinates"])
+    return bool(parts) and all(len({tuple(point) for point in part}) >= 2 for part in parts)
+
+
 def build_warnings(segments: gpd.GeoDataFrame) -> list[dict]:
     rows = segments[segments["damage_gra"].isin(WARNING_GRADES)]
+    # Two EMS lines in AOI19 are 3 mm long and collapse to one point at the output precision.
+    rows = rows[rows.geometry.map(drawable).astype(bool)]
     order = rows.geometry.centroid
     rows = rows.assign(_y=-order.y, _x=order.x).sort_values(["_y", "_x"])
     return [{"id": f"w-{i:03d}", "grade": row["damage_gra"], "source_id": row["source_id"],

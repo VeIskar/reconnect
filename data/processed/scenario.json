@@ -8993,15 +8993,6 @@
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
         "type": "LineString",
-        "coordinates": []
-      }
-    },
-    {
-      "id": "w-171",
-      "grade": "Possibly damaged",
-      "source_id": "ems-aoi19-gra-monit01",
-      "geometry": {
-        "type": "LineString",
         "coordinates": [
           [
             16.930167,
@@ -9015,7 +9006,7 @@
       }
     },
     {
-      "id": "w-172",
+      "id": "w-171",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9033,7 +9024,7 @@
       }
     },
     {
-      "id": "w-173",
+      "id": "w-172",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9055,7 +9046,7 @@
       }
     },
     {
-      "id": "w-174",
+      "id": "w-173",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9077,7 +9068,7 @@
       }
     },
     {
-      "id": "w-175",
+      "id": "w-174",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9095,7 +9086,7 @@
       }
     },
     {
-      "id": "w-176",
+      "id": "w-175",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9117,7 +9108,7 @@
       }
     },
     {
-      "id": "w-177",
+      "id": "w-176",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9139,7 +9130,7 @@
       }
     },
     {
-      "id": "w-178",
+      "id": "w-177",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9157,7 +9148,7 @@
       }
     },
     {
-      "id": "w-179",
+      "id": "w-178",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9175,7 +9166,7 @@
       }
     },
     {
-      "id": "w-180",
+      "id": "w-179",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9217,7 +9208,7 @@
       }
     },
     {
-      "id": "w-181",
+      "id": "w-180",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9235,7 +9226,7 @@
       }
     },
     {
-      "id": "w-182",
+      "id": "w-181",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9253,7 +9244,7 @@
       }
     },
     {
-      "id": "w-183",
+      "id": "w-182",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9275,7 +9266,7 @@
       }
     },
     {
-      "id": "w-184",
+      "id": "w-183",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9317,7 +9308,7 @@
       }
     },
     {
-      "id": "w-185",
+      "id": "w-184",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9359,7 +9350,7 @@
       }
     },
     {
-      "id": "w-186",
+      "id": "w-185",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9393,7 +9384,7 @@
       }
     },
     {
-      "id": "w-187",
+      "id": "w-186",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9435,7 +9426,7 @@
       }
     },
     {
-      "id": "w-188",
+      "id": "w-187",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9453,7 +9444,7 @@
       }
     },
     {
-      "id": "w-189",
+      "id": "w-188",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9471,7 +9462,7 @@
       }
     },
     {
-      "id": "w-190",
+      "id": "w-189",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9509,7 +9500,7 @@
       }
     },
     {
-      "id": "w-191",
+      "id": "w-190",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9539,7 +9530,7 @@
       }
     },
     {
-      "id": "w-192",
+      "id": "w-191",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9561,7 +9552,7 @@
       }
     },
     {
-      "id": "w-193",
+      "id": "w-192",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9579,7 +9570,7 @@
       }
     },
     {
-      "id": "w-194",
+      "id": "w-193",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9601,7 +9592,7 @@
       }
     },
     {
-      "id": "w-195",
+      "id": "w-194",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9619,7 +9610,7 @@
       }
     },
     {
-      "id": "w-196",
+      "id": "w-195",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9665,7 +9656,7 @@
       }
     },
     {
-      "id": "w-197",
+      "id": "w-196",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9695,7 +9686,7 @@
       }
     },
     {
-      "id": "w-198",
+      "id": "w-197",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9729,7 +9720,7 @@
       }
     },
     {
-      "id": "w-199",
+      "id": "w-198",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9763,7 +9754,7 @@
       }
     },
     {
-      "id": "w-200",
+      "id": "w-199",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9781,7 +9772,7 @@
       }
     },
     {
-      "id": "w-201",
+      "id": "w-200",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9799,7 +9790,7 @@
       }
     },
     {
-      "id": "w-202",
+      "id": "w-201",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9817,7 +9808,7 @@
       }
     },
     {
-      "id": "w-203",
+      "id": "w-202",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9839,7 +9830,7 @@
       }
     },
     {
-      "id": "w-204",
+      "id": "w-203",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9857,7 +9848,7 @@
       }
     },
     {
-      "id": "w-205",
+      "id": "w-204",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9879,7 +9870,7 @@
       }
     },
     {
-      "id": "w-206",
+      "id": "w-205",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9897,7 +9888,7 @@
       }
     },
     {
-      "id": "w-207",
+      "id": "w-206",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9923,7 +9914,7 @@
       }
     },
     {
-      "id": "w-208",
+      "id": "w-207",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9945,7 +9936,7 @@
       }
     },
     {
-      "id": "w-209",
+      "id": "w-208",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -9979,7 +9970,7 @@
       }
     },
     {
-      "id": "w-210",
+      "id": "w-209",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10009,7 +10000,7 @@
       }
     },
     {
-      "id": "w-211",
+      "id": "w-210",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10031,7 +10022,7 @@
       }
     },
     {
-      "id": "w-212",
+      "id": "w-211",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10049,7 +10040,7 @@
       }
     },
     {
-      "id": "w-213",
+      "id": "w-212",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10067,7 +10058,7 @@
       }
     },
     {
-      "id": "w-214",
+      "id": "w-213",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10089,7 +10080,7 @@
       }
     },
     {
-      "id": "w-215",
+      "id": "w-214",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10107,7 +10098,7 @@
       }
     },
     {
-      "id": "w-216",
+      "id": "w-215",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10133,7 +10124,7 @@
       }
     },
     {
-      "id": "w-217",
+      "id": "w-216",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10155,7 +10146,7 @@
       }
     },
     {
-      "id": "w-218",
+      "id": "w-217",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10177,7 +10168,7 @@
       }
     },
     {
-      "id": "w-219",
+      "id": "w-218",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10195,7 +10186,7 @@
       }
     },
     {
-      "id": "w-220",
+      "id": "w-219",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10213,7 +10204,7 @@
       }
     },
     {
-      "id": "w-221",
+      "id": "w-220",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10239,7 +10230,7 @@
       }
     },
     {
-      "id": "w-222",
+      "id": "w-221",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10261,7 +10252,7 @@
       }
     },
     {
-      "id": "w-223",
+      "id": "w-222",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10283,7 +10274,7 @@
       }
     },
     {
-      "id": "w-224",
+      "id": "w-223",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10301,7 +10292,7 @@
       }
     },
     {
-      "id": "w-225",
+      "id": "w-224",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10323,7 +10314,7 @@
       }
     },
     {
-      "id": "w-226",
+      "id": "w-225",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10341,7 +10332,7 @@
       }
     },
     {
-      "id": "w-227",
+      "id": "w-226",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10359,7 +10350,7 @@
       }
     },
     {
-      "id": "w-228",
+      "id": "w-227",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10377,7 +10368,7 @@
       }
     },
     {
-      "id": "w-229",
+      "id": "w-228",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10395,7 +10386,7 @@
       }
     },
     {
-      "id": "w-230",
+      "id": "w-229",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10413,7 +10404,7 @@
       }
     },
     {
-      "id": "w-231",
+      "id": "w-230",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10431,7 +10422,7 @@
       }
     },
     {
-      "id": "w-232",
+      "id": "w-231",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10449,7 +10440,7 @@
       }
     },
     {
-      "id": "w-233",
+      "id": "w-232",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10467,7 +10458,7 @@
       }
     },
     {
-      "id": "w-234",
+      "id": "w-233",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10485,7 +10476,7 @@
       }
     },
     {
-      "id": "w-235",
+      "id": "w-234",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10503,7 +10494,7 @@
       }
     },
     {
-      "id": "w-236",
+      "id": "w-235",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10525,7 +10516,7 @@
       }
     },
     {
-      "id": "w-237",
+      "id": "w-236",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10551,7 +10542,7 @@
       }
     },
     {
-      "id": "w-238",
+      "id": "w-237",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10569,7 +10560,7 @@
       }
     },
     {
-      "id": "w-239",
+      "id": "w-238",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10587,7 +10578,7 @@
       }
     },
     {
-      "id": "w-240",
+      "id": "w-239",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10633,7 +10624,7 @@
       }
     },
     {
-      "id": "w-241",
+      "id": "w-240",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10667,7 +10658,7 @@
       }
     },
     {
-      "id": "w-242",
+      "id": "w-241",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10689,7 +10680,7 @@
       }
     },
     {
-      "id": "w-243",
+      "id": "w-242",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10707,16 +10698,7 @@
       }
     },
     {
-      "id": "w-244",
-      "grade": "Damaged",
-      "source_id": "ems-aoi19-gra-monit01",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": []
-      }
-    },
-    {
-      "id": "w-245",
+      "id": "w-243",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10742,7 +10724,7 @@
       }
     },
     {
-      "id": "w-246",
+      "id": "w-244",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10784,7 +10766,7 @@
       }
     },
     {
-      "id": "w-247",
+      "id": "w-245",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10802,7 +10784,7 @@
       }
     },
     {
-      "id": "w-248",
+      "id": "w-246",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10824,7 +10806,7 @@
       }
     },
     {
-      "id": "w-249",
+      "id": "w-247",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10846,7 +10828,7 @@
       }
     },
     {
-      "id": "w-250",
+      "id": "w-248",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10868,7 +10850,7 @@
       }
     },
     {
-      "id": "w-251",
+      "id": "w-249",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10886,7 +10868,7 @@
       }
     },
     {
-      "id": "w-252",
+      "id": "w-250",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10904,7 +10886,7 @@
       }
     },
     {
-      "id": "w-253",
+      "id": "w-251",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10922,7 +10904,7 @@
       }
     },
     {
-      "id": "w-254",
+      "id": "w-252",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10964,7 +10946,7 @@
       }
     },
     {
-      "id": "w-255",
+      "id": "w-253",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -10982,7 +10964,7 @@
       }
     },
     {
-      "id": "w-256",
+      "id": "w-254",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11000,7 +10982,7 @@
       }
     },
     {
-      "id": "w-257",
+      "id": "w-255",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11050,7 +11032,7 @@
       }
     },
     {
-      "id": "w-258",
+      "id": "w-256",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11072,7 +11054,7 @@
       }
     },
     {
-      "id": "w-259",
+      "id": "w-257",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11090,7 +11072,7 @@
       }
     },
     {
-      "id": "w-260",
+      "id": "w-258",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11108,7 +11090,7 @@
       }
     },
     {
-      "id": "w-261",
+      "id": "w-259",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11126,7 +11108,7 @@
       }
     },
     {
-      "id": "w-262",
+      "id": "w-260",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11148,7 +11130,7 @@
       }
     },
     {
-      "id": "w-263",
+      "id": "w-261",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11166,7 +11148,7 @@
       }
     },
     {
-      "id": "w-264",
+      "id": "w-262",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11184,7 +11166,7 @@
       }
     },
     {
-      "id": "w-265",
+      "id": "w-263",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11202,7 +11184,7 @@
       }
     },
     {
-      "id": "w-266",
+      "id": "w-264",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11220,7 +11202,7 @@
       }
     },
     {
-      "id": "w-267",
+      "id": "w-265",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11238,7 +11220,7 @@
       }
     },
     {
-      "id": "w-268",
+      "id": "w-266",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11256,7 +11238,7 @@
       }
     },
     {
-      "id": "w-269",
+      "id": "w-267",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11274,7 +11256,7 @@
       }
     },
     {
-      "id": "w-270",
+      "id": "w-268",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11340,7 +11322,7 @@
       }
     },
     {
-      "id": "w-271",
+      "id": "w-269",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11358,7 +11340,7 @@
       }
     },
     {
-      "id": "w-272",
+      "id": "w-270",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11376,7 +11358,7 @@
       }
     },
     {
-      "id": "w-273",
+      "id": "w-271",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11398,7 +11380,7 @@
       }
     },
     {
-      "id": "w-274",
+      "id": "w-272",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11416,7 +11398,7 @@
       }
     },
     {
-      "id": "w-275",
+      "id": "w-273",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11434,7 +11416,7 @@
       }
     },
     {
-      "id": "w-276",
+      "id": "w-274",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11452,7 +11434,7 @@
       }
     },
     {
-      "id": "w-277",
+      "id": "w-275",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11474,7 +11456,7 @@
       }
     },
     {
-      "id": "w-278",
+      "id": "w-276",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11504,7 +11486,7 @@
       }
     },
     {
-      "id": "w-279",
+      "id": "w-277",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11534,7 +11516,7 @@
       }
     },
     {
-      "id": "w-280",
+      "id": "w-278",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11556,7 +11538,7 @@
       }
     },
     {
-      "id": "w-281",
+      "id": "w-279",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11574,7 +11556,7 @@
       }
     },
     {
-      "id": "w-282",
+      "id": "w-280",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11608,7 +11590,7 @@
       }
     },
     {
-      "id": "w-283",
+      "id": "w-281",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11630,7 +11612,7 @@
       }
     },
     {
-      "id": "w-284",
+      "id": "w-282",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11652,7 +11634,7 @@
       }
     },
     {
-      "id": "w-285",
+      "id": "w-283",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11686,7 +11668,7 @@
       }
     },
     {
-      "id": "w-286",
+      "id": "w-284",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11704,7 +11686,7 @@
       }
     },
     {
-      "id": "w-287",
+      "id": "w-285",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11734,7 +11716,7 @@
       }
     },
     {
-      "id": "w-288",
+      "id": "w-286",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11752,7 +11734,7 @@
       }
     },
     {
-      "id": "w-289",
+      "id": "w-287",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11774,7 +11756,7 @@
       }
     },
     {
-      "id": "w-290",
+      "id": "w-288",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11792,7 +11774,7 @@
       }
     },
     {
-      "id": "w-291",
+      "id": "w-289",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11814,7 +11796,7 @@
       }
     },
     {
-      "id": "w-292",
+      "id": "w-290",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11836,7 +11818,7 @@
       }
     },
     {
-      "id": "w-293",
+      "id": "w-291",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11854,7 +11836,7 @@
       }
     },
     {
-      "id": "w-294",
+      "id": "w-292",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11872,7 +11854,7 @@
       }
     },
     {
-      "id": "w-295",
+      "id": "w-293",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11890,7 +11872,7 @@
       }
     },
     {
-      "id": "w-296",
+      "id": "w-294",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11908,7 +11890,7 @@
       }
     },
     {
-      "id": "w-297",
+      "id": "w-295",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11926,7 +11908,7 @@
       }
     },
     {
-      "id": "w-298",
+      "id": "w-296",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11948,7 +11930,7 @@
       }
     },
     {
-      "id": "w-299",
+      "id": "w-297",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11966,7 +11948,7 @@
       }
     },
     {
-      "id": "w-300",
+      "id": "w-298",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -11984,7 +11966,7 @@
       }
     },
     {
-      "id": "w-301",
+      "id": "w-299",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12018,7 +12000,7 @@
       }
     },
     {
-      "id": "w-302",
+      "id": "w-300",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12052,7 +12034,7 @@
       }
     },
     {
-      "id": "w-303",
+      "id": "w-301",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12078,7 +12060,7 @@
       }
     },
     {
-      "id": "w-304",
+      "id": "w-302",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12104,7 +12086,7 @@
       }
     },
     {
-      "id": "w-305",
+      "id": "w-303",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12150,7 +12132,7 @@
       }
     },
     {
-      "id": "w-306",
+      "id": "w-304",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12168,7 +12150,7 @@
       }
     },
     {
-      "id": "w-307",
+      "id": "w-305",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12190,7 +12172,7 @@
       }
     },
     {
-      "id": "w-308",
+      "id": "w-306",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12208,7 +12190,7 @@
       }
     },
     {
-      "id": "w-309",
+      "id": "w-307",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12226,7 +12208,7 @@
       }
     },
     {
-      "id": "w-310",
+      "id": "w-308",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12248,7 +12230,7 @@
       }
     },
     {
-      "id": "w-311",
+      "id": "w-309",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12266,7 +12248,7 @@
       }
     },
     {
-      "id": "w-312",
+      "id": "w-310",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12284,7 +12266,7 @@
       }
     },
     {
-      "id": "w-313",
+      "id": "w-311",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12306,7 +12288,7 @@
       }
     },
     {
-      "id": "w-314",
+      "id": "w-312",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12324,7 +12306,7 @@
       }
     },
     {
-      "id": "w-315",
+      "id": "w-313",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12342,7 +12324,7 @@
       }
     },
     {
-      "id": "w-316",
+      "id": "w-314",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12360,7 +12342,7 @@
       }
     },
     {
-      "id": "w-317",
+      "id": "w-315",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12378,7 +12360,7 @@
       }
     },
     {
-      "id": "w-318",
+      "id": "w-316",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12396,7 +12378,7 @@
       }
     },
     {
-      "id": "w-319",
+      "id": "w-317",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12414,7 +12396,7 @@
       }
     },
     {
-      "id": "w-320",
+      "id": "w-318",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12436,7 +12418,7 @@
       }
     },
     {
-      "id": "w-321",
+      "id": "w-319",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12454,7 +12436,7 @@
       }
     },
     {
-      "id": "w-322",
+      "id": "w-320",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12472,7 +12454,7 @@
       }
     },
     {
-      "id": "w-323",
+      "id": "w-321",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12494,7 +12476,7 @@
       }
     },
     {
-      "id": "w-324",
+      "id": "w-322",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12516,7 +12498,7 @@
       }
     },
     {
-      "id": "w-325",
+      "id": "w-323",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12534,7 +12516,7 @@
       }
     },
     {
-      "id": "w-326",
+      "id": "w-324",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12556,7 +12538,7 @@
       }
     },
     {
-      "id": "w-327",
+      "id": "w-325",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12598,7 +12580,7 @@
       }
     },
     {
-      "id": "w-328",
+      "id": "w-326",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12616,7 +12598,7 @@
       }
     },
     {
-      "id": "w-329",
+      "id": "w-327",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12634,7 +12616,7 @@
       }
     },
     {
-      "id": "w-330",
+      "id": "w-328",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12652,7 +12634,7 @@
       }
     },
     {
-      "id": "w-331",
+      "id": "w-329",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12670,7 +12652,7 @@
       }
     },
     {
-      "id": "w-332",
+      "id": "w-330",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12688,7 +12670,7 @@
       }
     },
     {
-      "id": "w-333",
+      "id": "w-331",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12706,7 +12688,7 @@
       }
     },
     {
-      "id": "w-334",
+      "id": "w-332",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12724,7 +12706,7 @@
       }
     },
     {
-      "id": "w-335",
+      "id": "w-333",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12742,7 +12724,7 @@
       }
     },
     {
-      "id": "w-336",
+      "id": "w-334",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12764,7 +12746,7 @@
       }
     },
     {
-      "id": "w-337",
+      "id": "w-335",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12782,7 +12764,7 @@
       }
     },
     {
-      "id": "w-338",
+      "id": "w-336",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12816,7 +12798,7 @@
       }
     },
     {
-      "id": "w-339",
+      "id": "w-337",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12842,7 +12824,7 @@
       }
     },
     {
-      "id": "w-340",
+      "id": "w-338",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12880,7 +12862,7 @@
       }
     },
     {
-      "id": "w-341",
+      "id": "w-339",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12906,7 +12888,7 @@
       }
     },
     {
-      "id": "w-342",
+      "id": "w-340",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12928,7 +12910,7 @@
       }
     },
     {
-      "id": "w-343",
+      "id": "w-341",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12950,7 +12932,7 @@
       }
     },
     {
-      "id": "w-344",
+      "id": "w-342",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12976,7 +12958,7 @@
       }
     },
     {
-      "id": "w-345",
+      "id": "w-343",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -12994,7 +12976,7 @@
       }
     },
     {
-      "id": "w-346",
+      "id": "w-344",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13012,7 +12994,7 @@
       }
     },
     {
-      "id": "w-347",
+      "id": "w-345",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13038,7 +13020,7 @@
       }
     },
     {
-      "id": "w-348",
+      "id": "w-346",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13064,7 +13046,7 @@
       }
     },
     {
-      "id": "w-349",
+      "id": "w-347",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13106,7 +13088,7 @@
       }
     },
     {
-      "id": "w-350",
+      "id": "w-348",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13132,7 +13114,7 @@
       }
     },
     {
-      "id": "w-351",
+      "id": "w-349",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13150,7 +13132,7 @@
       }
     },
     {
-      "id": "w-352",
+      "id": "w-350",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13172,7 +13154,7 @@
       }
     },
     {
-      "id": "w-353",
+      "id": "w-351",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13198,7 +13180,7 @@
       }
     },
     {
-      "id": "w-354",
+      "id": "w-352",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13220,7 +13202,7 @@
       }
     },
     {
-      "id": "w-355",
+      "id": "w-353",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13238,7 +13220,7 @@
       }
     },
     {
-      "id": "w-356",
+      "id": "w-354",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13260,7 +13242,7 @@
       }
     },
     {
-      "id": "w-357",
+      "id": "w-355",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13278,7 +13260,7 @@
       }
     },
     {
-      "id": "w-358",
+      "id": "w-356",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13296,7 +13278,7 @@
       }
     },
     {
-      "id": "w-359",
+      "id": "w-357",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13314,7 +13296,7 @@
       }
     },
     {
-      "id": "w-360",
+      "id": "w-358",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13332,7 +13314,7 @@
       }
     },
     {
-      "id": "w-361",
+      "id": "w-359",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13354,7 +13336,7 @@
       }
     },
     {
-      "id": "w-362",
+      "id": "w-360",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13376,7 +13358,7 @@
       }
     },
     {
-      "id": "w-363",
+      "id": "w-361",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13394,7 +13376,7 @@
       }
     },
     {
-      "id": "w-364",
+      "id": "w-362",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13412,7 +13394,7 @@
       }
     },
     {
-      "id": "w-365",
+      "id": "w-363",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13430,7 +13412,7 @@
       }
     },
     {
-      "id": "w-366",
+      "id": "w-364",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13452,7 +13434,7 @@
       }
     },
     {
-      "id": "w-367",
+      "id": "w-365",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13470,7 +13452,7 @@
       }
     },
     {
-      "id": "w-368",
+      "id": "w-366",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13492,7 +13474,7 @@
       }
     },
     {
-      "id": "w-369",
+      "id": "w-367",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13514,7 +13496,7 @@
       }
     },
     {
-      "id": "w-370",
+      "id": "w-368",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13576,7 +13558,7 @@
       }
     },
     {
-      "id": "w-371",
+      "id": "w-369",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13594,7 +13576,7 @@
       }
     },
     {
-      "id": "w-372",
+      "id": "w-370",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13628,7 +13610,7 @@
       }
     },
     {
-      "id": "w-373",
+      "id": "w-371",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13646,7 +13628,7 @@
       }
     },
     {
-      "id": "w-374",
+      "id": "w-372",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13672,7 +13654,7 @@
       }
     },
     {
-      "id": "w-375",
+      "id": "w-373",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13690,7 +13672,7 @@
       }
     },
     {
-      "id": "w-376",
+      "id": "w-374",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13708,7 +13690,7 @@
       }
     },
     {
-      "id": "w-377",
+      "id": "w-375",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13734,7 +13716,7 @@
       }
     },
     {
-      "id": "w-378",
+      "id": "w-376",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13756,7 +13738,7 @@
       }
     },
     {
-      "id": "w-379",
+      "id": "w-377",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13786,7 +13768,7 @@
       }
     },
     {
-      "id": "w-380",
+      "id": "w-378",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13804,7 +13786,7 @@
       }
     },
     {
-      "id": "w-381",
+      "id": "w-379",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13822,7 +13804,7 @@
       }
     },
     {
-      "id": "w-382",
+      "id": "w-380",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13844,7 +13826,7 @@
       }
     },
     {
-      "id": "w-383",
+      "id": "w-381",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13866,7 +13848,7 @@
       }
     },
     {
-      "id": "w-384",
+      "id": "w-382",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13884,7 +13866,7 @@
       }
     },
     {
-      "id": "w-385",
+      "id": "w-383",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13906,7 +13888,7 @@
       }
     },
     {
-      "id": "w-386",
+      "id": "w-384",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13924,7 +13906,7 @@
       }
     },
     {
-      "id": "w-387",
+      "id": "w-385",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13946,7 +13928,7 @@
       }
     },
     {
-      "id": "w-388",
+      "id": "w-386",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13980,7 +13962,7 @@
       }
     },
     {
-      "id": "w-389",
+      "id": "w-387",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -13998,7 +13980,7 @@
       }
     },
     {
-      "id": "w-390",
+      "id": "w-388",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14016,7 +13998,7 @@
       }
     },
     {
-      "id": "w-391",
+      "id": "w-389",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14042,7 +14024,7 @@
       }
     },
     {
-      "id": "w-392",
+      "id": "w-390",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14064,7 +14046,7 @@
       }
     },
     {
-      "id": "w-393",
+      "id": "w-391",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14082,7 +14064,7 @@
       }
     },
     {
-      "id": "w-394",
+      "id": "w-392",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14104,7 +14086,7 @@
       }
     },
     {
-      "id": "w-395",
+      "id": "w-393",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14122,7 +14104,7 @@
       }
     },
     {
-      "id": "w-396",
+      "id": "w-394",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14140,7 +14122,7 @@
       }
     },
     {
-      "id": "w-397",
+      "id": "w-395",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14162,7 +14144,7 @@
       }
     },
     {
-      "id": "w-398",
+      "id": "w-396",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14192,7 +14174,7 @@
       }
     },
     {
-      "id": "w-399",
+      "id": "w-397",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14210,7 +14192,7 @@
       }
     },
     {
-      "id": "w-400",
+      "id": "w-398",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14240,7 +14222,7 @@
       }
     },
     {
-      "id": "w-401",
+      "id": "w-399",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14258,7 +14240,7 @@
       }
     },
     {
-      "id": "w-402",
+      "id": "w-400",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14284,7 +14266,7 @@
       }
     },
     {
-      "id": "w-403",
+      "id": "w-401",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14318,7 +14300,7 @@
       }
     },
     {
-      "id": "w-404",
+      "id": "w-402",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14340,7 +14322,7 @@
       }
     },
     {
-      "id": "w-405",
+      "id": "w-403",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14358,7 +14340,7 @@
       }
     },
     {
-      "id": "w-406",
+      "id": "w-404",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14384,7 +14366,7 @@
       }
     },
     {
-      "id": "w-407",
+      "id": "w-405",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14402,7 +14384,7 @@
       }
     },
     {
-      "id": "w-408",
+      "id": "w-406",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14424,7 +14406,7 @@
       }
     },
     {
-      "id": "w-409",
+      "id": "w-407",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14442,7 +14424,7 @@
       }
     },
     {
-      "id": "w-410",
+      "id": "w-408",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14460,7 +14442,7 @@
       }
     },
     {
-      "id": "w-411",
+      "id": "w-409",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14490,7 +14472,7 @@
       }
     },
     {
-      "id": "w-412",
+      "id": "w-410",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14516,7 +14498,7 @@
       }
     },
     {
-      "id": "w-413",
+      "id": "w-411",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14538,7 +14520,7 @@
       }
     },
     {
-      "id": "w-414",
+      "id": "w-412",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14560,7 +14542,7 @@
       }
     },
     {
-      "id": "w-415",
+      "id": "w-413",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14606,7 +14588,7 @@
       }
     },
     {
-      "id": "w-416",
+      "id": "w-414",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14624,7 +14606,7 @@
       }
     },
     {
-      "id": "w-417",
+      "id": "w-415",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14642,7 +14624,7 @@
       }
     },
     {
-      "id": "w-418",
+      "id": "w-416",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14668,7 +14650,7 @@
       }
     },
     {
-      "id": "w-419",
+      "id": "w-417",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14686,7 +14668,7 @@
       }
     },
     {
-      "id": "w-420",
+      "id": "w-418",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14704,7 +14686,7 @@
       }
     },
     {
-      "id": "w-421",
+      "id": "w-419",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14722,7 +14704,7 @@
       }
     },
     {
-      "id": "w-422",
+      "id": "w-420",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14740,7 +14722,7 @@
       }
     },
     {
-      "id": "w-423",
+      "id": "w-421",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14758,7 +14740,7 @@
       }
     },
     {
-      "id": "w-424",
+      "id": "w-422",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14784,7 +14766,7 @@
       }
     },
     {
-      "id": "w-425",
+      "id": "w-423",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14810,7 +14792,7 @@
       }
     },
     {
-      "id": "w-426",
+      "id": "w-424",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14828,7 +14810,7 @@
       }
     },
     {
-      "id": "w-427",
+      "id": "w-425",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14850,7 +14832,7 @@
       }
     },
     {
-      "id": "w-428",
+      "id": "w-426",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14872,7 +14854,7 @@
       }
     },
     {
-      "id": "w-429",
+      "id": "w-427",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14890,7 +14872,7 @@
       }
     },
     {
-      "id": "w-430",
+      "id": "w-428",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14908,7 +14890,7 @@
       }
     },
     {
-      "id": "w-431",
+      "id": "w-429",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14926,7 +14908,7 @@
       }
     },
     {
-      "id": "w-432",
+      "id": "w-430",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14944,7 +14926,7 @@
       }
     },
     {
-      "id": "w-433",
+      "id": "w-431",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14966,7 +14948,7 @@
       }
     },
     {
-      "id": "w-434",
+      "id": "w-432",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -14996,7 +14978,7 @@
       }
     },
     {
-      "id": "w-435",
+      "id": "w-433",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15018,7 +15000,7 @@
       }
     },
     {
-      "id": "w-436",
+      "id": "w-434",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15044,7 +15026,7 @@
       }
     },
     {
-      "id": "w-437",
+      "id": "w-435",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15062,7 +15044,7 @@
       }
     },
     {
-      "id": "w-438",
+      "id": "w-436",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15100,7 +15082,7 @@
       }
     },
     {
-      "id": "w-439",
+      "id": "w-437",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15118,7 +15100,7 @@
       }
     },
     {
-      "id": "w-440",
+      "id": "w-438",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15136,7 +15118,7 @@
       }
     },
     {
-      "id": "w-441",
+      "id": "w-439",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15154,7 +15136,7 @@
       }
     },
     {
-      "id": "w-442",
+      "id": "w-440",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15172,7 +15154,7 @@
       }
     },
     {
-      "id": "w-443",
+      "id": "w-441",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15190,7 +15172,7 @@
       }
     },
     {
-      "id": "w-444",
+      "id": "w-442",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15208,7 +15190,7 @@
       }
     },
     {
-      "id": "w-445",
+      "id": "w-443",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15230,7 +15212,7 @@
       }
     },
     {
-      "id": "w-446",
+      "id": "w-444",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15252,7 +15234,7 @@
       }
     },
     {
-      "id": "w-447",
+      "id": "w-445",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15278,7 +15260,7 @@
       }
     },
     {
-      "id": "w-448",
+      "id": "w-446",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15296,7 +15278,7 @@
       }
     },
     {
-      "id": "w-449",
+      "id": "w-447",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15314,7 +15296,7 @@
       }
     },
     {
-      "id": "w-450",
+      "id": "w-448",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15332,7 +15314,7 @@
       }
     },
     {
-      "id": "w-451",
+      "id": "w-449",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15374,7 +15356,7 @@
       }
     },
     {
-      "id": "w-452",
+      "id": "w-450",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15440,7 +15422,7 @@
       }
     },
     {
-      "id": "w-453",
+      "id": "w-451",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15458,7 +15440,7 @@
       }
     },
     {
-      "id": "w-454",
+      "id": "w-452",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15471,6 +15453,42 @@
           [
             16.875088,
             50.29797
+          ]
+        ]
+      }
+    },
+    {
+      "id": "w-453",
+      "grade": "Possibly damaged",
+      "source_id": "ems-aoi19-gra-monit01",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            16.874962,
+            50.297878
+          ],
+          [
+            16.875088,
+            50.29797
+          ]
+        ]
+      }
+    },
+    {
+      "id": "w-454",
+      "grade": "Possibly damaged",
+      "source_id": "ems-aoi19-gra-monit01",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            16.875137,
+            50.297787
+          ],
+          [
+            16.875262,
+            50.297884
           ]
         ]
       }
@@ -15483,54 +15501,18 @@
         "type": "LineString",
         "coordinates": [
           [
-            16.874962,
-            50.297878
+            16.875137,
+            50.297787
           ],
           [
-            16.875088,
-            50.29797
+            16.874962,
+            50.297878
           ]
         ]
       }
     },
     {
       "id": "w-456",
-      "grade": "Possibly damaged",
-      "source_id": "ems-aoi19-gra-monit01",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            16.875137,
-            50.297787
-          ],
-          [
-            16.875262,
-            50.297884
-          ]
-        ]
-      }
-    },
-    {
-      "id": "w-457",
-      "grade": "Possibly damaged",
-      "source_id": "ems-aoi19-gra-monit01",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            16.875137,
-            50.297787
-          ],
-          [
-            16.874962,
-            50.297878
-          ]
-        ]
-      }
-    },
-    {
-      "id": "w-458",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15556,7 +15538,7 @@
       }
     },
     {
-      "id": "w-459",
+      "id": "w-457",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15574,7 +15556,7 @@
       }
     },
     {
-      "id": "w-460",
+      "id": "w-458",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15592,7 +15574,7 @@
       }
     },
     {
-      "id": "w-461",
+      "id": "w-459",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15610,7 +15592,7 @@
       }
     },
     {
-      "id": "w-462",
+      "id": "w-460",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15628,7 +15610,7 @@
       }
     },
     {
-      "id": "w-463",
+      "id": "w-461",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15646,7 +15628,7 @@
       }
     },
     {
-      "id": "w-464",
+      "id": "w-462",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15728,7 +15710,7 @@
       }
     },
     {
-      "id": "w-465",
+      "id": "w-463",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15746,7 +15728,7 @@
       }
     },
     {
-      "id": "w-466",
+      "id": "w-464",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15772,7 +15754,7 @@
       }
     },
     {
-      "id": "w-467",
+      "id": "w-465",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15790,7 +15772,7 @@
       }
     },
     {
-      "id": "w-468",
+      "id": "w-466",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15816,7 +15798,7 @@
       }
     },
     {
-      "id": "w-469",
+      "id": "w-467",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15834,7 +15816,7 @@
       }
     },
     {
-      "id": "w-470",
+      "id": "w-468",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15852,7 +15834,7 @@
       }
     },
     {
-      "id": "w-471",
+      "id": "w-469",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15870,7 +15852,7 @@
       }
     },
     {
-      "id": "w-472",
+      "id": "w-470",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15892,7 +15874,7 @@
       }
     },
     {
-      "id": "w-473",
+      "id": "w-471",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15914,7 +15896,7 @@
       }
     },
     {
-      "id": "w-474",
+      "id": "w-472",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15932,7 +15914,7 @@
       }
     },
     {
-      "id": "w-475",
+      "id": "w-473",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15954,7 +15936,7 @@
       }
     },
     {
-      "id": "w-476",
+      "id": "w-474",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15980,7 +15962,7 @@
       }
     },
     {
-      "id": "w-477",
+      "id": "w-475",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -15998,7 +15980,7 @@
       }
     },
     {
-      "id": "w-478",
+      "id": "w-476",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16016,7 +15998,7 @@
       }
     },
     {
-      "id": "w-479",
+      "id": "w-477",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16034,7 +16016,7 @@
       }
     },
     {
-      "id": "w-480",
+      "id": "w-478",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16052,7 +16034,7 @@
       }
     },
     {
-      "id": "w-481",
+      "id": "w-479",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16070,7 +16052,7 @@
       }
     },
     {
-      "id": "w-482",
+      "id": "w-480",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16104,7 +16086,7 @@
       }
     },
     {
-      "id": "w-483",
+      "id": "w-481",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16122,7 +16104,7 @@
       }
     },
     {
-      "id": "w-484",
+      "id": "w-482",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16144,7 +16126,7 @@
       }
     },
     {
-      "id": "w-485",
+      "id": "w-483",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16174,7 +16156,7 @@
       }
     },
     {
-      "id": "w-486",
+      "id": "w-484",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16204,7 +16186,7 @@
       }
     },
     {
-      "id": "w-487",
+      "id": "w-485",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16230,7 +16212,7 @@
       }
     },
     {
-      "id": "w-488",
+      "id": "w-486",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16252,7 +16234,7 @@
       }
     },
     {
-      "id": "w-489",
+      "id": "w-487",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16286,7 +16268,7 @@
       }
     },
     {
-      "id": "w-490",
+      "id": "w-488",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16308,7 +16290,7 @@
       }
     },
     {
-      "id": "w-491",
+      "id": "w-489",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16330,7 +16312,7 @@
       }
     },
     {
-      "id": "w-492",
+      "id": "w-490",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16368,7 +16350,7 @@
       }
     },
     {
-      "id": "w-493",
+      "id": "w-491",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16390,7 +16372,7 @@
       }
     },
     {
-      "id": "w-494",
+      "id": "w-492",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16408,7 +16390,7 @@
       }
     },
     {
-      "id": "w-495",
+      "id": "w-493",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16426,7 +16408,7 @@
       }
     },
     {
-      "id": "w-496",
+      "id": "w-494",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16444,7 +16426,7 @@
       }
     },
     {
-      "id": "w-497",
+      "id": "w-495",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16462,7 +16444,7 @@
       }
     },
     {
-      "id": "w-498",
+      "id": "w-496",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16480,7 +16462,7 @@
       }
     },
     {
-      "id": "w-499",
+      "id": "w-497",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16502,7 +16484,7 @@
       }
     },
     {
-      "id": "w-500",
+      "id": "w-498",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16552,7 +16534,7 @@
       }
     },
     {
-      "id": "w-501",
+      "id": "w-499",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16582,7 +16564,7 @@
       }
     },
     {
-      "id": "w-502",
+      "id": "w-500",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16616,7 +16598,7 @@
       }
     },
     {
-      "id": "w-503",
+      "id": "w-501",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16642,7 +16624,7 @@
       }
     },
     {
-      "id": "w-504",
+      "id": "w-502",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16676,7 +16658,7 @@
       }
     },
     {
-      "id": "w-505",
+      "id": "w-503",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16710,7 +16692,7 @@
       }
     },
     {
-      "id": "w-506",
+      "id": "w-504",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16728,7 +16710,7 @@
       }
     },
     {
-      "id": "w-507",
+      "id": "w-505",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16750,7 +16732,7 @@
       }
     },
     {
-      "id": "w-508",
+      "id": "w-506",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16776,7 +16758,7 @@
       }
     },
     {
-      "id": "w-509",
+      "id": "w-507",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16794,7 +16776,7 @@
       }
     },
     {
-      "id": "w-510",
+      "id": "w-508",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16836,7 +16818,7 @@
       }
     },
     {
-      "id": "w-511",
+      "id": "w-509",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16854,7 +16836,7 @@
       }
     },
     {
-      "id": "w-512",
+      "id": "w-510",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16872,7 +16854,7 @@
       }
     },
     {
-      "id": "w-513",
+      "id": "w-511",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16890,7 +16872,7 @@
       }
     },
     {
-      "id": "w-514",
+      "id": "w-512",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16908,7 +16890,7 @@
       }
     },
     {
-      "id": "w-515",
+      "id": "w-513",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16934,7 +16916,7 @@
       }
     },
     {
-      "id": "w-516",
+      "id": "w-514",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16952,7 +16934,7 @@
       }
     },
     {
-      "id": "w-517",
+      "id": "w-515",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -16974,7 +16956,7 @@
       }
     },
     {
-      "id": "w-518",
+      "id": "w-516",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17000,7 +16982,7 @@
       }
     },
     {
-      "id": "w-519",
+      "id": "w-517",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17038,7 +17020,7 @@
       }
     },
     {
-      "id": "w-520",
+      "id": "w-518",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17060,7 +17042,7 @@
       }
     },
     {
-      "id": "w-521",
+      "id": "w-519",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17094,7 +17076,7 @@
       }
     },
     {
-      "id": "w-522",
+      "id": "w-520",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17116,7 +17098,7 @@
       }
     },
     {
-      "id": "w-523",
+      "id": "w-521",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17146,7 +17128,7 @@
       }
     },
     {
-      "id": "w-524",
+      "id": "w-522",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17180,7 +17162,7 @@
       }
     },
     {
-      "id": "w-525",
+      "id": "w-523",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17210,7 +17192,7 @@
       }
     },
     {
-      "id": "w-526",
+      "id": "w-524",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17268,7 +17250,7 @@
       }
     },
     {
-      "id": "w-527",
+      "id": "w-525",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17286,7 +17268,7 @@
       }
     },
     {
-      "id": "w-528",
+      "id": "w-526",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17352,7 +17334,7 @@
       }
     },
     {
-      "id": "w-529",
+      "id": "w-527",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17374,7 +17356,7 @@
       }
     },
     {
-      "id": "w-530",
+      "id": "w-528",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17392,7 +17374,7 @@
       }
     },
     {
-      "id": "w-531",
+      "id": "w-529",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17410,7 +17392,7 @@
       }
     },
     {
-      "id": "w-532",
+      "id": "w-530",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17428,7 +17410,7 @@
       }
     },
     {
-      "id": "w-533",
+      "id": "w-531",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17450,7 +17432,7 @@
       }
     },
     {
-      "id": "w-534",
+      "id": "w-532",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17468,7 +17450,7 @@
       }
     },
     {
-      "id": "w-535",
+      "id": "w-533",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17494,7 +17476,7 @@
       }
     },
     {
-      "id": "w-536",
+      "id": "w-534",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17516,7 +17498,7 @@
       }
     },
     {
-      "id": "w-537",
+      "id": "w-535",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17534,7 +17516,7 @@
       }
     },
     {
-      "id": "w-538",
+      "id": "w-536",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17556,7 +17538,7 @@
       }
     },
     {
-      "id": "w-539",
+      "id": "w-537",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17574,7 +17556,7 @@
       }
     },
     {
-      "id": "w-540",
+      "id": "w-538",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17592,7 +17574,7 @@
       }
     },
     {
-      "id": "w-541",
+      "id": "w-539",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17610,7 +17592,7 @@
       }
     },
     {
-      "id": "w-542",
+      "id": "w-540",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17632,7 +17614,7 @@
       }
     },
     {
-      "id": "w-543",
+      "id": "w-541",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17650,7 +17632,7 @@
       }
     },
     {
-      "id": "w-544",
+      "id": "w-542",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17668,7 +17650,7 @@
       }
     },
     {
-      "id": "w-545",
+      "id": "w-543",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17686,7 +17668,7 @@
       }
     },
     {
-      "id": "w-546",
+      "id": "w-544",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17704,7 +17686,7 @@
       }
     },
     {
-      "id": "w-547",
+      "id": "w-545",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17730,7 +17712,7 @@
       }
     },
     {
-      "id": "w-548",
+      "id": "w-546",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17748,7 +17730,7 @@
       }
     },
     {
-      "id": "w-549",
+      "id": "w-547",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17770,7 +17752,7 @@
       }
     },
     {
-      "id": "w-550",
+      "id": "w-548",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17788,7 +17770,7 @@
       }
     },
     {
-      "id": "w-551",
+      "id": "w-549",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17806,7 +17788,7 @@
       }
     },
     {
-      "id": "w-552",
+      "id": "w-550",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17824,7 +17806,7 @@
       }
     },
     {
-      "id": "w-553",
+      "id": "w-551",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17842,7 +17824,7 @@
       }
     },
     {
-      "id": "w-554",
+      "id": "w-552",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17860,7 +17842,7 @@
       }
     },
     {
-      "id": "w-555",
+      "id": "w-553",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17878,7 +17860,7 @@
       }
     },
     {
-      "id": "w-556",
+      "id": "w-554",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17900,7 +17882,7 @@
       }
     },
     {
-      "id": "w-557",
+      "id": "w-555",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17922,7 +17904,7 @@
       }
     },
     {
-      "id": "w-558",
+      "id": "w-556",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17944,7 +17926,7 @@
       }
     },
     {
-      "id": "w-559",
+      "id": "w-557",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17962,7 +17944,7 @@
       }
     },
     {
-      "id": "w-560",
+      "id": "w-558",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17980,7 +17962,7 @@
       }
     },
     {
-      "id": "w-561",
+      "id": "w-559",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -17998,7 +17980,7 @@
       }
     },
     {
-      "id": "w-562",
+      "id": "w-560",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18016,7 +17998,7 @@
       }
     },
     {
-      "id": "w-563",
+      "id": "w-561",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18050,7 +18032,7 @@
       }
     },
     {
-      "id": "w-564",
+      "id": "w-562",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18068,7 +18050,7 @@
       }
     },
     {
-      "id": "w-565",
+      "id": "w-563",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18090,7 +18072,7 @@
       }
     },
     {
-      "id": "w-566",
+      "id": "w-564",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18108,7 +18090,7 @@
       }
     },
     {
-      "id": "w-567",
+      "id": "w-565",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18126,7 +18108,7 @@
       }
     },
     {
-      "id": "w-568",
+      "id": "w-566",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18148,7 +18130,7 @@
       }
     },
     {
-      "id": "w-569",
+      "id": "w-567",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18198,7 +18180,7 @@
       }
     },
     {
-      "id": "w-570",
+      "id": "w-568",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18220,7 +18202,7 @@
       }
     },
     {
-      "id": "w-571",
+      "id": "w-569",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18250,7 +18232,7 @@
       }
     },
     {
-      "id": "w-572",
+      "id": "w-570",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18276,7 +18258,7 @@
       }
     },
     {
-      "id": "w-573",
+      "id": "w-571",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18294,7 +18276,7 @@
       }
     },
     {
-      "id": "w-574",
+      "id": "w-572",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18320,7 +18302,7 @@
       }
     },
     {
-      "id": "w-575",
+      "id": "w-573",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18354,7 +18336,7 @@
       }
     },
     {
-      "id": "w-576",
+      "id": "w-574",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18376,7 +18358,7 @@
       }
     },
     {
-      "id": "w-577",
+      "id": "w-575",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18402,7 +18384,7 @@
       }
     },
     {
-      "id": "w-578",
+      "id": "w-576",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18436,7 +18418,7 @@
       }
     },
     {
-      "id": "w-579",
+      "id": "w-577",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18462,7 +18444,7 @@
       }
     },
     {
-      "id": "w-580",
+      "id": "w-578",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18471,6 +18453,42 @@
           [
             16.874813,
             50.294708
+          ],
+          [
+            16.874878,
+            50.29471
+          ]
+        ]
+      }
+    },
+    {
+      "id": "w-579",
+      "grade": "Possibly damaged",
+      "source_id": "ems-aoi19-gra-monit01",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            16.874811,
+            50.29467
+          ],
+          [
+            16.874813,
+            50.294708
+          ]
+        ]
+      }
+    },
+    {
+      "id": "w-580",
+      "grade": "Possibly damaged",
+      "source_id": "ems-aoi19-gra-monit01",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            16.874876,
+            50.29466
           ],
           [
             16.874878,
@@ -18487,54 +18505,18 @@
         "type": "LineString",
         "coordinates": [
           [
-            16.874811,
-            50.29467
+            16.874876,
+            50.29466
           ],
           [
-            16.874813,
-            50.294708
+            16.874811,
+            50.29467
           ]
         ]
       }
     },
     {
       "id": "w-582",
-      "grade": "Possibly damaged",
-      "source_id": "ems-aoi19-gra-monit01",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            16.874876,
-            50.29466
-          ],
-          [
-            16.874878,
-            50.29471
-          ]
-        ]
-      }
-    },
-    {
-      "id": "w-583",
-      "grade": "Possibly damaged",
-      "source_id": "ems-aoi19-gra-monit01",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            16.874876,
-            50.29466
-          ],
-          [
-            16.874811,
-            50.29467
-          ]
-        ]
-      }
-    },
-    {
-      "id": "w-584",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18568,7 +18550,7 @@
       }
     },
     {
-      "id": "w-585",
+      "id": "w-583",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18594,7 +18576,7 @@
       }
     },
     {
-      "id": "w-586",
+      "id": "w-584",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18612,7 +18594,7 @@
       }
     },
     {
-      "id": "w-587",
+      "id": "w-585",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18634,7 +18616,7 @@
       }
     },
     {
-      "id": "w-588",
+      "id": "w-586",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18652,7 +18634,7 @@
       }
     },
     {
-      "id": "w-589",
+      "id": "w-587",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18682,7 +18664,7 @@
       }
     },
     {
-      "id": "w-590",
+      "id": "w-588",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18704,7 +18686,7 @@
       }
     },
     {
-      "id": "w-591",
+      "id": "w-589",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18722,7 +18704,7 @@
       }
     },
     {
-      "id": "w-592",
+      "id": "w-590",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18744,7 +18726,7 @@
       }
     },
     {
-      "id": "w-593",
+      "id": "w-591",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18790,7 +18772,7 @@
       }
     },
     {
-      "id": "w-594",
+      "id": "w-592",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18808,7 +18790,7 @@
       }
     },
     {
-      "id": "w-595",
+      "id": "w-593",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18830,7 +18812,7 @@
       }
     },
     {
-      "id": "w-596",
+      "id": "w-594",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18848,7 +18830,7 @@
       }
     },
     {
-      "id": "w-597",
+      "id": "w-595",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18866,7 +18848,7 @@
       }
     },
     {
-      "id": "w-598",
+      "id": "w-596",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18884,7 +18866,7 @@
       }
     },
     {
-      "id": "w-599",
+      "id": "w-597",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18910,7 +18892,7 @@
       }
     },
     {
-      "id": "w-600",
+      "id": "w-598",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18932,7 +18914,7 @@
       }
     },
     {
-      "id": "w-601",
+      "id": "w-599",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18954,7 +18936,7 @@
       }
     },
     {
-      "id": "w-602",
+      "id": "w-600",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18972,7 +18954,7 @@
       }
     },
     {
-      "id": "w-603",
+      "id": "w-601",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -18990,7 +18972,7 @@
       }
     },
     {
-      "id": "w-604",
+      "id": "w-602",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19008,7 +18990,7 @@
       }
     },
     {
-      "id": "w-605",
+      "id": "w-603",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19026,7 +19008,7 @@
       }
     },
     {
-      "id": "w-606",
+      "id": "w-604",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19048,7 +19030,7 @@
       }
     },
     {
-      "id": "w-607",
+      "id": "w-605",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19070,7 +19052,7 @@
       }
     },
     {
-      "id": "w-608",
+      "id": "w-606",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19088,7 +19070,7 @@
       }
     },
     {
-      "id": "w-609",
+      "id": "w-607",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19106,7 +19088,7 @@
       }
     },
     {
-      "id": "w-610",
+      "id": "w-608",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19124,7 +19106,7 @@
       }
     },
     {
-      "id": "w-611",
+      "id": "w-609",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19142,7 +19124,7 @@
       }
     },
     {
-      "id": "w-612",
+      "id": "w-610",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19164,7 +19146,7 @@
       }
     },
     {
-      "id": "w-613",
+      "id": "w-611",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19182,7 +19164,7 @@
       }
     },
     {
-      "id": "w-614",
+      "id": "w-612",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19200,7 +19182,7 @@
       }
     },
     {
-      "id": "w-615",
+      "id": "w-613",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19218,7 +19200,7 @@
       }
     },
     {
-      "id": "w-616",
+      "id": "w-614",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19236,7 +19218,7 @@
       }
     },
     {
-      "id": "w-617",
+      "id": "w-615",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19254,7 +19236,7 @@
       }
     },
     {
-      "id": "w-618",
+      "id": "w-616",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19272,7 +19254,7 @@
       }
     },
     {
-      "id": "w-619",
+      "id": "w-617",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19290,7 +19272,7 @@
       }
     },
     {
-      "id": "w-620",
+      "id": "w-618",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19308,7 +19290,7 @@
       }
     },
     {
-      "id": "w-621",
+      "id": "w-619",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19326,7 +19308,7 @@
       }
     },
     {
-      "id": "w-622",
+      "id": "w-620",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19344,7 +19326,7 @@
       }
     },
     {
-      "id": "w-623",
+      "id": "w-621",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19362,7 +19344,7 @@
       }
     },
     {
-      "id": "w-624",
+      "id": "w-622",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19380,7 +19362,7 @@
       }
     },
     {
-      "id": "w-625",
+      "id": "w-623",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19398,7 +19380,7 @@
       }
     },
     {
-      "id": "w-626",
+      "id": "w-624",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19428,7 +19410,7 @@
       }
     },
     {
-      "id": "w-627",
+      "id": "w-625",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19454,7 +19436,7 @@
       }
     },
     {
-      "id": "w-628",
+      "id": "w-626",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19472,7 +19454,7 @@
       }
     },
     {
-      "id": "w-629",
+      "id": "w-627",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19494,7 +19476,7 @@
       }
     },
     {
-      "id": "w-630",
+      "id": "w-628",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19512,7 +19494,7 @@
       }
     },
     {
-      "id": "w-631",
+      "id": "w-629",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19530,7 +19512,7 @@
       }
     },
     {
-      "id": "w-632",
+      "id": "w-630",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19552,7 +19534,7 @@
       }
     },
     {
-      "id": "w-633",
+      "id": "w-631",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19570,7 +19552,7 @@
       }
     },
     {
-      "id": "w-634",
+      "id": "w-632",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19588,7 +19570,7 @@
       }
     },
     {
-      "id": "w-635",
+      "id": "w-633",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19606,7 +19588,7 @@
       }
     },
     {
-      "id": "w-636",
+      "id": "w-634",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19628,7 +19610,7 @@
       }
     },
     {
-      "id": "w-637",
+      "id": "w-635",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19650,7 +19632,7 @@
       }
     },
     {
-      "id": "w-638",
+      "id": "w-636",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19668,7 +19650,7 @@
       }
     },
     {
-      "id": "w-639",
+      "id": "w-637",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19702,7 +19684,7 @@
       }
     },
     {
-      "id": "w-640",
+      "id": "w-638",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19732,7 +19714,7 @@
       }
     },
     {
-      "id": "w-641",
+      "id": "w-639",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19750,7 +19732,7 @@
       }
     },
     {
-      "id": "w-642",
+      "id": "w-640",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19768,7 +19750,7 @@
       }
     },
     {
-      "id": "w-643",
+      "id": "w-641",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19794,7 +19776,7 @@
       }
     },
     {
-      "id": "w-644",
+      "id": "w-642",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19816,7 +19798,7 @@
       }
     },
     {
-      "id": "w-645",
+      "id": "w-643",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19846,7 +19828,7 @@
       }
     },
     {
-      "id": "w-646",
+      "id": "w-644",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19876,7 +19858,7 @@
       }
     },
     {
-      "id": "w-647",
+      "id": "w-645",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19898,7 +19880,7 @@
       }
     },
     {
-      "id": "w-648",
+      "id": "w-646",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19920,7 +19902,7 @@
       }
     },
     {
-      "id": "w-649",
+      "id": "w-647",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19938,7 +19920,7 @@
       }
     },
     {
-      "id": "w-650",
+      "id": "w-648",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19968,7 +19950,7 @@
       }
     },
     {
-      "id": "w-651",
+      "id": "w-649",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -19990,7 +19972,7 @@
       }
     },
     {
-      "id": "w-652",
+      "id": "w-650",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20012,7 +19994,7 @@
       }
     },
     {
-      "id": "w-653",
+      "id": "w-651",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20030,7 +20012,7 @@
       }
     },
     {
-      "id": "w-654",
+      "id": "w-652",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20052,7 +20034,7 @@
       }
     },
     {
-      "id": "w-655",
+      "id": "w-653",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20094,7 +20076,7 @@
       }
     },
     {
-      "id": "w-656",
+      "id": "w-654",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20116,7 +20098,7 @@
       }
     },
     {
-      "id": "w-657",
+      "id": "w-655",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20134,7 +20116,7 @@
       }
     },
     {
-      "id": "w-658",
+      "id": "w-656",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20152,7 +20134,7 @@
       }
     },
     {
-      "id": "w-659",
+      "id": "w-657",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20170,7 +20152,7 @@
       }
     },
     {
-      "id": "w-660",
+      "id": "w-658",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20188,7 +20170,7 @@
       }
     },
     {
-      "id": "w-661",
+      "id": "w-659",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20206,7 +20188,7 @@
       }
     },
     {
-      "id": "w-662",
+      "id": "w-660",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20224,7 +20206,7 @@
       }
     },
     {
-      "id": "w-663",
+      "id": "w-661",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20242,7 +20224,7 @@
       }
     },
     {
-      "id": "w-664",
+      "id": "w-662",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20264,7 +20246,7 @@
       }
     },
     {
-      "id": "w-665",
+      "id": "w-663",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20286,7 +20268,7 @@
       }
     },
     {
-      "id": "w-666",
+      "id": "w-664",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20304,7 +20286,7 @@
       }
     },
     {
-      "id": "w-667",
+      "id": "w-665",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20322,7 +20304,7 @@
       }
     },
     {
-      "id": "w-668",
+      "id": "w-666",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20340,7 +20322,7 @@
       }
     },
     {
-      "id": "w-669",
+      "id": "w-667",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20358,7 +20340,7 @@
       }
     },
     {
-      "id": "w-670",
+      "id": "w-668",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20376,7 +20358,7 @@
       }
     },
     {
-      "id": "w-671",
+      "id": "w-669",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20402,7 +20384,7 @@
       }
     },
     {
-      "id": "w-672",
+      "id": "w-670",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20424,7 +20406,7 @@
       }
     },
     {
-      "id": "w-673",
+      "id": "w-671",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20446,7 +20428,7 @@
       }
     },
     {
-      "id": "w-674",
+      "id": "w-672",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20476,7 +20458,7 @@
       }
     },
     {
-      "id": "w-675",
+      "id": "w-673",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20514,7 +20496,7 @@
       }
     },
     {
-      "id": "w-676",
+      "id": "w-674",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20532,7 +20514,7 @@
       }
     },
     {
-      "id": "w-677",
+      "id": "w-675",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20562,7 +20544,7 @@
       }
     },
     {
-      "id": "w-678",
+      "id": "w-676",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20596,7 +20578,7 @@
       }
     },
     {
-      "id": "w-679",
+      "id": "w-677",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20614,7 +20596,7 @@
       }
     },
     {
-      "id": "w-680",
+      "id": "w-678",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20632,7 +20614,7 @@
       }
     },
     {
-      "id": "w-681",
+      "id": "w-679",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20658,7 +20640,7 @@
       }
     },
     {
-      "id": "w-682",
+      "id": "w-680",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20688,7 +20670,7 @@
       }
     },
     {
-      "id": "w-683",
+      "id": "w-681",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20710,7 +20692,7 @@
       }
     },
     {
-      "id": "w-684",
+      "id": "w-682",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20728,7 +20710,7 @@
       }
     },
     {
-      "id": "w-685",
+      "id": "w-683",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20746,7 +20728,7 @@
       }
     },
     {
-      "id": "w-686",
+      "id": "w-684",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20788,7 +20770,7 @@
       }
     },
     {
-      "id": "w-687",
+      "id": "w-685",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20850,7 +20832,7 @@
       }
     },
     {
-      "id": "w-688",
+      "id": "w-686",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20868,7 +20850,7 @@
       }
     },
     {
-      "id": "w-689",
+      "id": "w-687",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20886,7 +20868,7 @@
       }
     },
     {
-      "id": "w-690",
+      "id": "w-688",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20904,7 +20886,7 @@
       }
     },
     {
-      "id": "w-691",
+      "id": "w-689",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20922,7 +20904,7 @@
       }
     },
     {
-      "id": "w-692",
+      "id": "w-690",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20944,7 +20926,7 @@
       }
     },
     {
-      "id": "w-693",
+      "id": "w-691",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20962,7 +20944,7 @@
       }
     },
     {
-      "id": "w-694",
+      "id": "w-692",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -20984,7 +20966,7 @@
       }
     },
     {
-      "id": "w-695",
+      "id": "w-693",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -21002,7 +20984,7 @@
       }
     },
     {
-      "id": "w-696",
+      "id": "w-694",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -21020,7 +21002,7 @@
       }
     },
     {
-      "id": "w-697",
+      "id": "w-695",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -21042,7 +21024,7 @@
       }
     },
     {
-      "id": "w-698",
+      "id": "w-696",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -21068,7 +21050,7 @@
       }
     },
     {
-      "id": "w-699",
+      "id": "w-697",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -21086,7 +21068,7 @@
       }
     },
     {
-      "id": "w-700",
+      "id": "w-698",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -21112,7 +21094,7 @@
       }
     },
     {
-      "id": "w-701",
+      "id": "w-699",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -21134,7 +21116,7 @@
       }
     },
     {
-      "id": "w-702",
+      "id": "w-700",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -21152,7 +21134,7 @@
       }
     },
     {
-      "id": "w-703",
+      "id": "w-701",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -21174,7 +21156,7 @@
       }
     },
     {
-      "id": "w-704",
+      "id": "w-702",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -21200,7 +21182,7 @@
       }
     },
     {
-      "id": "w-705",
+      "id": "w-703",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -21218,7 +21200,7 @@
       }
     },
     {
-      "id": "w-706",
+      "id": "w-704",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -21236,7 +21218,7 @@
       }
     },
     {
-      "id": "w-707",
+      "id": "w-705",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -21254,7 +21236,7 @@
       }
     },
     {
-      "id": "w-708",
+      "id": "w-706",
       "grade": "Damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -21280,7 +21262,7 @@
       }
     },
     {
-      "id": "w-709",
+      "id": "w-707",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -21302,7 +21284,7 @@
       }
     },
     {
-      "id": "w-710",
+      "id": "w-708",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -21324,7 +21306,7 @@
       }
     },
     {
-      "id": "w-711",
+      "id": "w-709",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -21386,7 +21368,7 @@
       }
     },
     {
-      "id": "w-712",
+      "id": "w-710",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -21404,7 +21386,7 @@
       }
     },
     {
-      "id": "w-713",
+      "id": "w-711",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -21438,7 +21420,7 @@
       }
     },
     {
-      "id": "w-714",
+      "id": "w-712",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -21468,7 +21450,7 @@
       }
     },
     {
-      "id": "w-715",
+      "id": "w-713",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {
@@ -21490,7 +21472,7 @@
       }
     },
     {
-      "id": "w-716",
+      "id": "w-714",
       "grade": "Possibly damaged",
       "source_id": "ems-aoi19-gra-monit01",
       "geometry": {

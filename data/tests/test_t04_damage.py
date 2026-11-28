@@ -133,3 +133,29 @@ def test_the_unobserved_road_lies_outside_the_assessed_areas(damage):
     # Simplified AOI outlines: allow a sliver of 0.5% where the outlines differ.
     inside = line.intersection(shapely.union_all([AOI18, AOI19])).length
     assert inside <= 0.005 * line.length
+
+
+def test_a_warning_too_short_to_draw_is_dropped():
+    import geopandas as gpd
+
+    from pipeline.damage import build_warnings
+
+    x, y = Transformer.from_crs(WGS84, METRIC, always_xy=True).transform(16.87, 50.29)
+    sliver = shapely.LineString([(x, y), (x + 0.003, y)])  # 3 mm, as two EMS lines in AOI19
+    road = shapely.LineString([(x, y + 50), (x + 5, y + 50)])
+    frame = gpd.GeoDataFrame({"damage_gra": ["Damaged", "Damaged"], "source_id": ["s", "s"]},
+                             geometry=[sliver, road], crs=METRIC)
+
+    [kept] = build_warnings(frame)
+    assert kept["id"] == "w-001"
+    assert kept["geometry_metric"].equals(road)
+
+
+def test_every_line_has_at_least_two_distinct_points(damage):
+    for kind, features in damage.items():
+        for f in features:
+            geometry = f["geometry"]
+            parts = ([geometry["coordinates"]] if geometry["type"] == "LineString"
+                     else geometry["coordinates"])
+            for part in parts:
+                assert len({tuple(point) for point in part}) >= 2, (kind, f["properties"]["id"])
