@@ -20,6 +20,7 @@ Step 1, project setup:
 ## Requests
 
 (one line per change you need from another area: who asks, what, why)
+- Artur -> Miłosz (data, public/planner/data/snapshot.js generator): the three label fixes of ANALIZA Annex A (hospitals without an emergency department, picnic and hiking shelters, railway water tower) were made by hand in snapshot.js; the generator needs them too or the next rebuild reverts them.
 
 ## Log
 
