@@ -5,14 +5,60 @@ Challenge #2: Space-enabled crisis response and civil resilience.
 
 ## The challenge, as published
 
+Three wordings exist. The TAIKAI Overview sends readers to cassini.eu "for full challenge
+descriptions", so the public texts are the base and the TAIKAI text is support.
+
+Broadest: the Categories page of this edition on TAIKAI, visible after login. A team member
+pasted it on 28 Nov 2026; the public view shows only the three challenge names, so it cannot
+be re-read.
+
+"Armed conflicts, geopolitical instability, and humanitarian emergencies can severely disrupt
+public services, critical infrastructure, and the safety of affected populations. Humanitarian
+organizations, first responders, and civil authorities depend on timely, accurate, and trusted
+information to coordinate operations, allocate resources, and respond effectively to rapidly
+evolving situations. Strengthening preparedness and resilience is essential to protect
+communities and support recovery efforts.
+
+This challenge invites participants to develop products, devices, or services that leverage
+European space data, information, and signals from Copernicus and Galileo to improve
+situational awareness, support emergency response operations, enhance civil resilience, and
+enable informed decision-making during crises and humanitarian emergencies."
+
+The longer public description of the edition (https://www.cassini.eu/hackathons/node/105,
+copy of 28 Nov 2026):
+
+"Conflicts, geopolitical instability, and humanitarian emergencies can disrupt public
+services, infrastructure, and community safety. Timely and trusted information is essential
+for effective response and recovery. This challenge invites participants to develop products,
+devices, or services using Copernicus and Galileo data, information, and signals to improve
+situational awareness, support emergency response, and strengthen civil resilience during
+crises."
+
+The home page of cassini.eu words it more narrowly:
+
 "War and instability threaten safety, infrastructure, and basic services. Humanitarian actors,
 first responders, and civil authorities rely on real-time, trusted information to act
-effectively." Example scenarios include mapping damage with Copernicus Earth observation,
-routing in disrupted transport networks, directing civilians to aid points, and planning the
-reconstruction of hospitals. (Participant Playbook, page 8; https://www.cassini.eu/hackathons/)
+effectively. This challenge invites participants to develop products, devices, or services
+that leverage European space data, information, and signals from Copernicus and Galileo to map
+conflict damage using Earth observation data, support the creation of routes for goods and
+people using Galileo, and develop solutions that enhance the safety and resilience of civilian
+infrastructure." (https://www.cassini.eu/hackathons/, read 28 Nov 2026)
 
-The wider description of the edition also names "humanitarian emergencies" and "emergency
-response" (https://www.cassini.eu/hackathons/node/105).
+Example scenarios, word for word (Participant Playbook, page 8; "provided only as examples"):
+
+- "Map conflict damage and population displacement with Copernicus EO"
+- "Use Galileo for routing and navigation in disrupted transport networks"
+- "Build apps that direct civilians to water, shelter, and aid points"
+- "Provide EO-based tools to plan the reconstruction of hospitals, schools, and housing"
+- "Track environmental risks (e.g. damaged pipelines, nuclear sites) in conflict zones"
+
+What this means for us: the longer public description and the TAIKAI wording cover crises
+and humanitarian emergencies; the home page is written around conflict and names Galileo for
+routing. Our case is a flood and uses no Galileo signal. The pitch ties the flood to the
+public words ("response and recovery", "civil resilience during crises"), and says plainly
+that Galileo is not used. Whether a flood is accepted and whether Copernicus alone is
+enough stay open until the organiser answers Q1 and Q2 in QUESTIONS.md. The plan for each
+answer is in docs/product/CONTINGENCY.md.
 
 ## How we are judged (TAIKAI, Overview, section 6)
 
@@ -28,7 +74,10 @@ by Sunday 29 Nov, 15:00; local pitch of 3 minutes.
 
 ## Requirements checklist (what CASSINI needs from us)
 
-Confirmed by the organisers' pages or e-mail. Each line names where we answer it.
+Confirmed by the organisers' pages or e-mail. Each line names where we answer it. The audit
+with quotes, conditions kept apart from scored criteria, and our status per line:
+docs/product/COMPLIANCE.md. The submission texts moved to docs/product/TAIKAI-SUBMISSION.md;
+PITCH.md "Submission texts" points there.
 
 | # | Requirement | Source | Where we answer it |
 | --- | --- | --- | --- |
@@ -43,7 +92,9 @@ Confirmed by the organisers' pages or e-mail. Each line names where we answer it
 | R9 | Submission closed by Sunday 29 Nov, 15:00 (our own deadline: 13:30) | Warsaw agenda, organiser e-mail | integrator |
 | R10 | Local pitch of at most 3 minutes | organiser e-mail | PITCH.md "Spoken pitch" (380 words at most) |
 
-Likely needed, not yet confirmed for this edition (prepare anyway, ask on site):
+Likely needed, not yet confirmed for this edition (prepare anyway, ask on site). "Older Rules
+of Contest" is the file of 2024-09 that the TAIKAI pages of this edition link as "the full set
+of rules"; its schedule ends with the 10th edition:
 
 | # | Item | Source | Where |
 | --- | --- | --- | --- |
@@ -104,6 +155,9 @@ decision on screen does not change, the scenario or the question is wrong.
 4. C: map screen on a fixture that matches the API example in SPEC.md.
 
 ## Questions for organisers and mentors
+
+The first five, as written on 27 Nov. The full list in asking order, with what each answer
+changes, is in QUESTIONS.md.
 
 1. Is a flood in Poland an acceptable case for Challenge #2, or is a conflict example expected?
 2. Pitch format: slides, live demo or film; whose laptop; language; questions from the jury?
